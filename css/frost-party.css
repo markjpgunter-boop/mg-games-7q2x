@@ -194,5 +194,5 @@
 /* Santa's snowball vacuum (14 Dec): big while he explains it, then small beside him */
 .xp-vac{position:absolute;left:80%;top:14%;height:72%;aspect-ratio:.5;translate:-50% 0;z-index:6;background:#fff;border:var(--out) solid var(--ink);border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.2);animation:popin .5s cubic-bezier(.3,1.5,.5,1);transition:left .8s ease-in-out,top .8s ease-in-out,height .8s ease-in-out}
 .xp-vac img{width:100%;height:100%;object-fit:contain}
-.xp-vac.small{left:24%;top:56%;height:28%}
+.xp-vac.small{left:21%;top:44%;height:26%}
 .xp-sbub{z-index:7}

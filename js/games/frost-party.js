@@ -365,7 +365,7 @@ Games.register((() => {
     pose('presents', 'idle'); await Promise.race([say('Ha ha! I\'ve hidden all the presents under lots and lots of snowballs!'), wait(6000)]);
     santaPose('worried', 'enter'); await wait(500); await Promise.race([santa('Ho ho ho! Hello, children! Oh no, where are my presents?'), wait(6000)]);
     // Santa shows what a snowball vacuum looks like (the real one: cups taped together with ping-pong balls inside)
-    santaPose('vacuum'); const vac = h('div', { class: 'xp-vac' }, img('vacuum')); S.scene.append(vac);
+    santaPose('vacuum'); const vac = S.vac = h('div', { class: 'xp-vac' }, img('vacuum')); S.scene.append(vac);
     await Promise.race([santa('I\'ve left you some snowball vacuums in your classroom. Use them to clean up the snow and find the presents!'), wait(9000)]);
     await wait(1200); vac.classList.add('small'); santaPose('happy');
     XPAudio.music('xp-clean'); let shrink = 0;
@@ -442,14 +442,14 @@ Games.register((() => {
 
   /* ----- the final hit and The Thaw (about 10 seconds; Skip goes straight to the party) ----- */
   async function finalHit() {
-    const S = st; S.scene.classList.remove('xp-clean', 'xp-cups'); XPAudio.stopMusic(.6); msg(''); S.anger = 0; draw();
+    const S = st; if (S.vac) { S.vac.remove(); S.vac = null; } S.scene.classList.remove('xp-clean', 'xp-cups'); XPAudio.stopMusic(.6); msg(''); S.anger = 0; draw();
     pose('surprised', 'idle'); hero('ready', 'enter'); S.heroEl.classList.remove('away'); santaPose('cheer', 'enter'); S.santaEl.classList.add('side'); await wait(700);
     big('Super star!', 'gold'); await new Promise(r => S.foot.replaceChildren(btn('Warm his heart!', () => { S.foot.replaceChildren(); r(); }, 'xp-start')));
     S.foot.replaceChildren(btn('Skip', () => { S.skip = true; S.foot.replaceChildren(); party(); }, 'sm xp-skip'));
     const T = () => st === S && !S.skip;
     XPAudio.play('sparkle', 1.5); hero('throw', 'throw'); S.world.classList.add('zoom');
     await path(flyer('star', 3.4, 'front'), [[HAND[0], HAND[1], .5, 0], [BX, 44, 1.6, 720]], 1700, { arc: 14 }); if (!T()) return;
-    S.world.classList.remove('zoom'); damage(S.hp, true, true); const flash = h('div', { class: 'xp-flash' }); S.scene.append(flash); BossAudio.stopMusic(.2);
+    S.world.classList.remove('zoom'); S.charge = 0; damage(S.hp, true, true); const flash = h('div', { class: 'xp-flash' }); S.scene.append(flash); BossAudio.stopMusic(.2);
     pose('drip', 'hurt'); hero('cheer', 'cheer'); await wait(900); if (!T()) return;
     // the heart flies from the bar to his chest, cracks, shatters, and a warm heart beats
     const ht = h('div', { class: 'xp-bigheart' }, img('heart-ice')); S.scene.append(ht); await wait(1000); if (!T()) return;
