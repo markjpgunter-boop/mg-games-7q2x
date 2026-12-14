@@ -178,9 +178,11 @@
 .xp-qpic.g-flash.go .pfill{opacity:1}
 .xp-qpic.g-flash.hide .pfill{opacity:0}
 .xp-qpic.g-flash.hide::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 calc(var(--su)*3)/1 var(--font-title);color:#c9d6ea}
-.xp-qpic.g-speed .pfill{transform:translateX(-140%)}
-.xp-qpic.g-speed.go .pfill{animation:xpZoom 1.3s linear forwards}
-@keyframes xpZoom{from{transform:translateX(-140%)}to{transform:translateX(140%)}}
+/* Speed race: the picture whizzes right across the whole box and right off the far side (Mark, 14 Dec: "still too slow", "stops at the side") */
+.xp-qpic.g-speed .pfill{position:absolute;top:0;left:0;transform:translateX(-100%)}
+.xp-qpic.g-speed.go .pfill{animation:xpZoom .75s linear forwards}
+.xp-qpic.g-speed.reveal .pfill{position:static}
+@keyframes xpZoom{from{left:0;transform:translateX(-100%)}to{left:100%;transform:translateX(0)}}
 .xp-qpic.g-blur .pfill{filter:blur(calc(var(--su)*.5))}
 .xp-qpic.g-shadow .pfill{opacity:0}
 .xp-shadow{position:absolute;left:50%;top:50%;height:100%;max-width:100%;aspect-ratio:1;transform:translate(-50%,-50%);object-fit:contain}
