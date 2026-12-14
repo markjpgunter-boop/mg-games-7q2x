@@ -27,6 +27,7 @@ function seg(label, choices, value, onpick) {
 }
 /* Games are shown easiest first, in three groups. A game not listed here goes in the last group. */
 const HUB_GROUPS = [
+  ['★ Christmas party', 'Mr Frost hates Christmas! Warm his icy heart. Use the set "Christmas · Party flashcards".', ['xmasparty']],
   ['★ Teach the words', 'Big flashcards to introduce and drill new words. Swipe to sort them.', ['present', 'magic']],
   ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'owl', 'beehive', 'soundclue', 'bday', 'weather', 'lost', 'race', 'guesswho', 'why', 'secret']],
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'wheel', 'snap', 'spotit', 'bingo', 'claw']],

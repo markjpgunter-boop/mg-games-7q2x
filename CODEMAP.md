@@ -22,6 +22,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `sounds/tug/`, `sounds/balloon/` | Tug of war's and Balloon pop's ElevenLabs effects and music, played by `TugAudio` / `BalAudio` (`makeGameAudio`) |
 | `sounds/pegdrop/`, `sounds/marble/` | Peg drop's and Marble race's ElevenLabs effects and music, played by `PegAudio` / `RaceAudio` (`makeGameAudio`) |
 | `sounds/quiz/` | Game show quiz's sounds and music (`QuizAudio`); the host's lines are `quizhost|…` in voices/lines.json |
+| `sounds/party/` | Christmas party (Mr Frost) effects and music (`XPAudio`); its lines are `voices/xp-…` (frost, santa, narrator) |
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
@@ -138,7 +139,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/eiken-challenges.css` | Treasure hunt's Eiken challenges (Missing word stones, Talk bubbles, Rope bridge, Reading: notice/email/story frames, highlights, printed reading sheets), countdown, star squares, team grade badges, printed number cards |
 | `css/eiken-listen.css` | Eiken listening: parrots on the perch, the tent, the picture frame, sound waves (`el-…`, card classes `elc-…`) |
 | `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
-| `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height); loads last |
+| `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
+| `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)
 | File | What |

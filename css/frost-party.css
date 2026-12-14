@@ -1,0 +1,171 @@
+/* Christmas party: Mr Frost (js/games/frost-party.js), 14 Dec 2026. Built on Boss battle's styles (bb-…); loads after boss-battle.css.
+   Sizes in --su (1/16 of the width or 1/9 of the height, whichever is smaller). */
+.xp-scene{--ink:#14264f}
+.xp-boss{left:77%;height:62%}
+
+/* the hero (the class's boy in the red coat) */
+.xp-hero{position:absolute;left:57%;bottom:5%;height:40%;width:0;transform-origin:50% 100%;z-index:2;transition:left .9s ease-in-out,opacity .4s}
+.xp-hero img{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
+.xp-hero.idle{animation:bbIdle 1.4s ease-in-out infinite}
+.xp-hero.enter{animation:xpRunIn .8s cubic-bezier(.3,1.3,.5,1)}
+.xp-hero.throw{animation:bbLunge .45s ease-out reverse}
+.xp-hero.cheer{animation:bbDance .45s ease-in-out 3}
+.xp-hero.duck{animation:xpDuck .9s ease-out}
+.xp-hero.jump{animation:xpJump .9s cubic-bezier(.2,.8,.4,1)}
+.xp-hero.hit{animation:bbShiver .14s linear 6}
+.xp-hero.run{left:66%;animation:xpBob .25s ease-in-out infinite}
+.xp-hero.away{left:-20%;opacity:0}
+.xp-hero.gone,.xp-boss.gone{opacity:0}
+@keyframes xpRunIn{from{transform:translateX(calc(var(--su)*-9))}}
+@keyframes xpDuck{0%{transform:scale(1,1)}20%,75%{transform:scale(1.06,.9)}}
+@keyframes xpJump{0%{transform:translateY(0)}35%,55%{transform:translateY(-62%)}100%{transform:translateY(0)}}
+@keyframes xpBob{50%{transform:translateY(-4%)}}
+
+/* Santa (the game in the room) */
+.xp-santa{position:absolute;left:14%;bottom:5%;height:50%;width:0;z-index:2;opacity:0;transition:opacity .4s}
+.xp-santa.on{opacity:1}
+.xp-santa img{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+.xp-santa.enter{animation:xpRunIn .9s cubic-bezier(.3,1.3,.5,1)}
+.xp-santa.cheer{animation:bbDance .5s ease-in-out 3}
+.xp-santa.bye{opacity:0}
+.xp-sbub{position:absolute;left:24%;top:calc(var(--su)*2.1);max-width:46%;background:#fff;border:var(--out) solid var(--ink);border-radius:calc(var(--su)*.4);padding:calc(var(--su)*.18) calc(var(--su)*.36);font:700 calc(var(--su)*.5)/1.2 var(--font-word);color:var(--ink);z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}
+.xp-sbub::after{content:'';position:absolute;right:100%;bottom:calc(var(--su)*.3);border:calc(var(--su)*.2) solid transparent;border-right:calc(var(--su)*.42) solid var(--ink);border-left:0}
+.xp-sbub.on{opacity:1;animation:bbBub .3s cubic-bezier(.3,1.6,.5,1)}
+.xp-sbub::before{content:'Santa';position:absolute;left:calc(var(--su)*.25);top:calc(var(--su)*-.42);font:400 calc(var(--su)*.34)/1 var(--font-title);color:#fff;background:#d62839;border-radius:calc(var(--su)*.2);padding:.15em .45em}
+
+/* the top: his heart (it warms up), the super star, the angry thermometer */
+.xp-bar{position:absolute;left:2%;right:2%;top:calc(var(--su)*.2);height:calc(var(--su)*1.05);display:flex;align-items:center;gap:calc(var(--su)*.2);z-index:4}
+.xp-hic{height:calc(var(--su)*1.15);width:auto;flex:none;filter:drop-shadow(0 0 calc(var(--su)*.08) #fff);transition:transform .3s}
+.xp-track{position:relative;flex:1;height:calc(var(--su)*.8);border-radius:calc(var(--su)*.4);background:linear-gradient(90deg,#cfe9ff,#9fd0ff);border:var(--out) solid var(--ink);overflow:hidden}
+.xp-warm{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffb347,#ff6b4a 60%,#e11d48);transition:width .5s ease-out}
+.xp-track b{position:absolute;left:calc(var(--su)*.3);top:0;bottom:0;display:flex;align-items:center;font:400 calc(var(--su)*.48)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.09) var(--ink);paint-order:stroke fill}
+.xp-starbox,.xp-thermbox{position:absolute;top:calc(var(--su)*1.4);z-index:4;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.05)}
+.xp-starbox{left:2%}
+.xp-thermbox{right:2%}
+.xp-starbox small,.xp-thermbox small{font:400 calc(var(--su)*.32)/1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.07) var(--ink);paint-order:stroke fill;white-space:nowrap}
+.xp-star{position:relative;width:calc(var(--su)*1.5);height:calc(var(--su)*1.5);--f:0}
+.xp-star img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.xp-star img.bg{filter:grayscale(1) brightness(1.6);opacity:.55}
+.xp-star img.fg{clip-path:inset(calc((1 - var(--f))*100%) 0 0 0);transition:clip-path .5s ease-out}
+.xp-starbox.full .xp-star{animation:xpGlow 1s ease-in-out infinite}
+.xp-starbox.full .xp-star img.fg{filter:drop-shadow(0 0 calc(var(--su)*.25) #fff6a8) drop-shadow(0 0 calc(var(--su)*.45) #ffd23f)}
+@keyframes xpGlow{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
+.xp-therm{position:relative;width:calc(var(--su)*.55);height:calc(var(--su)*1.9);--t:0}
+.xp-therm i{position:absolute;left:18%;right:18%;top:0;bottom:calc(var(--su)*.42);background:#fff;border:var(--out) solid var(--ink);border-bottom:0;border-radius:calc(var(--su)*.2) calc(var(--su)*.2) 0 0;overflow:hidden}
+.xp-therm i::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--t)*100%);background:#ef2b2b;transition:height .5s cubic-bezier(.3,1.4,.5,1)}
+.xp-therm em{position:absolute;left:0;right:0;bottom:0;height:calc(var(--su)*.55);border-radius:50%;background:#ef2b2b;border:var(--out) solid var(--ink)}
+.xp-thermbox[data-n="2"] .xp-therm{animation:bbFume .6s ease-in-out infinite}
+.xp-thermbox[data-n="3"] .xp-therm{animation:bbRage .17s linear infinite}
+.xp-bub{right:30%;top:calc(var(--su)*2.9)}
+.xp-msg{left:1.5%;width:49%;bottom:calc(var(--su)*4.6)}
+.xp-bigw{right:30%}
+.xp-num{color:#fff;-webkit-text-stroke-color:#e11d48}
+
+/* attack cards: bigger (Mark, 10 Dec), on the left; a 4th shiny Super star card */
+.xp-cards{position:absolute;left:1.5%;width:49%;bottom:calc(var(--su)*.3);height:calc(var(--su)*4.2);display:flex;justify-content:center;gap:calc(var(--su)*.22);z-index:6;pointer-events:none}
+.xp-cards>*{pointer-events:auto}
+.xp-card{position:relative;flex:1;max-width:calc(var(--su)*3.4);min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--su)*.08);background:#fff;color:var(--ink);border:calc(var(--su)*.12) solid var(--kc);border-radius:var(--r);box-shadow:0 var(--press) 0 var(--ink);padding:calc(var(--su)*.14) calc(var(--su)*.08);animation:bbDeal .4s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--i)*.08s)}
+.xp-card:active{transform:translateY(var(--press));box-shadow:none}
+.xp-card b{font:400 calc(var(--su)*.42)/1 var(--font-title);text-align:center;min-height:2em;display:flex;align-items:center;padding:0 calc(var(--su)*.55) 0 calc(var(--su)*.1)}
+.xp-card b.long{font-size:calc(var(--su)*.38)}
+.xp-card img{flex:1;min-height:0;max-width:94%;object-fit:contain}
+.xp-hit{position:absolute;right:calc(var(--su)*-.12);top:calc(var(--su)*-.3);min-width:calc(var(--su)*.9);height:calc(var(--su)*.9);padding:0 calc(var(--su)*.16);border-radius:calc(var(--su)*.45);display:flex;align-items:center;justify-content:center;background:var(--kc);color:#fff;border:var(--out) solid #fff;font:400 calc(var(--su)*.55)/1 var(--font-title)}
+.xp-hit.gold{background:#ffd23f;color:var(--ink)}
+.xp-card.k-super{--kc:#ffd23f;background:linear-gradient(135deg,#fff8d6,#ffe680 40%,#fff8d6 55%,#ffd23f);background-size:300% 300%;animation:bbDeal .4s cubic-bezier(.3,1.3,.5,1) backwards,xpShine 1.6s linear infinite;box-shadow:0 var(--press) 0 var(--ink),0 0 calc(var(--su)*.35) #ffe680}
+.xp-card.k-super img{animation:xpGlow 1s ease-in-out infinite}
+@keyframes xpShine{from{background-position:0% 0%}to{background-position:100% 100%}}
+.xp-card.bye{transition:transform .3s ease-in,opacity .3s;transform:translateY(130%);opacity:0}
+.xp-card.go{transition:transform .34s cubic-bezier(.3,1.4,.5,1);transform:translateY(-12%) scale(1.1)}
+.xp-dodge{max-width:calc(var(--su)*3.4);font-size:calc(var(--su)*.85)}
+
+/* the flashcard: big picture, Wrong on the left, Right on the right (the iPad is on a desk or held in the left hand) */
+.xp-q{position:absolute;inset:calc(var(--su)*.25);z-index:20;background:#fff;border:calc(var(--su)*.1) solid var(--ink);border-radius:calc(var(--su)*.4);display:flex;flex-direction:column;align-items:center;padding:calc(var(--su)*.15);color:var(--ink);animation:popin .3s}
+.xp-qhead{display:flex;align-items:center;gap:calc(var(--su)*.2);align-self:stretch;flex:none;font:400 calc(var(--su)*.45)/1 var(--font-title)}
+.xp-qhead img{height:calc(var(--su)*.75);width:auto}
+.xp-qhead em{margin-left:auto;font-style:normal;opacity:.6}
+.xp-qpic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.xp-qpic .pfill{height:100%;max-width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--r)}
+.xp-word{flex:none;font:700 calc(var(--su)*.85)/1.15 var(--font-word);visibility:hidden}
+.xp-word.on{visibility:visible;animation:popin .3s}
+.xp-qfoot{flex:none;align-self:stretch;display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--su)*.3)}
+.xp-qfoot button,.xp-foot .g-btn{font:400 calc(var(--su)*.6)/1 var(--font-title);border-radius:var(--r);border:calc(var(--su)*.08) solid var(--ink);box-shadow:0 var(--press) 0 var(--ink);color:#fff;cursor:pointer}
+.xp-qfoot button:active,.xp-foot .g-btn:active{transform:translateY(var(--press));box-shadow:none}
+.xp-no,.xp-yes{min-width:calc(var(--su)*3.6);height:calc(var(--su)*1.5);font-size:calc(var(--su)*.75)!important}
+.xp-no{background:#ef4444}
+.xp-yes{background:#22b455}
+.xp-show{background:#3b82f6;height:calc(var(--su)*1)}
+.xp-super{background:#14264f;color:#fff}
+.xp-super .bb-sview .pfill{height:100%;aspect-ratio:1;max-width:100%}
+
+/* buttons at the bottom */
+.xp-foot{position:absolute;left:2%;right:2%;bottom:calc(var(--su)*.35);display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--su)*.4);z-index:7}
+.xp-foot .g-btn{padding:.35em .9em}
+.xp-start{position:relative;font-size:calc(var(--su)*1)!important;padding:.45em 1.4em .35em!important;background:#d62839!important;color:#fff8e7!important;-webkit-text-stroke:calc(var(--su)*.05) #7a0f1c;paint-order:stroke fill;border-color:#7a0f1c!important;box-shadow:0 var(--press) 0 #7a0f1c!important;animation:xpPulse 1.6s ease-in-out infinite}
+.xp-start::before{content:'';position:absolute;left:-3%;right:-3%;top:calc(var(--su)*-.2);height:calc(var(--su)*.42);background:#fff;border-radius:calc(var(--su)*.3) calc(var(--su)*.3) 40% 40%/calc(var(--su)*.3) calc(var(--su)*.3) 100% 100%;box-shadow:inset 0 calc(var(--su)*-.05) 0 #dbe9f7}
+@keyframes xpPulse{50%{transform:scale(1.06)}}
+.xp-done{background:#22b455!important;font-size:calc(var(--su)*.85)!important;min-width:calc(var(--su)*3.8);padding:.45em .9em!important}
+.xp-more{background:#3b82f6!important}
+.xp-minus{background:#94a3b8!important;font-size:calc(var(--su)*.55)!important}
+.xp-plus{min-height:calc(var(--su)*1.7)}
+.xp-numbtn{background:#d62839!important;width:calc(var(--su)*1.6);height:calc(var(--su)*1.6);font-size:calc(var(--su)*1)!important;padding:0!important}
+.xp-bigbtn{font-size:calc(var(--su)*.95)!important}
+.xp-skip{position:absolute;right:0;bottom:0;background:rgba(20,38,79,.5)!important;font-size:calc(var(--su)*.4)!important}
+.xp-spin{left:24%}
+
+/* Snowball Clean Up */
+.xp-pile{position:absolute;bottom:19%;left:calc(30% + var(--i)*16%);width:calc(var(--su)*3.6);height:calc(var(--su)*2.6);margin-left:calc(var(--su)*-1.8);z-index:3;transform-origin:50% 100%;transform:scale(var(--k,1));transition:transform 1.2s ease-out;animation:xpDrop .6s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(var(--i)*.15s)}
+.xp-pile img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.xp-pile.grow{animation:xpGrow .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes xpDrop{from{transform:translateY(-140%)}}
+@keyframes xpGrow{40%{transform:scale(calc(var(--k,1)*1.15))}}
+.xp-sack{position:absolute;left:18%;bottom:4%;width:calc(var(--su)*2.4);height:calc(var(--su)*2.4);margin-left:calc(var(--su)*-1.2);z-index:4;animation:popin .4s;transition:opacity .5s}
+.xp-sack img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.xp-sack.bump{animation:bbStop .4s cubic-bezier(.3,1.8,.5,1)}
+.xp-sack.bye{opacity:0}
+.xp-clean .xp-santa{left:9%}
+.xp-clean .xp-sbub{left:17%}
+
+/* Cup Throw: the canyon picture over the whole scene (Mr Frost and Santa are in it) */
+.xp-canyon{position:absolute;inset:0;z-index:3;transition:opacity .6s}
+.xp-canyon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.xp-canyon img.in{animation:bbFade .9s}
+.xp-canyon.bye,.xp-count.bye{opacity:0}
+.xp-count{position:absolute;left:50%;top:calc(var(--su)*1.4);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:calc(var(--su)*.2);background:#fff;border:var(--out) solid var(--ink);border-radius:calc(var(--su)*.5);padding:calc(var(--su)*.1) calc(var(--su)*.4);transition:opacity .5s}
+.xp-count img{height:calc(var(--su)*1);width:auto}
+.xp-count b{font:400 calc(var(--su)*1.1)/1 var(--font-title);color:var(--ink);min-width:1.2em;text-align:center}
+.xp-count.bump{animation:bbStop .35s cubic-bezier(.3,1.8,.5,1)}
+.xp-cups .xp-sbub{left:auto;right:22%;top:calc(var(--su)*3)}
+.xp-cups .xp-sbub::after{right:auto;left:100%;border-right:0;border-left:calc(var(--su)*.42) solid var(--ink)}
+.xp-cups .xp-bub{right:auto;left:30%;top:calc(var(--su)*3)}
+.xp-cups .xp-bub::after{left:auto;right:100%;border-left:0;border-right:calc(var(--su)*.42) solid var(--ink)}
+.xp-cups .xp-starbox,.xp-cups .xp-thermbox{display:none}
+
+/* The Thaw */
+.xp-flash{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle at 77% 45%,#fffbe6,#ffe58a 40%,rgba(255,229,138,0) 75%);animation:xpFlash 1.2s ease-out forwards}
+@keyframes xpFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.xp-bigheart{position:absolute;left:77%;top:50%;width:calc(var(--su)*2.6);height:calc(var(--su)*2.6);margin:calc(var(--su)*-1.3) 0 0 calc(var(--su)*-1.3);z-index:8;animation:xpHeartIn .9s cubic-bezier(.3,1.3,.5,1)}
+.xp-bigheart img{width:100%;height:100%;object-fit:contain}
+.xp-bigheart.crack{animation:bbShiver .1s linear infinite}
+.xp-bigheart.warm{animation:xpBeat .5s ease-in-out 3 alternate}
+.xp-bigheart.bye{transition:opacity .6s,transform .6s;opacity:0;transform:scale(.4) translateY(-60%)}
+@keyframes xpHeartIn{from{transform:translate(calc(var(--su)*-9),calc(var(--su)*-3)) scale(.3)}}
+@keyframes xpBeat{from{transform:scale(1)}to{transform:scale(1.25)}}
+.xp-scene.golden .bb-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,214,120,.55),rgba(255,170,60,.25) 60%,rgba(255,170,60,.1));animation:bbFade 1.6s;pointer-events:none}
+.xp-pull{position:absolute;left:70%;bottom:5%;height:58%;width:0;z-index:3;animation:popin .4s}
+.xp-pull img{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+
+/* the party card */
+.xp-party .bb-title{font-size:calc(var(--su)*1)}
+.xp-pheart{position:absolute;right:4%;top:calc(var(--su)*1.6);width:calc(var(--su)*1.8);height:calc(var(--su)*1.8);animation:xpBeat .6s ease-in-out infinite alternate}
+.xp-pheart img{width:100%;height:100%;object-fit:contain}
+.xp-shout{position:absolute;left:0;right:0;bottom:calc(var(--su)*1.5);text-align:center;font:400 calc(var(--su)*.9)/1.1 var(--font-title);color:#fff;-webkit-text-stroke:calc(var(--su)*.18) #c81e2e;paint-order:stroke fill;opacity:0;transition:opacity .3s}
+.xp-shout.on{opacity:1;animation:bbTitle .6s cubic-bezier(.3,1.6,.5,1)}
+.xp-psack,.xp-ptot{position:absolute;left:3%;bottom:calc(var(--su)*1.4);display:flex;align-items:center;gap:calc(var(--su)*.2);animation:popin .5s 1s backwards}
+.xp-psack img{height:calc(var(--su)*2.2);width:auto}
+.xp-ptot{background:#fff;border:var(--out) solid var(--ink);border-radius:var(--r);padding:calc(var(--su)*.1) calc(var(--su)*.3)}
+.xp-ptot img{height:calc(var(--su)*.9);width:auto}
+.xp-ptot b{font:400 calc(var(--su)*.5)/1 var(--font-title);color:var(--ink)}
+
+.xp-super .xp-qfoot{justify-content:center}
+.xp-super .xp-qfoot:has(>:nth-child(2)){justify-content:space-between}
+.xp-clean .xp-sack{bottom:19%}
