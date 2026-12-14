@@ -126,7 +126,12 @@ const Hub = {
       box.innerHTML = '';
       box.append(h('div', null, h('div', { class: 'hub-pan-h' }, h('h2', null, 'Settings for every game'),
         h('button', { class: 'btn sm', 'aria-label': 'Close', onclick: () => this.closePanel() }, '✕')),
-        this.settings(draw), h('div', { class: 'hub-pan-btns' }, h('button', { class: 'btn primary', onclick: () => this.closePanel() }, 'Done'))));
+        this.settings(draw),
+        // which version this device is running, and a button that fetches the newest one (Mark, 14 Dec: "how can we force an update")
+        h('div', { class: 'hub-pan-btns', style: 'justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5em' },
+          h('small', null, 'Version ' + BUILD),
+          h('button', { class: 'btn sm', onclick: () => location.replace(location.pathname + '?v=' + Date.now()) }, 'Get the newest version'),
+          h('button', { class: 'btn primary', onclick: () => this.closePanel() }, 'Done'))));
     };
     draw();
     this.panel = h('div', { class: 'hub-pan-back', onpointerdown: e => { if (e.target === this.panel) this.closePanel(); } }, box);

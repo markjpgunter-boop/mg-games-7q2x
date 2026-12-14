@@ -165,7 +165,7 @@ FitLabels.init();
 const Updater = {
   shown: false,
   check() {
-    if (Updater.shown) return;
+    if (Updater.shown || document.querySelector('.upd-bar')) return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(v => { if (v && v.build && v.build !== BUILD) Updater.bar(v.build); })
@@ -176,7 +176,7 @@ const Updater = {
     const bar = h('div', { class: 'upd-bar', role: 'status' },
       h('span', null, 'A new version of Word Games is ready.'),
       h('button', { class: 'upd-go', onclick: () => location.replace(location.pathname + '?v=' + encodeURIComponent(build)) }, 'Update now'),
-      h('button', { class: 'upd-x', 'aria-label': 'Later', onclick: () => bar.remove() }, '✕'));
+      h('button', { class: 'upd-x', 'aria-label': 'Later', onclick: () => { bar.remove(); Updater.shown = false; } }, '✕'));
     document.body.append(bar);
   }
 };
