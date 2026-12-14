@@ -1,40 +1,75 @@
-/* Snakes and ladders (js/games/snakes-ladders.js); the question card reuses .pd-q / .pd-card from peg-drop.css */
-.sl-msg{display:flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400}
+/* Snakes and ladders (js/games/snakes-ladders.js; new look 15 Dec 2026: the Temple of Snakes) */
+.stage.g-snakes{background:#c9b48a url(../pics/snakes/temple.webp) center/cover no-repeat}
+.g-snakes .tm-bar{position:relative;z-index:9}
+.g-snakes .tm-chip{border-radius:var(--r)}
+.g-snakes .tm-name,.g-snakes .tm-score{font-family:var(--font-title);font-weight:400}
+.sl-msg{position:relative;z-index:8;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400;
+  background:#5b4026;color:#fff4d6;border:calc(var(--su)*.06) solid #f1d48a;border-radius:var(--r);padding:.1em .7em .14em;min-height:1.1em}
+.sl-wrap.side>.sl-msg{position:absolute;left:calc(var(--su)*.4);top:45%;width:calc((100% - var(--bw) - var(--dw)) / 2 - var(--su)*.9);box-sizing:border-box;flex-wrap:wrap;text-align:center;font-size:calc(var(--su)*.5);padding:.3em .4em}
 .sl-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
-.sl-area{gap:calc(var(--su)*.6)}
-.sl-board{position:relative;flex:none;border:calc(var(--su)*.08) solid var(--ink);border-radius:var(--r,12px);overflow:hidden;background:#fff}
+.sl-area{gap:calc(var(--su)*.5);overflow:visible}
+.sl-board{position:relative;flex:none;border-radius:calc(var(--sq)*.12);background:#6b5233;box-shadow:0 0 0 calc(var(--sq)*.07) #6b5233,0 0 0 calc(var(--sq)*.11) #3d2c1a}
 .sl-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
-.sl-sq{position:relative;background:#fff6dc;display:flex;align-items:flex-start;justify-content:flex-start;padding:4%}
-.sl-sq.alt{background:#ffe3a6}
-.sl-sq.start{background:#cdeec8}
-.sl-sq.end{background:#ffd23f}
-.sl-sq.end::after{content:'';position:absolute;inset:22%;background:#e8862b;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.sl-sq span{font:400 calc(var(--sq)*.24)/1 var(--font-title);color:#8a7650}
-.sl-star{position:absolute;left:50%;top:55%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);background:#ffd23f;border-radius:50%;box-shadow:0 0 0 calc(var(--sq)*.04) #e8862b}
-.sl-star::after{content:'';position:absolute;inset:18%;background:#fff;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.sl-star.new{animation:slPop .5s cubic-bezier(.3,1.6,.5,1)}
+.sl-sq{position:relative;background:center/100% 100% no-repeat;display:flex;align-items:flex-start;justify-content:flex-start;padding:9% 0 0 11%}
+.sl-sq span{font:400 calc(var(--sq)*.23)/1 var(--font-title);color:#7a5d3a;text-shadow:0 calc(var(--sq)*.012) 0 rgba(255,250,235,.85)}
+.sl-sq.start span{font-size:calc(var(--sq)*.2);color:#3f5a2e}
+.sl-idol{position:absolute;left:50%;bottom:6%;height:92%;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;animation:slIdol 2.4s ease-in-out infinite alternate}
+@keyframes slIdol{to{transform:translateX(-50%) translateY(-4%) rotate(2deg)}}
+.sl-board.won .sl-idol{animation:slIdolWin .35s ease-in-out 6 alternate}
+@keyframes slIdolWin{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) translateY(-10%) scale(1.15) rotate(-6deg)}}
+.sl-star{position:absolute;left:50%;top:56%;width:52%;transform:translate(-50%,-50%);pointer-events:none;animation:slGem 1.8s ease-in-out infinite alternate}
+@keyframes slGem{to{transform:translate(-50%,-58%) rotate(6deg)}}
+.sl-star.new{animation:slPop .5s cubic-bezier(.3,1.6,.5,1),slGem 1.8s .5s ease-in-out infinite alternate}
+.sl-star.took{animation:slTook .5s ease-in forwards}
 @keyframes slPop{from{transform:translate(-50%,-50%) scale(0)}}
-.sl-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sl-ladder line{stroke:#8a5a2b;stroke-width:.075;stroke-linecap:round}
-.sl-ladder line.rung{stroke-width:.06}
-.sl-snake polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sl-snake .out{stroke:#1b2a4e;stroke-width:.24}
-.sl-snake .body{stroke-width:.16}
-.sl-snake .head{stroke:#1b2a4e;stroke-width:.04}
-.sl-snake .eye{fill:#fff}.sl-snake .pupil{fill:#1b2a4e}
-.sl-tok{position:absolute;width:calc(var(--sq)*.5);aspect-ratio:2/1;border-radius:50%;background:var(--tc);border:calc(var(--sq)*.04) solid #fff;transform:translate(-50%,40%);transition:left .28s ease-in-out,top .28s ease-in-out;z-index:2}
-.sl-tok img{position:absolute;left:50%;bottom:25%;width:165%;transform:translateX(-50%);pointer-events:none}
-.sl-tok.turn{z-index:3;animation:slBob 1s ease-in-out infinite alternate}
-.sl-tok.shield{border-color:#ffd23f;outline:calc(var(--sq)*.04) solid #ffd23f}
-@keyframes slBob{to{transform:translate(-50%,20%)}}
-.sl-board.shake{animation:slShake .9s ease-in-out}
-@keyframes slShake{0%,100%{transform:none}15%{transform:translate(-3%,1%) rotate(-2deg)}30%{transform:translate(3%,-1%) rotate(2deg)}45%{transform:translate(-2%,1%) rotate(-1.5deg)}60%{transform:translate(2%,0) rotate(1.5deg)}80%{transform:translate(-1%,0) rotate(-.5deg)}}
-.sl-die{flex:none;position:relative;padding:0;background:#fff;border:calc(var(--su)*.08) solid var(--ink);border-radius:22%;box-shadow:0 var(--press,4px) 0 rgba(0,0,0,.25);cursor:pointer}
-.sl-pips{position:absolute;inset:13%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8%}
+@keyframes slTook{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
+.sl-cv{position:absolute;left:0;top:0;pointer-events:none}
+.sl-board .fx-canvas{z-index:6}
+/* the animals */
+.sl-tok{position:absolute;z-index:3;width:calc(var(--sq)*.68);aspect-ratio:2/1;border-radius:50%;background:var(--tc);border:calc(var(--sq)*.045) solid #fff;transform:translate(-50%,25%);transition:left .3s ease-in-out,top .3s ease-in-out}
+.sl-tok img{position:absolute;left:50%;bottom:30%;width:158%;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none}
+.sl-tok.turn{z-index:4}
+.sl-tok.turn img{animation:slBob .55s ease-in-out infinite alternate}
+@keyframes slBob{to{transform:translateX(-50%) translateY(-8%)}}
+.sl-tok.shield{border-color:#ffd23f;outline:calc(var(--sq)*.05) solid #ffd23f}
+.sl-tok.hop img{animation:slHop .3s ease-out}
+@keyframes slHop{40%{transform:translateX(-50%) translateY(-28%) scaleY(1.05)}100%{transform:translateX(-50%)}}
+.sl-tok.climb img{animation:slClimb .26s ease-in-out infinite alternate}
+@keyframes slClimb{from{transform:translateX(-50%) rotate(-7deg)}to{transform:translateX(-50%) translateY(-6%) rotate(7deg)}}
+.sl-tok.cheer img{animation:slCheer .3s ease-in-out 3 alternate}
+@keyframes slCheer{to{transform:translateX(-50%) translateY(-30%) scale(1.12)}}
+.sl-tok.sad img{animation:slSad .14s linear 6 alternate}
+@keyframes slSad{from{transform:translateX(-54%) rotate(-3deg)}to{transform:translateX(-46%) rotate(3deg)}}
+.sl-tok.eaten{transition:transform .4s ease-in,opacity .4s ease-in;transform:translate(-50%,-60%) scale(.15);opacity:0}
+.sl-tok.spat{animation:slSpat .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slSpat{from{transform:translate(-50%,25%) scale(.2)}}
+.sl-tok.dizzy img{animation:slDizzy .5s ease-in-out 3}
+@keyframes slDizzy{25%{transform:translateX(-50%) rotate(-14deg)}75%{transform:translateX(-50%) rotate(14deg)}}
+.sl-tok.dizzy::after{content:'';position:absolute;left:50%;bottom:150%;width:90%;aspect-ratio:3/1;transform:translateX(-50%);
+  background:radial-gradient(circle,#ffd23f 0 28%,transparent 30%) 0 50%/33% 100% repeat-x;animation:slStars .5s linear infinite}
+@keyframes slStars{to{transform:translateX(-50%) rotate(360deg)}}
+.sl-board.shake{animation:slShake 1.2s ease-in-out}
+@keyframes slShake{0%,100%{transform:none}10%{transform:translate(-2%,1%) rotate(-1.5deg)}20%{transform:translate(2%,-1%) rotate(1.5deg)}30%{transform:translate(-2%,1%) rotate(-1deg)}
+  40%{transform:translate(2%,0) rotate(1deg)}55%{transform:translate(-1.5%,1%) rotate(-1deg)}70%{transform:translate(1%,0) rotate(.5deg)}85%{transform:translate(-.5%,0)}}
+/* the die: a wooden block, in the team's colour when it is ready to tap */
+.sl-die{flex:none;position:relative;z-index:4;padding:0;background:#f3e2b8;border:calc(var(--su)*.09) solid #4a3320;border-radius:20%;box-shadow:0 var(--press,4px) 0 #4a3320;cursor:pointer}
+.sl-pips{position:absolute;inset:14%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8%}
 .sl-die i{border-radius:50%}
-.sl-die i.on{background:var(--ink)}
-.sl-die.ready{background:var(--tc);animation:slBob2 .9s ease-in-out infinite alternate}
+.sl-die i.on{background:#4a3320}
+.sl-die.ready{background:var(--tc);animation:slBob2 .8s ease-in-out infinite alternate}
 .sl-die.ready i.on{background:#fff}
-@keyframes slBob2{to{transform:translateY(-6%) rotate(-4deg)}}
-.sl-die.rolling{animation:slRoll .15s linear infinite}
-@keyframes slRoll{50%{transform:rotate(14deg) scale(1.05)}}
+@keyframes slBob2{to{transform:translateY(-7%) rotate(-5deg)}}
+.sl-die.rolling{animation:slRoll .16s linear infinite}
+@keyframes slRoll{25%{transform:translateY(-10%) rotate(18deg)}75%{transform:translateY(-4%) rotate(-14deg)}}
+.sl-die.landed{animation:slLand .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slLand{from{transform:scale(1.18)}}
+.sl-wrap>.wc-btns .g-btn{font-family:var(--font-title);font-weight:400;border-radius:var(--r)}
+/* the ending: the golden idol and the winners */
+.sl-end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(61,44,26,.55);animation:slFade .5s}
+@keyframes slFade{from{opacity:0}}
+.sl-end-idol{height:48%;animation:slEndIdol 1s cubic-bezier(.3,1.5,.5,1),slIdol 1.2s 1s ease-in-out infinite alternate}
+@keyframes slEndIdol{from{transform:translateY(60%) scale(.3);opacity:0}}
+.sl-end-row{display:flex;gap:calc(var(--sq)*.3);margin-top:calc(var(--sq)*-.15)}
+.sl-end-ani{position:relative;width:calc(var(--sq)*.95);aspect-ratio:2/1;margin-top:calc(var(--sq)*1.05);border-radius:50%;background:var(--tc);border:calc(var(--sq)*.06) solid #fff}
+.sl-end-ani img{position:absolute;left:50%;bottom:30%;width:150%;transform:translateX(-50%);animation:slCheer .35s ease-in-out infinite alternate}
+.sl-scores{position:absolute;right:calc(var(--su)*.4);bottom:calc(var(--su)*.4);z-index:9}
