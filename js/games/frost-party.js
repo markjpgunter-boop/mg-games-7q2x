@@ -167,6 +167,14 @@ Games.register((() => {
     return bag.shift();
   }
   function deal() { st.hand = ['safe', 'strong', 'lucky'].map(k => Object.assign({ kind: k }, draw1(k, F().attacks[k]))); }
+  /** Shrink each attack card's name until it fits its box (Mark, 14 Dec: long names spilled out or hid behind the number). */
+  function fitTitles() {
+    if (!st || !st.cards) return;
+    st.cards.querySelectorAll('.xp-card b').forEach(b => {
+      let s = .42; b.style.fontSize = '';
+      for (let i = 0; i < 14 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); i++) { s -= .02; b.style.fontSize = 'calc(var(--su)*' + s.toFixed(2) + ')'; }
+    });
+  }
   function choose() {
     return new Promise(res => {
       msg('Choose your attack!'); let done = false;
@@ -178,9 +186,10 @@ Games.register((() => {
       const list = st.hand.slice(); if (st.charge >= CHARGE) list.push({ kind: 'super', name: 'Super star!', pic: 'star' });
       st.cards.replaceChildren(...list.map((a, i) => {
         const el = h('button', { class: 'xp-card k-' + a.kind, style: '--i:' + i + (KIND[a.kind] ? ';--kc:' + KIND[a.kind][0] : ''), onclick: () => go(a, el) },
-          h('b', { class: a.name.length > 14 ? 'long' : '' }, a.name), img(a.pic), KIND[a.kind] ? h('span', { class: 'xp-hit' }, KIND[a.kind][1]) : h('span', { class: 'xp-hit gold' }, '★'));
+          h('b', null, a.name), img(a.pic), KIND[a.kind] ? h('span', { class: 'xp-hit' }, KIND[a.kind][1]) : h('span', { class: 'xp-hit gold' }, '★'));
         return el;
       }));
+      fitTitles(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
       draw();
     });
   }
@@ -214,16 +223,22 @@ Games.register((() => {
       const g = hasPic(it) ? qGame(a) : 'pic', picEl = hasPic(it) ? pic(it, 'pfill') : h('div', { class: 'q-word' }, c.word(it));
       const box = h('div', { class: 'xp-qpic g-' + g }, picEl), word = h('div', { class: 'xp-word' }, c.word(it));
       let shadow = null, revealed = false;
-      const reveal = () => { if (revealed) return; revealed = true; box.classList.add('reveal'); if (shadow) shadow.remove(); };
+      const reveal = () => { if (revealed) return; revealed = true; box.classList.add('reveal'); if (shadow) shadow.remove(); const p = box.querySelector('.pfill'); if (p) p.style.filter = ''; };
       const run = () => {   // start (or play again) the game's moving part
         box.classList.remove('go', 'hide'); void box.offsetWidth;
-        if (g === 'flash') { box.classList.add('go'); c.sfx('swish'); c.later(() => { if (!revealed && S.q === card) box.classList.add('hide'); }, 1100); }
+        if (g === 'flash') { box.classList.add('go'); c.sfx('swish'); c.later(() => { if (!revealed && S.q === card) box.classList.add('hide'); }, 550); }
         else if (g === 'speed') { box.classList.add('go'); c.sfx('swish'); }
-        else if (g === 'blur') box.classList.add('go');
+        else if (g === 'blur') { setBlur(); tick(); }
       };
+      // Blurry picture: gets clearer by itself, one step every 3 seconds; the "Clearer!" button jumps a step now (Mark, 14 Dec)
+      const BLUR = [.55, .4, .28, .18, .1, .04]; let bl = 0, bt = 0;
+      const setBlur = () => { const p = box.querySelector('.pfill'); if (p) p.style.filter = 'blur(calc(var(--su)*' + BLUR[bl] + '))'; };
+      const tick = () => { const my = ++bt; c.later(() => { if (my !== bt || revealed || S.q !== card) return; if (bl < BLUR.length - 1) { bl++; setBlur(); tick(); } }, 3000); };
+      const clearer = () => { if (revealed) return; if (bl < BLUR.length - 1) { bl++; setBlur(); c.sfx('select'); tick(); } else reveal(); };
       if (g === 'shadow') { shadow = shadowOf(it); box.append(shadow); }
       const close = v => { if (S.q !== card) return; Speech.stop(); card.remove(); S.q = null; S.qOpen = false; mixAll('full'); c.record(it, v); res(v); };
-      const again = g === 'flash' || g === 'speed' ? h('button', { class: 'xp-again', onclick: () => { if (!revealed) run(); } }, 'Again') : null;
+      const again = g === 'flash' || g === 'speed' ? h('button', { class: 'xp-again', onclick: () => { if (!revealed) run(); } }, 'Again')
+        : g === 'blur' ? h('button', { class: 'xp-again', onclick: clearer }, 'Clearer!') : null;
       const card = h('div', { class: 'xp-q' },
         h('div', { class: 'xp-qhead' }, a && a.pic ? img(a.pic) : null, h('span', null, o.title || QG[g]), h('em', null, S.seen + ' / ' + S.total)),
         box, word,
