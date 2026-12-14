@@ -18,7 +18,7 @@ const XP_ART = (() => {
   ['h-ready', 'h-throw', 'h-duck', 'h-jump', 'h-cheer', 'h-snow', 'h-mud', 'h-worried', 'h-wave', 'h-run', 'h-jumper',
     'p-grumpy', 'p-point', 'p-presents', 'p-snowmen', 'p-surprised', 'p-shy', 'p-drip', 'p-hat', 'p-dance', 'p-shiver', 'p-flag', 'p-throw',
     'p-wink', 'p-stamp', 'p-wet', 'p-jumperopen', 'x-pullover', 'x-hug',
-    's-happy', 's-worried', 's-vworried', 's-catch', 's-cheer',
+    's-happy', 's-worried', 's-vworried', 's-catch', 's-cheer', 's-vacuum', 'vacuum',
     'pile-full', 'pile-half', 'pile-present', 'gift-red', 'gift-blue', 'gift-green', 'sack-empty', 'sack-full', 'star',
     'heart-ice', 'heart-crack', 'heart-warm', 'therm-0', 'therm-1', 'therm-2', 'therm-3', 'canyon1', 'canyon2', 'canyon3'].forEach(k => { o[k] = 'pics/party/' + k + '.webp'; });
   return o;
@@ -364,7 +364,10 @@ Games.register((() => {
     hero('ready'); S.heroEl.classList.add('away');
     pose('presents', 'idle'); await Promise.race([say('Ha ha! I\'ve hidden all the presents under lots and lots of snowballs!'), wait(6000)]);
     santaPose('worried', 'enter'); await wait(500); await Promise.race([santa('Ho ho ho! Hello, children! Oh no, where are my presents?'), wait(6000)]);
-    santaPose('happy'); await Promise.race([santa('I\'ve left you some snowball vacuums in your classroom. Use them to clean up the snow and find the presents!'), wait(9000)]);
+    // Santa shows what a snowball vacuum looks like (the real one: cups taped together with ping-pong balls inside)
+    santaPose('vacuum'); const vac = h('div', { class: 'xp-vac' }, img('vacuum')); S.scene.append(vac);
+    await Promise.race([santa('I\'ve left you some snowball vacuums in your classroom. Use them to clean up the snow and find the presents!'), wait(9000)]);
+    await wait(1200); vac.classList.add('small'); santaPose('happy');
     XPAudio.music('xp-clean'); let shrink = 0;
     const melt = () => { if (st !== S || !S.cleaning) return; shrink = Math.min(.45, shrink + .05); S.piles.forEach(p => p.style.setProperty('--k', 1 - shrink)); if (shrink > .2) S.piles.forEach(p => p.firstChild.src = src('pile-half')); c.later(melt, 9000); };
     S.cleaning = true; c.later(melt, 9000);
@@ -500,7 +503,9 @@ Games.register((() => {
     ],
     init(ctx) {
       c = ctx; const g = c.g;
-      const pool = c.pool;
+      // Snowball Clean Up (4–5s) leaves out stocking, elf and sleigh; Cup Throw (5–6s) uses every card (Mark, 14 Dec)
+      const SKIP = g.mode === 'clean' ? ['stocking', 'elf', 'sleigh'] : [];
+      let pool = c.pool.filter(it => !SKIP.includes(String(c.word(it)).trim().toLowerCase())); if (pool.length < 3) pool = c.pool;
       st = { pool, deck: shuffle(pool.slice()), total: pool.length, seen: 0, hp: HP, charge: 0, anger: 0, boils: 0, bonks: 0, n: 0, p2: false, p3: false, shield: false, bag: {}, used: [], said: {}, sayN: 0, loopN: 0, poses: POSE() };
       st.total = st.deck.length;
       st.warm = h('i', { class: 'xp-warm' }); st.heartIc = img('heart-ice', 'xp-hic');
