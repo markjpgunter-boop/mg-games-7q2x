@@ -80,10 +80,17 @@ const ClassSets = {
   // game bar
   $('#g-exit').onclick = () => { if (HW.active) return HW.render(); const s = Runner.set || Hub.set; Runner.stop(); if (s) Hub.show(s); else Library.show(); };
   $('#g-sound').onclick = e => { O.sound = !O.sound; saveOpts(); e.currentTarget.replaceChildren(art(O.sound ? 'sound' : 'mute', 'gb-i')); };
-  const de = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
-  if ((de.requestFullscreen || de.webkitRequestFullscreen) && !navigator.standalone) {
+  // Full screen: the whole body goes full screen (not <html>), and the page is pinned back to the top afterwards.
+  // Mark, 14 Dec: in iPad Safari full screen the game slid down and its bottom was cut off, then flickered on the way out.
+  const fe = document.body, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const settle = () => { [0, 120, 400, 900].forEach(t => setTimeout(() => { window.scrollTo(0, 0); window.dispatchEvent(new Event('resize')); }, t)); };
+  document.addEventListener('fullscreenchange', settle); document.addEventListener('webkitfullscreenchange', settle);
+  if ((fe.requestFullscreen || fe.webkitRequestFullscreen) && !navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches) {
     $('#g-full').onclick = () => {
-      try { if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (de.requestFullscreen || de.webkitRequestFullscreen).call(de); } catch (e) { /* ignore */ }
+      try {
+        if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { const p = (fe.requestFullscreen || fe.webkitRequestFullscreen).call(fe); if (p && p.catch) p.catch(() => {}); }
+      } catch (e) { /* ignore */ }
     };
   } else $('#g-full').hidden = true;
   // iPad: unlock audio on first touch; no pinch-zoom, double-tap zoom or page bounce during games

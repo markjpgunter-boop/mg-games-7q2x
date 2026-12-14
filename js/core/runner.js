@@ -106,6 +106,14 @@ const Runner = (() => {
     const t = O.timer === 'down' && reason === 'time' ? O.seconds : elapsed;
     if (run.teams) End.showTeams(run, reason, t); else if (run.game.noScore) End.showPlain(run, reason, t); else End.show(run, reason, t);
   }
-  window.addEventListener('resize', () => { if (!cur) return; cur.dim = measure(); cur.resize.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } }); });
+  // Re-measure after the size has settled, and only if it really changed (Mark, 14 Dec: on the iPad, full screen made the game flicker between sizes)
+  let rzT = 0;
+  const onResize = () => { clearTimeout(rzT); rzT = setTimeout(() => {
+    if (!cur) return; const r = stage.getBoundingClientRect();
+    if (cur.dim && Math.abs(r.width - cur.dim.W) < 2 && Math.abs(r.height - cur.dim.H) < 2) return;
+    cur.dim = measure(); cur.resize.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
+  }, 180); };
+  window.addEventListener('resize', onResize);
+  if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
   return { start, stop, get set() { return cur && cur.set; } };
 })();
