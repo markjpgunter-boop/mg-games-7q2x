@@ -36,6 +36,7 @@ Games.register((() => {
   const img = (k, cls) => h('img', { src: src(k), class: cls || '', alt: '', draggable: 'false' });
   const btn = (label, fn, cls) => h('button', { class: 'g-btn ' + (cls || ''), onclick: fn }, label);
   const pick = a => a[rnd(a.length)];
+  const FLIP = new Set(['wind']);   // the wind-up picture faces away from the boy: mirror it so he looks at him (Mark, 14 Dec)
   const POSE = () => Object.assign({}, F().pose, {
     grumpy: ['p-grumpy', 1], point: ['p-point', 1], presents: ['p-presents', 1], snowmen: ['p-snowmen', 1], surprised: ['p-surprised', 1], shy: ['p-shy', 1],
     drip: ['p-drip', 1], hat: ['p-hat', 1], pdance: ['p-dance', 1], shiver: ['p-shiver', 1], flag: ['p-flag', 1], pthrow: ['p-throw', 1], wink: ['p-wink', 1],
@@ -61,7 +62,7 @@ Games.register((() => {
   /* ----- Mr Frost and the hero ----- */
   function pose(k, move) {
     const p = st.poses[k] || st.poses.grumpy, im = st.bossImg; st.poseK = k;
-    if (im.dataset.k !== k) { im.src = src(p[0]); im.dataset.k = k; im.style.height = p[1] * 100 + '%'; }
+    if (im.dataset.k !== k) { im.src = src(p[0]); im.dataset.k = k; im.style.height = p[1] * 100 + '%'; im.classList.toggle('flip', FLIP.has(k)); }
     st.bossEl.className = 'bb-boss xp-boss'; steam(0); if (st.hold) { st.hold.remove(); st.hold = null; }
     if (move) { void st.bossEl.offsetWidth; st.bossEl.classList.add(move); }
   }
@@ -238,7 +239,7 @@ Games.register((() => {
   const MESSY = ['s-sprouts', 's-turkey'];
   async function fightBack(again) {
     const w = draw1('throws', F().throws), H = st.bossEl.clientHeight, o = F().hold; pose('wind', 'windup'); steam(2);
-    st.hold = h('img', { class: 'bb-hold', src: src(w.pic), alt: '', draggable: 'false', style: 'left:' + o[0] * H + 'px;bottom:' + o[1] * 100 + '%;height:' + o[2] * 100 + '%' }); st.bossEl.append(st.hold);
+    st.hold = h('img', { class: 'bb-hold', src: src(w.pic), alt: '', draggable: 'false', style: 'left:' + -o[0] * H + 'px;bottom:' + o[1] * 100 + '%;height:' + o[2] * 100 + '%' }); st.bossEl.append(st.hold);
     const talk = say(again ? F().lines.again : w.say); await Promise.race([talk, wait(again ? 1100 : 1500)]);
     msg('Duck or jump?');
     const ch = await new Promise(r => { st.cards.replaceChildren(...['duck', 'jump'].map(k => h('button', { class: 'bb-dodge xp-dodge ' + k, onclick: () => { st.cards.replaceChildren(); r(k); } }, ARROW(k === 'jump'), k === 'duck' ? 'Duck!' : 'Jump!'))); });

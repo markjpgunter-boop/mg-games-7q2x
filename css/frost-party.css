@@ -167,3 +167,6 @@
 .xp-super .xp-qfoot{justify-content:center}
 .xp-super .xp-qfoot:has(>:nth-child(2)){justify-content:space-between}
 .xp-clean .xp-sack{bottom:19%}
+
+.xp-boss img.flip{transform:translateX(-50%) scaleX(-1)}
+.xp-boss img.bb-hold{transform:translate(-50%,50%) rotate(12deg)}
