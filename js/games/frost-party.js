@@ -20,7 +20,7 @@ const XP_ART = (() => {
     'p-wink', 'p-stamp', 'p-wet', 'p-jumperopen', 'x-pullover', 'x-hug',
     's-happy', 's-worried', 's-vworried', 's-catch', 's-cheer',
     'pile-full', 'pile-half', 'pile-present', 'gift-red', 'gift-blue', 'gift-green', 'sack-empty', 'sack-full', 'star',
-    'heart-ice', 'heart-crack', 'heart-warm', 'canyon1', 'canyon2', 'canyon3'].forEach(k => { o[k] = 'pics/party/' + k + '.webp'; });
+    'heart-ice', 'heart-crack', 'heart-warm', 'therm-0', 'therm-1', 'therm-2', 'therm-3', 'canyon1', 'canyon2', 'canyon3'].forEach(k => { o[k] = 'pics/party/' + k + '.webp'; });
   return o;
 })();
 const XP_LOOPS = { 'xp-clean': [0, 60], 'xp-cups': [0, 60] };   // the loop files are made to join up (crossfaded), so they go round from start to end
@@ -28,7 +28,7 @@ const XPAudio = makeGameAudio('party', XP_LOOPS);
 
 Games.register((() => {
   let c = null, st = null;
-  const HP = 36, FLOOR = 8, CHARGE = 5, RAGE = 3, BX = 77, BY = 48, HX = 57, FL = 90;
+  const HP = 36, FLOOR = 8, CHARGE = 5, RAGE = 3, BX = 82, BY = 48, HX = 11, FL = 90;
   const F = () => BOSSES.snow;
   const src = k => XP_ART[k] || BOSS_ART[k] || k;
   const wait = ms => new Promise(r => c.later(r, ms));
@@ -83,7 +83,7 @@ Games.register((() => {
   function draw() {
     const w = 1 - Math.max(0, st.hp) / HP; st.warm.style.width = (w * 100).toFixed(1) + '%';
     st.heartIc.src = src(w >= 1 ? 'heart-warm' : w >= .5 ? 'heart-crack' : 'heart-ice');
-    st.thermo.style.setProperty('--t', (st.anger / RAGE).toFixed(3)); st.thermoBox.dataset.n = st.anger;
+    const tk = 'therm-' + Math.min(RAGE, st.anger); if (st.thermo.dataset.k !== tk) { st.thermo.src = src(tk); st.thermo.dataset.k = tk; st.thermo.classList.remove('pop'); void st.thermo.offsetWidth; st.thermo.classList.add('pop'); } st.thermoBox.dataset.n = st.anger;
     st.starFill.style.setProperty('--f', Math.min(1, st.charge / CHARGE).toFixed(3)); st.starBox.classList.toggle('full', st.charge >= CHARGE);
   }
   function burst(x, y, n, own) {
@@ -246,9 +246,9 @@ Games.register((() => {
     const low = Math.random() < .5, safe = (ch === 'jump') === low, y = low ? 86 : 62, e = flyer(w.pic, 2.6, 'front');
     pose('throw', 'lunge'); BossAudio.play('throw', 1.6);
     c.later(() => { if (st) hero(ch, ch); }, 240);   // the hero ducks or jumps just before it arrives
-    await path(e, [[BX - 10, 42, .5, 0], [HX + 3, y, 1.1, -300]], 560, { keep: true, arc: low ? 0 : 6 });
+    await path(e, [[BX - 10, 42, .5, 0], [HX + 2, y, 1.1, -300]], 560, { keep: true, arc: low ? 0 : 6 });
     if (safe) {
-      path(e, [[HX + 3, y, 1.1, -300], [-12, y + (low ? 2 : -6), 1.2, -480]], 380); BossAudio.play('dodge', 1.8); big('Missed!', 'gold');
+      path(e, [[HX + 2, y, 1.1, -300], [-12, y + (low ? 2 : -6), 1.2, -480]], 380); BossAudio.play('dodge', 1.8); big('Missed!', 'gold');
       pose('annoyed', 'stamp'); await wait(500); hero('cheer', 'cheer'); c.sfx('boing');
       await path(flyer(w.pic, 2.4, 'front'), [[-10, low ? 80 : 20, 1.3, 0], [BX, 34, .8, 620]], 560, { arc: 14 });
       BossAudio.play('bonk', 1.8); pose('ears', 'hurt'); damage(1);
@@ -406,7 +406,7 @@ Games.register((() => {
 
   /* ----- the final hit and The Thaw (about 10 seconds; Skip goes straight to the party) ----- */
   async function finalHit() {
-    const S = st; S.scene.classList.remove('xp-clean', 'xp-cups'); XPAudio.stopMusic(.6); msg('');
+    const S = st; S.scene.classList.remove('xp-clean', 'xp-cups'); XPAudio.stopMusic(.6); msg(''); S.anger = 0; draw();
     pose('surprised', 'idle'); hero('ready', 'enter'); S.heroEl.classList.remove('away'); await wait(700);
     big('Super star!', 'gold'); await new Promise(r => S.foot.replaceChildren(btn('Warm his heart!', () => { S.foot.replaceChildren(); r(); }, 'xp-start')));
     S.foot.replaceChildren(btn('Skip', () => { S.skip = true; S.foot.replaceChildren(); party(); }, 'sm xp-skip'));
@@ -418,11 +418,10 @@ Games.register((() => {
     // the heart flies from the bar to his chest, cracks, shatters, and a warm heart beats
     const ht = h('div', { class: 'xp-bigheart' }, img('heart-ice')); S.scene.append(ht); await wait(1000); if (!T()) return;
     XPAudio.play('icecrack', 1.6); ht.firstChild.src = src('heart-crack'); ht.classList.add('crack'); await wait(1100); if (!T()) return;
-    burst(BX, 52, 30, ['#cfe9ff', '#ffffff', '#9fd0ff', '#e8f6ff']); burst(BX, 52, 20, ['#cfe9ff', '#ffffff']);
+    burst(50, 48, 30, ['#cfe9ff', '#ffffff', '#9fd0ff', '#e8f6ff']); burst(50, 48, 20, ['#cfe9ff', '#ffffff']);
     ht.firstChild.src = src('heart-warm'); ht.classList.remove('crack'); ht.classList.add('warm'); XPAudio.play('heartbeat', 1.6); XPAudio.music('xp-thaw');
     S.scene.classList.add('golden'); await wait(1500); if (!T()) return;
-    pose('shy', 'idle'); await Promise.race([say('My heart feels... warm. Maybe Christmas is... fun!'), wait(7000)]); if (!T()) return;
-    ht.classList.add('bye');
+    ht.classList.add('bye'); pose('shy', 'idle'); await Promise.race([say('My heart feels... warm. Maybe Christmas is... fun!'), wait(7000)]); if (!T()) return;
     // the hero runs over and pops the Christmas jumper on him
     hero('jumper', 'run'); await wait(1000); if (!T()) return;
     S.heroEl.classList.add('gone'); S.bossEl.classList.add('gone'); const pull = h('div', { class: 'xp-pull' }, img('x-pullover')); S.scene.append(pull);
@@ -436,14 +435,14 @@ Games.register((() => {
   function party() {
     const S = st; if (S.partyEl) S.partyEl.remove(); if (S.fw) S.fw(); S.foot.replaceChildren(); hush(); XPAudio.stopMusic(.4);
     const cv = h('canvas', { class: 'bb-fw' }), conf = h('div', { class: 'bb-conf' }, Array.from({ length: 46 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;background:' + ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#fff', '#ec4899'][i % 6] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2).toFixed(2) + 's' })));
-    const bub = h('div', { class: 'bb-pbub' }, 'Merry Christmas, everyone!'), shout = h('div', { class: 'xp-shout' }, 'Everyone say: Merry Christmas!');
+    const bub = h('div', { class: 'bb-pbub' }, 'Merry Christmas, everyone!');
     const extra = c.g.mode === 'cups' ? h('div', { class: 'xp-ptot' }, img('gift-green'), h('b', null, (S.total || 0) + ' presents for Santa!')) : h('div', { class: 'xp-psack' }, img('sack-full'));
     const foot = h('div', { class: 'bb-pfoot' });
     const el = h('div', { class: 'bb-party xp-party' }, h('div', { class: 'bb-pbg', style: 'background-image:url(' + src('end-snow') + ')' }), cv, conf,
-      h('div', { class: 'bb-title' }, 'Mr Frost loves Christmas!'), h('div', { class: 'xp-pheart' }, img('heart-warm')), bub, extra, shout, foot);
+      h('div', { class: 'bb-title' }, 'Mr Frost loves Christmas!'), h('div', { class: 'xp-pheart' }, img('heart-warm')), bub, extra, foot);
     S.partyEl = el; S.area.append(el); S.fw = fireworks(cv);
     BossAudio.music('snow-end'); XPAudio.play('kidscheer', 1.3);
-    c.later(() => { if (st !== S) return; bub.classList.add('on'); mixAll('low'); ChunkVoice.say('frost', 'Merry Christmas, everyone!').then(() => { if (st !== S) return; mixAll('full'); c.later(() => { if (st !== S) return; shout.classList.add('on'); mixAll('low'); ChunkVoice.say('narrator', 'Everyone say: Merry Christmas!').then(() => st === S && mixAll('full')); }, 600); }); }, 1800);
+    c.later(() => { if (st !== S) return; bub.classList.add('on'); mixAll('low'); ChunkVoice.say('frost', 'Merry Christmas, everyone!').then(() => { if (st === S) mixAll('full'); }); }, 1800);
     c.later(() => { if (st !== S) return; foot.append(btn('Watch again', () => { el.remove(); S.partyEl = null; party(); }), btn('Finish', () => c.finish(), 'pri')); }, 3800);
   }
   function fireworks(cv) {
@@ -472,7 +471,7 @@ Games.register((() => {
       st.total = st.deck.length;
       st.warm = h('i', { class: 'xp-warm' }); st.heartIc = img('heart-ice', 'xp-hic');
       const bar = h('div', { class: 'xp-bar' }, st.heartIc, h('div', { class: 'xp-track' }, st.warm, h('b', null, 'Mr Frost\'s heart')));
-      st.thermo = h('div', { class: 'xp-therm' }, h('i'), h('em')); st.thermoBox = h('div', { class: 'xp-thermbox' }, st.thermo, h('small', null, 'Angry'));
+      st.thermo = img('therm-0', 'xp-therm'); st.thermoBox = h('div', { class: 'xp-thermbox' }, st.thermo, h('small', null, 'Angry'));
       st.starFill = h('div', { class: 'xp-star' }, img('star', 'bg'), img('star', 'fg')); st.starBox = h('div', { class: 'xp-starbox' }, st.starFill, h('small', null, 'Super star'));
       st.bossImg = h('img', { alt: 'Mr Frost', draggable: 'false' }); st.bossEl = h('div', { class: 'bb-boss xp-boss' }, st.bossImg);
       st.heroImg = h('img', { alt: '', draggable: 'false', src: src('h-ready') }); st.heroEl = h('div', { class: 'xp-hero' }, st.heroImg);
