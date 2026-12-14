@@ -170,3 +170,23 @@
 
 .xp-boss img.flip{transform:translateX(-50%) scaleX(-1)}
 .xp-boss img.bb-hold{transform:translate(-50%,50%) rotate(12deg)}
+
+/* the picture games on the flashcard (14 Dec) */
+.xp-qpic{position:relative;overflow:hidden}
+.xp-qpic .pfill{transition:filter .6s,opacity .3s}
+.xp-qpic.g-flash .pfill{opacity:0}
+.xp-qpic.g-flash.go .pfill{opacity:1}
+.xp-qpic.g-flash.hide .pfill{opacity:0}
+.xp-qpic.g-flash.hide::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 calc(var(--su)*3)/1 var(--font-title);color:#c9d6ea}
+.xp-qpic.g-speed .pfill{transform:translateX(-140%)}
+.xp-qpic.g-speed.go .pfill{animation:xpZoom 2.6s linear forwards}
+@keyframes xpZoom{from{transform:translateX(-140%)}to{transform:translateX(140%)}}
+.xp-qpic.g-blur .pfill{filter:blur(calc(var(--su)*.5))}
+.xp-qpic.g-blur.go .pfill{filter:blur(calc(var(--su)*.12));transition:filter 12s linear}
+.xp-qpic.g-shadow .pfill{opacity:0}
+.xp-shadow{position:absolute;left:50%;top:50%;height:100%;max-width:100%;aspect-ratio:1;transform:translate(-50%,-50%);object-fit:contain}
+.xp-qpic.reveal .pfill{opacity:1!important;filter:none!important;transform:none!important;animation:popin .35s!important;transition:none}
+.xp-qpic.reveal::after{display:none}
+.xp-qmid{display:flex;gap:calc(var(--su)*.25);align-items:flex-end}
+.xp-again{background:#8b45d6;height:calc(var(--su)*1)}
+.xp-santa.side{left:30%;height:46%;z-index:2}

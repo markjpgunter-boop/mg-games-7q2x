@@ -185,21 +185,53 @@ Games.register((() => {
     });
   }
 
-  /* ----- the flashcard: big picture, big Wrong (left) and Right (right) ----- */
+  /* ----- the flashcard, played as a little picture game (Mark, 14 Dec): What's this? / Quick flash / Speed race / Blurry picture / Shadow.
+     Safe attacks get an easier game, Strong ones a harder one, Lucky any. Big Wrong (left) and Right (right), Show the word in the middle. ----- */
+  const QG = { pic: 'What\'s this?', flash: 'Quick flash!', speed: 'Speed race!', blur: 'Blurry picture!', shadow: 'Shadow!' };
+  const QG_KIND = { safe: ['pic', 'flash', 'speed'], strong: ['blur', 'shadow', 'speed', 'flash'], lucky: ['pic', 'flash', 'speed', 'blur', 'shadow'] };
+  function qGame(a) {
+    const on = [].concat(c.g.cards || Object.keys(QG)).filter(k => QG[k]); if (!on.length) return 'pic';
+    let list = (QG_KIND[a && a.kind] || on).filter(k => on.includes(k)); if (!list.length) list = on;
+    if (list.length > 1) list = list.filter(k => k !== st.lastQ); return (st.lastQ = pick(list));
+  }
+  /** A black shadow of the picture: the flashcards are JPEGs on white, so the white is made see-through first. */
+  function shadowOf(it) {
+    const cv = h('canvas', { class: 'xp-shadow' }), im = new Image();
+    im.onload = () => { const W = cv.width = im.naturalWidth, H = cv.height = im.naturalHeight, x = cv.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H), p = d.data;
+      // only the white joined to the edges is background (white inside the picture, like Santa's beard, stays part of the shadow)
+      const N = W * H, bg = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+      const white = j => Math.min(p[j * 4], p[j * 4 + 1], p[j * 4 + 2]) > 232;
+      const push = j => { if (!bg[j] && white(j)) { bg[j] = 1; q[qt++] = j; } };
+      for (let X = 0; X < W; X++) { push(X); push((H - 1) * W + X); } for (let Y = 0; Y < H; Y++) { push(Y * W); push(Y * W + W - 1); }
+      while (qh < qt) { const j = q[qh++], X = j % W; if (X > 0) push(j - 1); if (X < W - 1) push(j + 1); if (j >= W) push(j - W); if (j < N - W) push(j + W); }
+      for (let j = 0; j < N; j++) { const i = j * 4; p[i] = 30; p[i + 1] = 38; p[i + 2] = 72; p[i + 3] = bg[j] ? 0 : 255; } x.putImageData(d, 0, 0); };
+    im.src = it.image || it.img || ''; return cv;
+  }
   function ask(a, o) {
     o = o || {}; const S = st; S.qOpen = true; mixAll('soft'); c.sfx('open');
     return new Promise(res => {
       const it = o.item || S.deck.pop(); S.seen++;
-      const word = h('div', { class: 'xp-word' }, c.word(it)), shown = () => word.classList.add('on');
+      const g = hasPic(it) ? qGame(a) : 'pic', picEl = hasPic(it) ? pic(it, 'pfill') : h('div', { class: 'q-word' }, c.word(it));
+      const box = h('div', { class: 'xp-qpic g-' + g }, picEl), word = h('div', { class: 'xp-word' }, c.word(it));
+      let shadow = null, revealed = false;
+      const reveal = () => { if (revealed) return; revealed = true; box.classList.add('reveal'); if (shadow) shadow.remove(); };
+      const run = () => {   // start (or play again) the game's moving part
+        box.classList.remove('go', 'hide'); void box.offsetWidth;
+        if (g === 'flash') { box.classList.add('go'); c.sfx('swish'); c.later(() => { if (!revealed && S.q === card) box.classList.add('hide'); }, 1100); }
+        else if (g === 'speed') { box.classList.add('go'); c.sfx('swish'); }
+        else if (g === 'blur') box.classList.add('go');
+      };
+      if (g === 'shadow') { shadow = shadowOf(it); box.append(shadow); }
       const close = v => { if (S.q !== card) return; Speech.stop(); card.remove(); S.q = null; S.qOpen = false; mixAll('full'); c.record(it, v); res(v); };
+      const again = g === 'flash' || g === 'speed' ? h('button', { class: 'xp-again', onclick: () => { if (!revealed) run(); } }, 'Again') : null;
       const card = h('div', { class: 'xp-q' },
-        h('div', { class: 'xp-qhead' }, a && a.pic ? img(a.pic) : null, h('span', null, o.title || (a ? a.name : '')), h('em', null, S.seen + ' / ' + S.total)),
-        h('div', { class: 'xp-qpic' }, hasPic(it) ? pic(it, 'pfill') : h('div', { class: 'q-word' }, c.word(it))), word,
+        h('div', { class: 'xp-qhead' }, a && a.pic ? img(a.pic) : null, h('span', null, o.title || QG[g]), h('em', null, S.seen + ' / ' + S.total)),
+        box, word,
         h('div', { class: 'xp-qfoot' },
           h('button', { class: 'xp-no', onclick: () => close(false) }, 'Wrong'),
-          h('button', { class: 'xp-show', onclick: () => { shown(); c.say(it); } }, 'Show the word'),
+          h('div', { class: 'xp-qmid' }, again, h('button', { class: 'xp-show', onclick: () => { reveal(); word.classList.add('on'); c.say(it); } }, 'Show the word')),
           h('button', { class: 'xp-yes', onclick: () => close(true) }, o.yes || 'Right!')));
-      S.q = card; S.area.append(card);
+      S.q = card; S.area.append(card); c.later(run, 350);
     });
   }
 
@@ -314,7 +346,7 @@ Games.register((() => {
   /* ----- the game in the room ----- */
   function lineLoop(list) {
     const S = st, my = ++S.loopN; let i = 0;
-    const next = () => { if (st !== S || S.loopN !== my) return; const [who, t, ps] = list[i++ % list.length]; if (who === 'santa') { santaPose(ps); santa(t); } else { pose(ps, 'idle'); say(t); } c.later(next, 11000 + rnd(5000)); };
+    const next = () => { if (st !== S || S.loopN !== my) return; const [who, t, ps] = list[i++ % list.length]; if (who === 'santa') { if (!S.scene.classList.contains('xp-cups')) santaPose(ps); santa(t); } else { pose(ps, 'idle'); say(t); } c.later(next, 11000 + rnd(5000)); };
     c.later(next, 7000);
   }
   const stopLines = () => { st.loopN++; };
@@ -361,7 +393,7 @@ Games.register((() => {
     }
     S.piles.forEach(p => p.remove()); santaPose('cheer', 'cheer'); XPAudio.play('kidscheer', 1.2);
     await Promise.race([santa('Ho ho ho! Thank you, children! Now, let\'s warm up Mr Frost\'s heart!'), wait(7000)]);
-    S.santaEl.classList.add('bye'); S.sack.classList.add('bye');
+    S.sack.classList.add('bye');
     return finalHit();
   }
 
@@ -408,7 +440,7 @@ Games.register((() => {
   /* ----- the final hit and The Thaw (about 10 seconds; Skip goes straight to the party) ----- */
   async function finalHit() {
     const S = st; S.scene.classList.remove('xp-clean', 'xp-cups'); XPAudio.stopMusic(.6); msg(''); S.anger = 0; draw();
-    pose('surprised', 'idle'); hero('ready', 'enter'); S.heroEl.classList.remove('away'); await wait(700);
+    pose('surprised', 'idle'); hero('ready', 'enter'); S.heroEl.classList.remove('away'); santaPose('cheer', 'enter'); S.santaEl.classList.add('side'); await wait(700);
     big('Super star!', 'gold'); await new Promise(r => S.foot.replaceChildren(btn('Warm his heart!', () => { S.foot.replaceChildren(); r(); }, 'xp-start')));
     S.foot.replaceChildren(btn('Skip', () => { S.skip = true; S.foot.replaceChildren(); party(); }, 'sm xp-skip'));
     const T = () => st === S && !S.skip;
@@ -462,6 +494,7 @@ Games.register((() => {
     blurb: 'Grumpy Mr Frost hates Christmas! Hit him with Christmas things to warm his icy heart, then play the game in the room. Use the set "Christmas · Party flashcards".',
     options: [
       { key: 'mode', label: 'Game in the room', choices: [['clean', 'Snowball Clean Up (4–5)'], ['cups', 'Cup Throw (5–6)']], def: 'clean' },
+      { key: 'cards', label: 'Picture games', multi: true, choices: [['pic', 'What\'s this?'], ['flash', 'Quick flash'], ['speed', 'Speed race'], ['blur', 'Blurry picture'], ['shadow', 'Shadow']], def: ['pic', 'flash', 'speed', 'blur', 'shadow'] },
       { key: 'start', label: 'Start with', choices: [['battle', 'The battle'], ['game', 'The game in the room']], def: 'battle' },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
     ],
