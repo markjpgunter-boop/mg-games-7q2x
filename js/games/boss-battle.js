@@ -462,7 +462,7 @@ Games.register((() => {
       q.head = h('div', { class: 'jp-head' }, o.noBack ? '' : btn('Back', () => shut(null), 'sm'), a && a.pic ? h('div', { class: 'bb-qa' }, img(a.pic), h('span', null, a.name)) : h('div', { class: 'bb-qa' }, h('span', null, o.title || '')),
         h('div', { class: 'jp-task' }, q.task), T && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, T.names[T.turn]));
       q.foot = h('div', { class: 'jp-foot bb-qfoot' }, btn('Wrong', () => shut(false), 'bb-no'), h('div', { class: 'bb-qmid' }, q.extra, q.revealed ? null : q.showBtn), btn(o.yes || 'Right!', () => shut(true), 'bb-yes'));
-      const over = h('div', { class: 'jp-q th-q bb-q bb-qs-' + S.key + ' ' + (q.cls || '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
+      const over = h('div', { class: 'jp-q th-q bb-q ' + (q.cls || '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
       S.area.append(over); if (q.shown) q.shown();
     });
   }
@@ -547,7 +547,7 @@ Games.register((() => {
     const S = st, vis = S.pool.filter(hasPic), list = shuffle((vis.length >= 3 ? vis : S.pool).slice()).slice(0, 3), SECS = 12;
     const hits = await new Promise(res => {
       let i = -1, n = 0, on = false, over = false; const bar = h('i'), pips = h('div', { class: 'gm-pips' }, list.map(() => h('i'))), view = h('div', { class: 'bb-sview' }), foot = h('div', { class: 'jp-foot bb-qfoot' });
-      const card = h('div', { class: 'jp-q bb-super bb-qs-' + S.key }, h('div', { class: 'bb-stop-row' }, pips, h('div', { class: 'bb-clock' }, bar)), view, foot); S.area.append(card); S.qOpen = true; BossAudio.mix('soft');
+      const card = h('div', { class: 'jp-q bb-super' }, h('div', { class: 'bb-stop-row' }, pips, h('div', { class: 'bb-clock' }, bar)), view, foot); S.area.append(card); S.qOpen = true; BossAudio.mix('soft');
       const end = () => { if (over) return; over = true; S.qOpen = false; view.replaceChildren(h('div', { class: 'bb-sres' }, n + ' / ' + list.length)); foot.replaceChildren(); c.sfx(n ? 'fanfare' : 'aww'); c.later(() => { card.remove(); BossAudio.mix('full'); res(n); }, 1000); };
       const show = () => { if (++i >= list.length) return end(); const it = list[i]; on = true; view.replaceChildren(hasPic(it) ? pic(it, 'pfill') : h('div', { class: 'q-word' }, clueText(it) || c.word(it))); c.sfx('swish'); };
       const mark = ok => { if (!on || over) return; on = false; if (ok) { n++; pips.children[i].classList.add('on'); c.sfx('correct'); } else c.sfx('back'); show(); };
@@ -728,7 +728,7 @@ Games.register((() => {
       const pre = k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(k); });
       st.scene.classList.add('wait'); st.ready = Promise.race([Promise.all([pre('bg-' + key), pre(boss.pose.laugh[0]), pre(boss.hero.ready[0])]), wait(6000)]);   // the scene first, then everything else
       st.ready.then(() => st && [...Object.values(boss.pose).map(p => p[0]), ...Object.values(boss.hero).map(p => p[0]), ...Object.values(boss.attacks).flat().map(a => a.pic), ...boss.throws.map(w => w.pic), ...Object.values(boss.attacks).flat().map(a => a.shot).filter(Boolean),
-        'steam', 'star', 'therm-1', 'therm-2', 'therm-3', boss.prize, 'end-' + key, 'heart-ice', 'heart-crack', 'heart-warm', 'x-pullover', 'x-gcoin', 'i-chestopen', 'x-weye', 'n-coin'].forEach(pre)); new Image().src = 'pics/frames/' + { snow: 'ice', island: 'wood', shrine: 'newyear' }[key] + '.jpg';   // the question frame
+        'steam', 'star', 'therm-1', 'therm-2', 'therm-3', boss.prize, 'end-' + key, 'heart-ice', 'heart-crack', 'heart-warm', 'x-pullover', 'x-gcoin', 'i-chestopen', 'x-weye', 'n-coin'].forEach(pre));
       st.snd = () => c && c.later(() => BossAudio.tick(), 30); $('#g-sound').addEventListener('click', st.snd);
       BossAudio.setMusic(g.music !== 'off'); BossAudio.mix('full');
       BossAudio.preload(['throw', 'steam1', 'steam2', 'stamp', 'bonk', 'cool', 'heart', 'super', 'squelch', 'dodge', 'charge', 'cheer', 'jumper', st.boss.breakSnd, ...Object.values(st.boss.attacks).flat().map(a => a.snd)].concat(g.music === 'off' ? [] : ['music-' + key, 'music-' + key + '-fast', 'music-' + key + '-end']));

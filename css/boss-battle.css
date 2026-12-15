@@ -277,17 +277,3 @@
 .bb-scene.golden .bb-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,214,120,.55),rgba(255,170,60,.25) 60%,rgba(255,170,60,.1));animation:bbFade 1.6s;pointer-events:none}
 .bb-pheart{position:absolute;right:4%;top:calc(var(--su)*1.6);width:calc(var(--su)*1.8);height:calc(var(--su)*1.8);animation:bbBeat .6s ease-in-out infinite alternate}
 .bb-pheart img{width:100%;height:100%;object-fit:contain}
-
-/* themed question pop-ups (16 Dec 2026): each boss's Gemini frame (pics/frames/) round the question and the super move.
-   A skin = the frame picture + --q-ink (words), --q-hi (the answer), --q-line (button edges); the inner padding keeps everything inside the frame. */
-.bb-q[class*="bb-qs-"],.bb-super[class*="bb-qs-"]{background:var(--q-frame) center/100% 100% no-repeat,var(--q-panel);color:var(--q-ink);padding:var(--q-pad)}
-.bb-qs-snow{--q-frame:url(../pics/frames/ice.jpg);--q-panel:#dcebf6;--q-ink:#14315c;--q-hi:#1f6fb5;--q-line:#14315c;--q-pad:8.2% 8% 6.4%}
-.bb-qs-island{--q-frame:url(../pics/frames/wood.jpg);--q-panel:#fff;--q-ink:#4a2a0e;--q-hi:#b5651d;--q-line:#4a2a0e;--q-pad:13.6% 12.4% 12.6%}
-.bb-qs-shrine{--q-frame:url(../pics/frames/newyear.jpg);--q-panel:#fff;--q-ink:#7f1010;--q-hi:#c92a2a;--q-line:#7f1010;--q-pad:15% 10% 7%}
-[class*="bb-qs-"] .jp-answer{color:var(--q-hi)}
-[class*="bb-qs-"] .jp-head b:not(.th-who),.bb-super[class*="bb-qs-"] .bb-sgate b{color:var(--q-hi)}
-[class*="bb-qs-"] .jp-letters span.fx{color:var(--q-ink)}
-[class*="bb-qs-"] .jp-pic,[class*="bb-qs-"] .bb-sview .pfill{box-shadow:0 0 0 calc(var(--su)*.06) var(--q-line)}
-[class*="bb-qs-"] .bb-qfoot .bb-no,[class*="bb-qs-"] .bb-qfoot .bb-yes{border-color:var(--q-line);box-shadow:0 var(--press) 0 var(--q-line)}
-[class*="bb-qs-"] .jp-head .g-btn.sm{color:var(--q-ink);border-color:var(--q-line)}
-[class*="bb-qs-"] .bb-clock{background:rgba(0,0,0,.12)}
