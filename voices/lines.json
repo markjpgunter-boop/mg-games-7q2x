@@ -989,5 +989,10 @@
 "wobble|Wibble wobble... stop!": "nyh-w-freeze",
 "wobble|Hmm... Nobody moved. Very good!": "nyh-w-nobody",
 "wobble|You're too good at this! Go on, dig your square!": "nyh-w-toogood",
-"wobble|Ha ha! I saw you! Never mind. Dig your square!": "nyh-w-saw"
+"wobble|Ha ha! I saw you! Never mind. Dig your square!": "nyh-w-saw",
+"pirate|Arrr... you're sharing with me? Nobody ever shared with me before!": "bb-pirate2-share-sharing-with-me",
+"pirate|Shiver me timbers! Sharing is better than keeping it all!": "bb-pirate2-share-better",
+"pirate|Yo ho ho! Let's share the treasure, me hearties!": "bb-pirate2-share-treasure",
+"wobble|Huh? You're painting my other eye?": "bb-wobble-painting-my-other-eye",
+"wobble|Wibble wobble! I can see with both eyes! My wish came true! I wished for lots of friends!": "bb-wobble-wish-came-true"
 }
