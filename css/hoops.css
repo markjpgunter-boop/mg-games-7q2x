@@ -16,3 +16,50 @@
 .sh-pop.in{color:#ffd23f;animation:shPop 1.4s ease-out forwards}
 .sh-pop.miss{animation:shPop 1.4s ease-out forwards}
 @keyframes shPop{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+/* Hoops, new look (15 Dec 2026): the Animal Slam Dunk Arena */
+.stage.g-hoops{background:#2b3557}
+.g-hoops .tm-bar{position:relative;z-index:9}
+.g-hoops .tm-chip{border-radius:var(--r)}
+.g-hoops .tm-name,.g-hoops .tm-score{font-family:var(--font-title);font-weight:400}
+.hp-wrap{background:#c99a5c url(../pics/hoops/arena.webp) center bottom/cover no-repeat;overflow:hidden}
+.hp-wrap>.hp-msg{position:relative;z-index:8;display:inline-flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400;
+  background:#1b2a4e;color:#fff;border:calc(var(--su)*.06) solid #ffd23f;border-radius:var(--r);padding:.1em .7em .14em;min-height:1.1em}
+.hp-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.hp-wrap>.hp-area{z-index:7;pointer-events:none}
+.hp-wrap>.hp-area .pd-q.on{pointer-events:auto}
+.hp-wrap>.wc-btns{position:relative;z-index:8}
+.hp-wrap>.wc-btns .g-btn{font-family:var(--font-title);font-weight:400;border-radius:var(--r)}
+.hp-hoop{position:absolute;z-index:3;pointer-events:none;transform-origin:19% 46%}
+.hp-hoop.swish{animation:hpSwish .45s ease-out}
+@keyframes hpSwish{40%{transform:scaleY(1.04)}}
+.hp-hoop.clank{animation:hpClank .4s ease-out}
+@keyframes hpClank{25%{transform:rotate(-2deg)}60%{transform:rotate(1.2deg)}}
+.hp-hoop.dunk{animation:hpDunk .9s ease-out}
+@keyframes hpDunk{15%{transform:rotate(-7deg)}35%{transform:rotate(4deg)}55%{transform:rotate(-3deg)}75%{transform:rotate(1.5deg)}}
+.hp-player{position:absolute;z-index:5;pointer-events:none;transform-origin:50% 100%}
+.hp-shadow{position:absolute;z-index:4;aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(60,35,10,.28);pointer-events:none}
+.hp-ball{position:absolute;pointer-events:none}
+.hp-wrap .fx-canvas{z-index:7}
+/* the three shot spots on the floor */
+.hp-spot{position:absolute;z-index:6;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;width:calc(var(--u)*2.7);padding:calc(var(--u)*.1) 0 calc(var(--u)*.14);
+  display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.06);background:#fff;border:calc(var(--u)*.07) solid #1b2a4e;border-radius:calc(var(--u)*.3);color:#1b2a4e;
+  box-shadow:0 calc(var(--u)*.08) 0 #1b2a4e;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .25s;cursor:pointer}
+.hp-spot.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto;animation:hpSpot 1s ease-in-out .4s infinite alternate}
+.hp-spot.picked{opacity:0;transform:translate(-50%,-50%) scale(1.3)}
+@keyframes hpSpot{to{transform:translate(-50%,-56%)}}
+.hp-spot:active{box-shadow:none;margin-top:calc(var(--u)*.08)}
+.hp-spot b{font:400 calc(var(--u)*.95)/1 var(--font-title);color:#e8862b}
+.hp-spot span{font:400 calc(var(--u)*.36)/1 var(--font-title)}
+.hp-spot em{display:flex;gap:calc(var(--u)*.05)}
+.hp-spot em i{width:calc(var(--u)*.17);aspect-ratio:1;border-radius:50%;background:#dcdcdc}
+.hp-spot em i.in{background:#e8862b}
+.hp-pop{position:absolute;z-index:9;transform:translate(-50%,-50%);font:400 calc(var(--su)*1.5)/1 var(--font-title);color:#ffd23f;-webkit-text-stroke:calc(var(--su)*.08) #1b2a4e;paint-order:stroke;white-space:nowrap;pointer-events:none;animation:shPop 1.6s ease-out forwards}
+/* the ending */
+.hp-end{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;gap:4%;padding-bottom:4%;background:rgba(27,42,78,.35);animation:hpFade .5s}
+@keyframes hpFade{from{opacity:0}}
+.hp-champ{display:flex;flex-direction:column;align-items:center;height:62%;animation:hpChamp .9s cubic-bezier(.3,1.5,.5,1)}
+.hp-champ img{height:100%;animation:hpLift .6s ease-in-out .9s infinite alternate}
+.hp-champ span{margin-top:-.2em;font:400 calc(var(--su)*.7)/1 var(--font-title);color:#fff;background:var(--tc);border:calc(var(--su)*.06) solid #fff;border-radius:var(--r);padding:.12em .6em .16em}
+@keyframes hpChamp{from{transform:translateY(40%) scale(.4);opacity:0}}
+@keyframes hpLift{to{transform:translateY(-4%)}}
+.hp-scores{position:absolute;right:calc(var(--su)*.4);bottom:calc(var(--su)*.4);z-index:9}
