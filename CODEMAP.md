@@ -23,7 +23,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `sounds/pegdrop/`, `sounds/marble/` | Peg drop's and Marble race's ElevenLabs effects and music, played by `PegAudio` / `RaceAudio` (`makeGameAudio`) |
 | `sounds/quiz/` | Game show quiz's sounds and music (`QuizAudio`); the host's lines are `quizhost|…` in voices/lines.json |
 | `sounds/party/` | Christmas party (Mr Frost) effects and music (`XPAudio`); its lines are `voices/xp-…` (frost, santa, narrator) |
-| `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio` |
+| `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio`. Mr Wobble's (15 Dec 2026) start with `w-` and his music is `music-shrine…`; his pictures in `pics/boss/` are `w-…` (poses) and `n-…` (New Year things) |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
 | `eiken.html` | separate Eiken page (older Eiken Quiz, its own question files) |

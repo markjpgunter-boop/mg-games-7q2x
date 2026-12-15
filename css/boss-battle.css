@@ -2,6 +2,7 @@
 .bb-area{overflow:hidden}
 .bb-scene{position:absolute;inset:0;overflow:hidden;color:#14264f;background:#7cc8ee;--out:calc(var(--su)*.07)}
 .bb-snow{background:#24366f}
+.bb-shrine{background:#9cc9e8}
 .bb-world{position:absolute;inset:0;transform-origin:72% 55%;transition:transform 1s ease-out}
 .bb-world.zoom{transform:scale(1.28)}
 .bb-bg{position:absolute;inset:0;background:center bottom/cover no-repeat}

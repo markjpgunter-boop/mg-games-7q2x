@@ -27,10 +27,13 @@ const BOSS_ART = (() => {
     'i-balloon', 'i-feather', 'i-jelly', 'i-spaghetti', 'i-crabs', 'i-gum', 'i-monkeys', 'i-whale', 'i-elephant', 'i-boot', 'i-cheese', 'i-chicken', 'i-melon',
     's-snowball', 's-bells', 's-cocoa', 's-jumper', 's-reindeer', 's-snowman', 's-sock', 's-bigball', 's-sack',
     's-marshmallow', 's-tinsel', 's-earmuffs', 's-pudding', 's-hairdryer', 's-gingerbread', 's-penguins', 's-sleigh', 's-present', 's-bear', 's-sprouts', 's-icecream', 's-turkey', 's-mitten', 'steam',
-    'bg-island', 'bg-snow', 'end-island', 'end-snow'].forEach(k => { o[k] = P + k + '.webp'; });
+    'bg-island', 'bg-snow', 'end-island', 'end-snow', 'bg-shrine', 'end-shrine',
+    // Mr Wobble (New Year shrine, 15 Dec 2026): w- = his poses, n- = New Year things
+    ...'laugh point happy sneaky annoyed ears squirm shock beaten wind throw cross1 cross2 red1 red2 mad1 mad2 cool dizzy hide beg cry run mochi kite fortune brush kagami inked osechi fukuwarai lion cats hawk drum sheep'.split(' ').map(k => 'w-' + k),
+    ...'mochi kite coins coin fortune brush kagami paddle shuttle osechi fukuwarai lion sheep cats drum ship hawk bags mikan top mini kendama senbei'.split(' ').map(k => 'n-' + k)].forEach(k => { o[k] = P + k + '.webp'; });
   return o;
 })();
-const BOSS_LOOPS = { island: [3.9358, 40.8915], 'island-fast': [11.4823, 46.4009], snow: [1.9389, 48.0266], 'snow-fast': [2.1943, 37.1121] };
+const BOSS_LOOPS = { island: [3.9358, 40.8915], 'island-fast': [11.4823, 46.4009], snow: [1.9389, 48.0266], 'snow-fast': [2.1943, 37.1121], shrine: [7.1401, 37.8481], 'shrine-fast': [2.531, 28.1259] };
 /* pose: [picture, height compared with standing up]. Attack: kind, name, picture, how it moves (fx; sz, y = size and height for some), sound, his pose, what he says.
    hold: where his empty hand is in the 'wind' pose (x from his middle, height, size of the thing, all compared with his height). */
 const BOSSES = {
@@ -114,6 +117,50 @@ const BOSSES = {
       hide: 'You can\'t hit me behind my ice wall!', broke: 'Oh no! My wall! It took me all day!', beg: 'Stop, stop! I\'ll give you my ice cream!', cry: 'I want my teddy bear!', low: 'One more hit and I\'ll cry!',
       move: 'What\'s that noise? Oh no. Oh no, no, no!', last: 'Ha ha! Are you tired? One last question!', win: 'Ha ha! I win! Do you want to try again?',
       beaten: 'OK, OK! You win! Here are the presents!', party: 'This jumper is so warm. Can I stay for Christmas?'
+    }
+  },
+  /* Mr Wobble (15 Dec 2026): a red daruma at a New Year shrine. One eye painted; when the class wins, they paint the other.
+     Voice "Mr Wobble (Word Game daruma boss)" dBLG9w8KJRfwYGCyGynK (designed in ElevenLabs), files bb-wobble-…; effects sounds/boss/w-…; music shrine. */
+  shrine: {
+    name: 'Mr Wobble', who: 'wobble', prize: 'n-bags', prizeName: 'lucky bags',
+    pose: {
+      laugh: ['w-laugh', .86], point: ['w-point', .86], happy: ['w-happy', .86], sneaky: ['w-sneaky', .87], annoyed: ['w-annoyed', .87],
+      ears: ['w-ears', .94], squirm: ['w-squirm', .85], shock: ['w-shock', .85], beaten: ['w-beaten', .94],
+      wind: ['w-wind', .86], throw: ['w-throw', .86], cross1: ['w-cross1', .86], cross2: ['w-cross2', .87], red1: ['w-red1', .87], red2: ['w-red2', .86], mad1: ['w-mad1', .84], mad2: ['w-mad2', .84], cool: ['w-cool', .86],
+      mochi: ['w-mochi', .87], kite: ['w-kite', .93], fortune: ['w-fortune', .85], brush: ['w-brush', .86], kagami: ['w-kagami', .97], inked: ['w-inked', .87], osechi: ['w-osechi', .94],
+      fukuwarai: ['w-fukuwarai', .87], lion: ['w-lion', 1.03], cats: ['w-cats', 1.01], hawk: ['w-hawk', 1.04], drum: ['w-drum', .84], sheep: ['w-sheep', .72],
+      dizzy: ['w-dizzy', .92], hide: ['w-hide', .98], beg: ['w-beg', .86], cry: ['w-cry', .87], run: ['w-run', .84]
+    },
+    attacks: {
+      safe: [
+        { id: 'mochi', name: 'Mochi', pic: 'n-mochi', fx: 'lob', snd: 'w-mochi', pose: 'mochi', say: ['Mmmf! Sticky mochi on my face!'] },
+        { id: 'kite', name: 'Paper kite', pic: 'n-kite', fx: 'wrap', snd: 'w-kite', pose: 'kite', say: ['Help! I\'m all tangled up!'] },
+        { id: 'coins', name: 'Lucky coins', pic: 'n-coins', shot: 'n-coin', fx: 'shower', snd: 'w-coins', pose: 'ears', say: ['Ouch, ouch! Too many coins!', 'Who threw that?'] },
+        { id: 'fortune', name: 'Fortune paper', pic: 'n-fortune', fx: 'lob', spin: 1, snd: 'w-fortune', pose: 'fortune', say: ['Bad luck? Oh no! That\'s not fair!'] },
+        { id: 'brush', name: 'Tickly brush', pic: 'n-brush', fx: 'tickle', snd: 'w-brush', pose: 'brush', say: ['Hee hee! Stop! Don\'t paint my face!'] }],
+      strong: [
+        { id: 'kagami', name: 'Kagami mochi', pic: 'n-kagami', fx: 'plop', sz: 3.4, snd: 'w-kagami', pose: 'kagami', say: ['Hey! I\'m not a New Year decoration!'] },
+        { id: 'paddle', name: 'Shuttlecock paddle', pic: 'n-paddle', shot: 'n-shuttle', fx: 'volley', snd: 'w-paddle', pose: 'inked', say: ['Ink on my face? Now I look silly!'] },
+        { id: 'osechi', name: 'New Year lunch box', pic: 'n-osechi', fx: 'lob', spin: 0, snd: 'w-osechi', pose: 'osechi', say: ['Mmm, yummy! Is this my New Year lunch?'] },
+        { id: 'fukuwarai', name: 'Funny face game', pic: 'n-fukuwarai', fx: 'grow', snd: 'w-fukuwarai', vol: .25, pose: 'fukuwarai', say: ['Where\'s my nose? Where are my eyes?'] },
+        { id: 'lion', name: 'Lion dance', pic: 'n-lion', fx: 'walk', sz: 4.2, y: 76, snd: 'w-lion', pose: 'lion', say: ['Help! The lion bit my head!'] }],
+      lucky: [
+        { id: 'sheep', name: 'Sheep stampede', pic: 'n-sheep', fx: 'run', sz: 5.2, y: 80, snd: 'w-sheep', pose: 'sheep', say: ['Baa! Baa! Too many sheep!', 'Nooooo! I can\'t take it!'] },
+        { id: 'cats', name: 'Lucky cat army', pic: 'n-cats', fx: 'walk', sz: 4.6, y: 80, snd: 'w-cats', pose: 'cats', say: ['Lucky cats! Get off me!'] },
+        { id: 'drum', name: 'Taiko drum', pic: 'n-drum', fx: 'sneeze', sz: 4.4, y: 70, col: ['#ffd23f', '#ffffff', '#ef4444'], snd: 'w-drum', pose: 'drum', say: ['Boom, boom! I can\'t stop wobbling!'] },
+        { id: 'ship', name: 'Treasure ship', pic: 'n-ship', shot: 'n-coin', fx: 'flyby', snd: 'w-ship', pose: 'squirm', say: ['Too much treasure! Help!', 'Nooooo! I can\'t take it!'] },
+        { id: 'hawk', name: 'Hawk dive', pic: 'n-hawk', fx: 'plop', sz: 3.6, snd: 'w-hawk', pose: 'hawk', say: ['A hawk! Get off my head!'] }]
+    },
+    hold: [-.42, .63, .28],
+    throws: [{ pic: 'n-mikan', say: 'My turn! Here comes a mikan!' }, { pic: 'n-top', say: 'Catch my spinning top!' }, { pic: 'n-mini', say: 'Here comes my baby brother!' }, { pic: 'n-kendama', say: 'Catch my kendama!' },
+      { pic: 'n-shuttle', say: 'Here comes a shuttlecock!' }, { pic: 'n-senbei', say: 'Do you want a rice cracker?' }],
+    breakSnd: 'w-bamboo',
+    lines: {
+      start: 'Wibble wobble! Happy New Year! You want the lucky bags? Ha ha! You have to beat me first!', super: 'Wibble wobble... I can see ten daruma!', miss: 'Hey! You moved! That\'s not fair!', got: 'Wibble wobble! Got you!',
+      angry: ['Hmph! I\'m getting angry!', 'Grrr! Now I\'m very angry!', 'That\'s it! I\'m really, really angry!'], again: 'And one more!', bonk: 'Ouch! That was mine!', cool: 'Phew! Wibble wobble. That\'s better.',
+      hide: 'Ha ha! You can\'t hit me behind my bamboo!', broke: 'Oh no! My New Year bamboo!', beg: 'Stop, stop! I\'ll give you my mochi!', cry: 'Waaah! I want my mummy!', low: 'One more hit, and I\'ll fall over!',
+      move: 'What\'s that noise? Oh no. Oh no, no, no!', last: 'Wibble wobble! Are you tired? One last question!', win: 'Ha ha! I win! I never fall over! Do you want to try again?',
+      beaten: 'OK, OK! You win! Here are the lucky bags!', party: 'Thank you for painting my other eye! Happy New Year, everyone!'
     }
   }
 };
@@ -276,7 +323,7 @@ Games.register((() => {
     } else if (a.fx === 'grow') {
       await path(flyer(a.pic, 5), [[12, 92, .2, 0], [30, 58, .5, 10], [52, 46, .85, -8], [BX - 4, 48, 1.25, 4]], 1150 * z, { ease: 'ease-in' });
     } else if (a.fx === 'shower') {
-      for (let i = 0; i < 5; i++) c.later(() => st === S && path(flyer(a.pic, 1.9), [[8 + i * 6, 98, .7, 0], [BX + (i % 3 - 1) * 5, 30 + i * 8, 1, 300 + i * 60]], 560 * z, { arc: 22 }), i * 110);
+      for (let i = 0; i < 5; i++) c.later(() => st === S && path(flyer(a.shot || a.pic, 1.9), [[8 + i * 6, 98, .7, 0], [BX + (i % 3 - 1) * 5, 30 + i * 8, 1, 300 + i * 60]], 560 * z, { arc: 22 }), i * 110);
       await wait(600 * z);
     } else if (a.fx === 'leap') {
       path(flyer(a.pic, 6), [[-16, 108, .9, -28], [24, 46, 1, -18], [52, 24, 1.05, 4], [BX, 40, 1.1, 34], [BX + 8, 120, 1.1, 60]], 1300 * z); await wait(950 * z);
@@ -378,7 +425,7 @@ Games.register((() => {
     const sup = !bonus && Math.random() < 1 / 6; if (sup) d *= 2;
     const sh = st.shield; if (sh) d = Math.max(1, Math.floor(d / 2));
     const last = !bonus && d >= st.hp; await launch(a, last);
-    BossAudio.play(sh ? B().breakSnd : a.snd);
+    BossAudio.play(sh ? B().breakSnd : a.snd, sh ? 0 : a.vol);
     st.shield = false; pose(sh ? 'shock' : a.pose, 'hurt'); if (bonus) { big('+' + d); burst(BX, BY, 14); } else damage(d, sup || last || d >= 4);
     if (T) T.add(T.turn, d);
     if (last) { if (T) T.add(T.turn, 3); return; }
@@ -536,7 +583,7 @@ Games.register((() => {
     id: 'boss', name: 'Boss battle', icon: '', minItems: 4, allItems: true, noScore: true, noTimer: true, teamTricks: false,
     blurb: 'Choose an attack and answer its question. Right: you hit the boss! Watch his anger. When he boils over, duck or jump!',
     options: [
-      { key: 'boss', label: 'Boss', choices: [['island', 'Captain Grumble'], ['snow', 'Mr Frost']], def: 'island' },
+      { key: 'boss', label: 'Boss', choices: [['island', 'Captain Grumble'], ['snow', 'Mr Frost'], ['shrine', 'Mr Wobble']], def: 'island' },
       { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'len', label: 'Length', choices: [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']], def: 'normal' },
       { key: 'kinds', label: 'Question types', multi: true, choices: KINDS, def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
@@ -548,7 +595,7 @@ Games.register((() => {
       c = ctx; const F = BossBattle.next; BossBattle.next = null;
       const g = c.g = F ? Object.assign({}, c.g, { boss: F.boss, teams: F.scores ? 'on' : 'off', len: 'short', kinds: F.kinds, orderN: F.orderN }) : c.g;
       T = g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
-      const key = g.boss === 'snow' ? 'snow' : 'island', limit = T || g.hearts === 'off' ? 0 : +g.hearts || 5, pool = ThMini.unique(F && F.items && F.items.length >= 4 ? F.items : c.pool, c);
+      const key = BOSSES[g.boss] ? g.boss : 'island', limit = T || g.hearts === 'off' ? 0 : +g.hearts || 5, pool = ThMini.unique(F && F.items && F.items.length >= 4 ? F.items : c.pool, c);
       st = { key, boss: BOSSES[key], pool: pool.length >= 2 ? pool : c.pool, kinds: g.kinds, max: HP[g.len] || HP.normal, limit, hearts: limit, charge: 0, p2: false, p3: false, shield: false, n: 0, anger: 0, boils: 0, bonks: 0, atk: -1, huff: 0, grr: {}, bag: {}, lastOf: {}, used: [], turns: T ? T.names.map(() => 0) : [0], deck: [], mem: { used: {} }, hist: [], said: {}, sayN: 0, qT: 0 };
       st.hp = st.max;
       st.bar = h('i', { class: 'bb-hp' }); st.ghost = h('i', { class: 'bb-ghost' }); st.hpTxt = h('span', { class: 'bb-hpt' });
@@ -565,7 +612,7 @@ Games.register((() => {
       if (T) { if (F && F.scores) { T.scores = T.names.map((_, i) => F.scores[i] || 0); } T.setTurn(F && F.turn >= 0 ? F.turn % T.n : 0); }
       const pre = k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(k); });
       st.scene.classList.add('wait'); st.ready = Promise.race([Promise.all([pre('bg-' + key), pre(st.boss.pose.laugh[0])]), wait(6000)]);   // the scene first, then everything else
-      st.ready.then(() => st && [...Object.values(st.boss.pose).map(p => p[0]), ...Object.values(st.boss.attacks).flat().map(a => a.pic), ...st.boss.throws.map(w => w.pic), 'i-duckling', 's-present', 'steam', st.boss.prize, 'end-' + key].forEach(pre));
+      st.ready.then(() => st && [...Object.values(st.boss.pose).map(p => p[0]), ...Object.values(st.boss.attacks).flat().map(a => a.pic), ...st.boss.throws.map(w => w.pic), ...Object.values(st.boss.attacks).flat().map(a => a.shot).filter(Boolean), 'steam', st.boss.prize, 'end-' + key].forEach(pre));
       st.snd = () => c && c.later(() => BossAudio.tick(), 30); $('#g-sound').addEventListener('click', st.snd);
       BossAudio.setMusic(g.music !== 'off'); BossAudio.mix('full');
       BossAudio.preload(['throw', 'steam1', 'steam2', 'stamp', 'bonk', 'cool', 'heart', 'super', 'squelch', 'dodge', 'charge', 'cheer', st.boss.breakSnd, ...Object.values(st.boss.attacks).flat().map(a => a.snd)].concat(g.music === 'off' ? [] : ['music-' + key, 'music-' + key + '-fast', 'music-' + key + '-end']));
