@@ -204,7 +204,7 @@ const PreloadPics = {
     };
     const tables = () => [
       typeof GAME_ART !== 'undefined' && GAME_ART, typeof TH_ART !== 'undefined' && TH_ART,
-      typeof TH_SNOW !== 'undefined' && TH_SNOW, typeof PET_ART !== 'undefined' && PET_ART,
+      typeof TH_SNOW !== 'undefined' && TH_SNOW, typeof TH_HILL !== 'undefined' && TH_HILL, typeof PET_ART !== 'undefined' && PET_ART,
       typeof SCENES !== 'undefined' && SCENES, typeof SR_THEMES !== 'undefined' && SR_THEMES,
       typeof COLOUR_SCENES !== 'undefined' && COLOUR_SCENES,
       typeof MAGIC_PIC !== 'undefined' && MAGIC_PIC, typeof HC_ART !== 'undefined' && HC_ART,

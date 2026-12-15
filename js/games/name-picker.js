@@ -6,8 +6,8 @@
    turn, then the list starts again (O.pickDone).
    Skins: Santa's list (snowy village), treasure chest or treasure map (island).
    Modes: 'small' = a box at the bottom of the side panel; 'big' = a pop-up over the game. */
-const PICKER_ART = { santa: 'pics/picker/santa-list.webp', chest: 'pics/picker/chest.webp', map: 'pics/picker/map.webp' };
-const PICKER_TITLE = { santa: "Santa's list", chest: 'Treasure chest', map: 'Treasure map' };
+const PICKER_ART = { santa: 'pics/picker/santa-list.webp', chest: 'pics/picker/chest.webp', map: 'pics/picker/map.webp', omikuji: 'pics/new-year-hill/omikuji.webp' };
+const PICKER_TITLE = { santa: "Santa's list", chest: 'Treasure chest', map: 'Treasure map', omikuji: 'Fortune box' };
 
 const NamePicker = {
   names() { return (O.pickNames || []).filter(Boolean); },

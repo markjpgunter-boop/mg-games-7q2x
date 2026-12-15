@@ -22,6 +22,12 @@ const TH_VILLAINS = {
     moods: [[0, 'laugh', 'Ha ha ha! You can\'t sing!'], [22, 'annoyed', 'Hey! Stop that!'], [45, 'ears', 'Too jolly! My ears!'], [70, 'squirm', 'Nooooo! I can\'t take it!'], [100, 'beaten', 'Oh no! You win!']],
     win: 'Oh no! The singing is too jolly! I give up!', lose: 'Ha ha! Is that all? I can\'t hear you!', dare: ''
   },
+  shrine: {
+    who: 'wobble', name: 'Mr Wobble', pic: k => TH_HILL[k] || TH_HILL.laugh,
+    intro: 'Wibble wobble! This square is mine! No digging, unless you sing!', go: 'Ha ha! Go on then. Sing!',
+    moods: [[0, 'laugh', 'Wibble wobble! You can\'t sing!'], [22, 'annoyed', 'Hey! Stop that!'], [45, 'ears', 'Too loud! My ears!'], [70, 'squirm', 'Nooooo! I can\'t take it!'], [100, 'beaten', 'Oh no! Your singing is too happy! I give up!']],
+    win: 'Oh no! Your singing is too happy! I give up!', lose: 'Ha ha! Is that all? I can\'t hear you!', dare: 'Wibble wobble! Play me, if you dare!'
+  },
   island: {
     who: 'pirate', name: 'Captain Grumble', pic: k => TH_BREAK_ART[k] || TH_BREAK_ART.laugh,
     intro: 'Arrr! This square is mine, landlubbers! No digging, unless you sing!', go: 'Har har harrr! You can\'t sing, landlubbers!',
@@ -303,20 +309,20 @@ const ThBreak = (() => {
         });
         return;
       }
-      ThMini.gate(q, { label: 'Rock, paper, scissors', pic: V.pic(V.who === 'pirate' ? 'sneaky' : 'laugh'), sub: 'Everybody stand up! Play ' + V.name + '. If you lose, sit down.' }, () => {
+      ThMini.gate(q, { label: 'Rock, paper, scissors', pic: V.pic(V.who !== 'frost' ? 'sneaky' : 'laugh'), sub: 'Everybody stand up! Play ' + V.name + '. If you lose, sit down.' }, () => {
         const N = 3; let r = 0; const face = h('img', { class: 'gm-vil', src: '', alt: '', draggable: 'false' }), view = h('div', { class: 'gm-rps' }), msg = h('div', { class: 'gm-msg' }), pips = h('div', { class: 'gm-pips' }, Array.from({ length: N }, () => h('i')));
         b.stage.append(face, h('div', { class: 'gm-rps-r' }, msg, view, pips));
         const round = () => {
-          face.src = V.pic(V.who === 'pirate' ? 'sneaky' : 'laugh'); msg.textContent = 'Round ' + (r + 1);
+          face.src = V.pic(V.who !== 'frost' ? 'sneaky' : 'laugh'); msg.textContent = 'Round ' + (r + 1);
           chant(view, () => {
             const k = HANDS[rnd(3)]; view.replaceChildren(B.img(k, 'gm-hand pop')); c.sfx('place'); pips.children[r].classList.add('on'); r++;
-            face.src = V.pic(V.who === 'pirate' ? 'point' : 'laugh');
+            face.src = V.pic(V.who !== 'frost' ? 'point' : 'laugh');
             msg.textContent = V.name + ': ' + k + '!\n' + { rock: 'Scissors', paper: 'Rock', scissors: 'Paper' }[k] + ', sit down.';
             b.set(btn('Nobody is standing', () => end(false)), r < N ? btn('Next round', round, 'pri') : btn('Someone is standing!', () => end(true), 'th-yes'));
           });
         };
         const end = ok => {
-          face.src = V.pic(ok ? 'beaten' : V.who === 'pirate' ? 'happy' : 'laugh'); view.replaceChildren(h('b', { class: 'gm-shoot' }, ok ? 'You win!' : V.name + ' wins!')); msg.textContent = ok ? q.env.danger + ' goes back 1 step!' : 'Never mind. You can still dig!';
+          face.src = V.pic(ok ? 'beaten' : V.who !== 'frost' ? 'happy' : 'laugh'); view.replaceChildren(h('b', { class: 'gm-shoot' }, ok ? 'You win!' : V.name + ' wins!')); msg.textContent = ok ? q.env.danger + ' goes back 1 step!' : 'Never mind. You can still dig!';
           c.sfx(ok ? 'fanfare' : 'aww'); b.set(b.dig(ok ? { back: 1 } : null));
         };
         if (V.dare) q.env.vsay(V.dare).then(() => { if (b.alive()) round(); }); else round();

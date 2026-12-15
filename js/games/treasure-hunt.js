@@ -3,6 +3,10 @@ const TH_ART = {"island": "pics/treasure-island/island.jpg", "chest": "pics/trea
 const TH_LAND = ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000111111000000000", "0000000111111111111111100000", "0000011111111111111111110000", "0000111111111111111111111000", "0000111111101111111111111000", "0000111111110111111111110000", "0000111111111011111111110000", "0000111111111001111111110000", "0001111111111011111111111000", "0011111111111001111111111100", "0011111111111110001111111100", "0001111111111111110111111100", "0000111111111111110111111000", "0000111000111111111011100000", "0000000001101111111100000000", "0000000011001111111000000000", "0000000000001111110000110100", "0000000000011111110001111100", "0000000000011111100000111100", "0000000000011110000000011000", "0000000000000000000000000000", "0000000000000000000000000000"];
 /* Snowy village pictures (Gemini, Dec 2026; source files in Desktop → Word Games → Snowy village) */
 const TH_SNOW = {"sleigh": "pics/snowy-village/sleigh.webp", "map": "pics/snowy-village/map.jpg", "present": "pics/snowy-village/present.webp", "stocking": "pics/snowy-village/stocking.webp", "bell": "pics/snowy-village/bell.webp", "star": "pics/snowy-village/star.webp", "key": "pics/snowy-village/key.webp", "letter": "pics/snowy-village/letter.webp", "santa": "pics/snowy-village/santa.webp", "elf": "pics/snowy-village/elf.webp", "frost": "pics/snowy-village/frost.webp", "dig1": "pics/snowy-village/dig1.webp", "dig2": "pics/snowy-village/dig2.webp", "dig3": "pics/snowy-village/dig3.webp", "dig4": "pics/snowy-village/dig4.webp", "laugh": "pics/snowy-village/laugh.webp", "annoyed": "pics/snowy-village/annoyed.webp", "ears": "pics/snowy-village/ears.webp", "squirm": "pics/snowy-village/squirm.webp", "beaten": "pics/snowy-village/beaten.webp"};
+/* New Year hill pictures (Gemini, 15 Dec 2026: map, treasures and Lucky the sheep in the chat "Japanese New Year Grid", Mr Wobble's new poses
+   in "Mr Wobble Grid"; his other poses are Boss battle's pics/boss/w-…) */
+const TH_HILL = {"map": "pics/new-year-hill/map.jpg", "bg": "pics/boss/bg-shrine.webp", "bag": "pics/new-year-hill/bag.webp", "envelope": "pics/new-year-hill/envelope.webp", "coin": "pics/new-year-hill/coin.webp", "arrow": "pics/new-year-hill/arrow.webp", "charm": "pics/new-year-hill/charm.webp", "cat": "pics/new-year-hill/cat.webp", "brush": "pics/new-year-hill/brush.webp", "omikuji": "pics/new-year-hill/omikuji.webp", "fortune": "pics/new-year-hill/fortune.webp", "sheep": "pics/new-year-hill/sheep.webp", "cheer": "pics/new-year-hill/cheer.webp", "dig1": "pics/new-year-hill/dig1.webp", "dig2": "pics/new-year-hill/dig2.webp", "dig3": "pics/new-year-hill/dig3.webp", "dig4": "pics/new-year-hill/dig4.webp", "back": "pics/new-year-hill/w-back.webp", "peek": "pics/new-year-hill/w-peek.webp", "fallen": "pics/new-year-hill/w-fallen.webp", "roll": "pics/new-year-hill/w-roll.webp", "bags": "pics/new-year-hill/w-bags.webp", "proud": "pics/new-year-hill/w-proud.webp", "laugh": "pics/boss/w-laugh.webp", "annoyed": "pics/boss/w-annoyed.webp", "ears": "pics/boss/w-ears.webp", "squirm": "pics/boss/w-squirm.webp", "beaten": "pics/boss/w-beaten.webp", "happy": "pics/boss/w-happy.webp", "sneaky": "pics/boss/w-sneaky.webp", "point": "pics/boss/w-point.webp", "shock": "pics/boss/w-shock.webp", "wobble": "pics/boss/w-laugh.webp", "cry": "pics/boss/w-cry.webp"};
+const TH_HILL_LAND = ["0000000000000000000000000000", "0000000000000001111110000000", "0000000000000001111110000000", "0000000000110111111111011000", "0000000000011111111111011000", "0000100000011111111111111000", "0011110000111111111111111101", "1111111011111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111100000", "1111111111111111111111100000", "1111111111111111111111100000", "1111111111111111111111100000", "1111111111111111111111100000", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111"];
 const TH_SNOW_LAND = ["0000000000000000000000000111", "0000000000000000000000001111", "0011111111111111111111111111", "1111011111111111111111111111", "1000000011111111111111111111", "1100000111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111111111111", "1111111111111111111001111111", "1111111111111111000011111111", "1111111111111111111111111111", "1111111111110011111111111111", "1111111110000111111111111111", "1111110000111111111111111111", "1111100011111111111111111111", "1100001111111111111111111111", "0000011111111111111111111111", "0000011111111111111111111111", "0000111111111111111111111111", "0001111111111111111111111111", "0011111111111111111111111111"];
 /* ---------- 12t. TREASURE HUNT (pirate island or snowy village) ----------
    A grid over a map picture. Columns are categories (one set split up, or the teacher's
@@ -32,7 +36,7 @@ const TH_MAPS = {
     treasures: [
       { k: 'chest', name: 'treasure chest' }, { k: 'crown', name: 'crown' }, { k: 'gem', name: 'diamond' },
       { k: 'coins', name: 'bag of gold' }, { k: 'key', name: 'golden key', extra: true }, { k: 'map', name: 'old map', extra: true }],
-    danger: { head: '🌊 The tide is coming in…', until: 'until the tide comes in', full: 'The tide is in!', loseT: '🌊 The tide came in!', loseP: 'The treasure is under the water. Try again!' },
+    find: 'Find the treasure!', danger: { name: 'The tide', head: '🌊 The tide is coming in…', until: 'until the tide comes in', full: 'The tide is in!', loseT: '🌊 The tide came in!', loseP: 'The treasure is under the water. Try again!' },
     win: { t: '🏴‍☠️ You found all the treasure!', img: 'chest', p: 'The pirates are rich! ', more: 'One more treasure! 🗝️' },
     landmarks: [
       { n: 'the volcano', e: '🌋', x: .32, y: .25 }, { n: 'Skull Rock', e: '💀', x: .17, y: .47 }, { n: 'the waterfall', e: '💦', x: .46, y: .34 },
@@ -46,7 +50,7 @@ const TH_MAPS = {
     treasures: [
       { k: 'present', name: 'present' }, { k: 'stocking', name: 'stocking' }, { k: 'bell', name: 'jingle bell' },
       { k: 'star', name: 'star' }, { k: 'key', name: 'golden key', extra: true }, { k: 'letter', name: 'Santa\'s letter', extra: true }],
-    danger: { head: '❄️ The snowstorm is coming…', until: 'until the snowstorm comes', full: 'The snowstorm is here!', loseT: '❄️ The snowstorm came!', loseP: 'The presents are under the snow. Try again!' },
+    find: 'Find the presents!', danger: { name: 'The snowstorm', plural: true, head: '❄️ The snowstorm is coming…', until: 'until the snowstorm comes', full: 'The snowstorm is here!', loseT: '❄️ The snowstorm came!', loseP: 'The presents are under the snow. Try again!' },
     win: { t: '🎅 You found all the presents!', img: 'present', p: 'Santa is so happy! Christmas is saved! ', more: 'One more present! 🗝️' },
     landmarks: [
       { n: 'the frozen pond', e: '🧊', x: .17, y: .2 }, { n: 'the Christmas tree', e: '🎄', x: .49, y: .18 }, { n: 'the clock tower', e: '🕰️', x: .67, y: .25 },
@@ -54,6 +58,30 @@ const TH_MAPS = {
       { n: 'the snowman', e: '⛄', x: .36, y: .78 }, { n: 'the sledge hill', e: '🛷', x: .84, y: .17 }, { n: 'Santa\'s workshop', e: '🎁', x: .83, y: .78 }],
     traps: [{ e: '☃️', t: 'Snowball!', p: 'Splat! A big snowball! The snowstorm comes 2 steps closer!' }, { e: '🧊', t: 'Thin ice!', p: 'Crack! The ice breaks! The snowstorm comes 2 steps closer!' }],
     bonus: { free: ['☕', 'Hot cocoa!', 'Yum! You feel strong. Dig any square – no question!'], back: ['🚜', 'Snowplough!', 'The snowplough clears the snow. The snowstorm goes back 2 steps!'], map: ['🗺️', 'A map piece!', ''] }
+  },
+  /* New Year hill (15 Dec 2026): a shrine and a temple bell tower on one hill. Mr Wobble (Boss battle's daruma) took the lucky bags.
+     Danger = the New Year bell: 108 bongs at midnight. Helper = Lucky the sheep (2027 is the Year of the Sheep), who digs.
+     The ink brush is always the last treasure (hidden only when the others are found): with it the class can paint his other eye. */
+  shrine: {
+    art: () => TH_HILL, bg: 'map', land: () => TH_HILL_LAND, cls: 'th-hillmap', dig: true, voiced: true,
+    treasures: [
+      { k: 'bag', name: 'lucky bag' }, { k: 'envelope', name: 'red envelope' }, { k: 'coin', name: 'lucky coin' }, { k: 'brush', name: 'ink brush', last: true },
+      { k: 'arrow', name: 'lucky arrow', extra: true }, { k: 'charm', name: 'lucky charm', extra: true }, { k: 'cat', name: 'lucky cat', extra: true }],
+    find: 'Find the New Year treasures!',
+    danger: { name: 'The bell', plural: true, bell: true, head: '🔔 The New Year bell…', until: 'until midnight', full: 'Bong! It\'s midnight!', loseT: '🔔 Bong! 108! It\'s midnight!', loseP: 'Mr Wobble took the lucky bags! Try again!' },
+    win: { t: '🎍 You found the New Year treasures!', img: 'bag', p: 'Lucky the sheep is so happy! Now you can paint Mr Wobble\'s other eye! ', more: 'One more treasure! 🏹' },
+    landmarks: [
+      { n: 'the big red gate', e: '⛩️', x: .16, y: .74 }, { n: 'the bell tower', e: '🔔', x: .13, y: .34 }, { n: 'the shrine', e: '🎍', x: .63, y: .19 },
+      { n: 'the long steps', e: '🪜', x: .48, y: .41 }, { n: 'the stone lanterns', e: '🏮', x: .25, y: .57 }, { n: 'the fortune tree', e: '🌳', x: .59, y: .57 },
+      { n: 'the red bridge', e: '🌉', x: .87, y: .49 }, { n: 'the koi pond', e: '🐟', x: .93, y: .62 }, { n: 'the food stalls', e: '🍡', x: .71, y: .86 }],
+    traps: [
+      { e: '🔴', t: 'Mr Wobble!', p: 'Mr Wobble rolls across the hill! The bell comes 2 steps closer to midnight!', fx: 'roll', snd: 'h-roll', say: ['wobble', 'Coming through! Wibble wobble!'] },
+      { e: '🍡', t: 'Sticky mochi!', p: 'Your feet are stuck in mochi! The bell comes 2 steps closer to midnight!', fx: 'mochi', snd: 'w-mochi' },
+      { e: '🌬️', t: 'New Year wind!', p: 'Whoosh! The wind blows the clue away! The bell comes 2 steps closer to midnight!', fx: 'wind', clearClue: true }],
+    bonusKinds: ['free', 'back', 'map', 'fortune'],
+    bonus: { free: ['🦁', 'Lion dance!', 'The lion bit your head! That\'s good luck! Dig any square – no question!', 'w-lion', ['sheep', 'The lion bit your head! That\'s good luck!']],
+      back: ['🐑', 'Lucky the sheep!', 'Lucky holds the bell rope. The bell goes back 2 steps!', 'w-sheep'],
+      map: ['💌', 'A New Year card!', ''], fortune: ['📜', 'Fortune paper!', '', 'w-fortune'] }
   }
 };
 /** Grid sizes for the Map size option (columns x rows). */
@@ -89,6 +117,12 @@ const makeTreasureHunt = EK => {
   const M = () => st.map0;            // the chosen map (TH_MAPS entry)
   const ART = k => M().art()[k] || '';
   const snow = () => st && st.mapKey === 'snow';
+  const hill = () => st && st.mapKey === 'shrine';
+  const DNG = () => M().danger.name;          // 'The tide' / 'The snowstorm' / 'The bell'
+  /** A character line: the New Year hill uses voices/lines.json (who|text, ChunkVoice); the snowy village its own clips. */
+  function talk(who, text) { if (M().voiced) { stopVoice(); return ChunkVoice.say(who, text); } voice(who, text); return Promise.resolve(); }
+  /** New Year hill: how many times the bell has rung (108 = midnight). */
+  const bongs = () => Math.round(108 * Math.min(st.tide, st.tideMax) / st.tideMax);
   /** Eiken grade (5, 4 or 3) for a team, or for the whole class (team -1). */
   const levels = () => { const l = cfg().levels; return Array.isArray(l) ? l : []; };
   function levelOf(team) {
@@ -98,7 +132,7 @@ const makeTreasureHunt = EK => {
   function setLevel(team, v) { const l = levels().slice(); while (l.length < 4) l.push(+(c && c.g.level) || 5); l[team] = v; cfg().levels = l; saveOpts(); }
   /** The map's villain (karaoke, rock-paper-scissors) and his voice. */
   const VIL = () => TH_VILLAINS[st.mapKey];
-  function vsay(text) { if (VIL().who === 'frost') { voice('frost', text); return Promise.resolve(); } stopVoice(); return ChunkVoice.say('pirate', text); }
+  function vsay(text) { if (VIL().who === 'frost') { voice('frost', text); return Promise.resolve(); } stopVoice(); return ChunkVoice.say(VIL().who, text); }
   /** Karaoke songs: Mark's list (name + YouTube link), then the built-in Christmas song. */
   const songs = () => {
     const l = (cfg().songs || []).map(s => ({ n: norm(s.n) || 'Song', id: ytId(s.u) })).filter(s => s.id);
@@ -221,8 +255,11 @@ const makeTreasureHunt = EK => {
     return n ? l / n : 0;
   }
   const MAIN = () => M().treasures.filter(t => !t.extra), EXTRA = () => M().treasures.filter(t => t.extra);
-  const active = () => MAIN().slice(0, st.main).concat(EXTRA().slice(0, st.extras));
+  /** The treasures in play. A map's 'last' treasure (the ink brush) is always one of them and always the last one found. */
+  const active = () => { const main = MAIN(), last = main.find(t => t.last), rest = main.filter(t => !t.last);
+    return (last ? rest.slice(0, Math.max(1, st.main - 1)).concat([last]) : rest.slice(0, st.main)).concat(EXTRA().slice(0, st.extras)); };
   const left = () => active().filter(t => !st.found[t.k]);
+  const hid = () => left().filter(t => st.hidden[t.k]);   // still to find and already hidden (the 'last' one hides when the others are found)
   const usedIds = () => new Set([...Object.values(st.hidden), ...Object.keys(st.special)]);
   function freeSquare(landOnly) {
     const taken = usedIds();
@@ -260,9 +297,10 @@ const makeTreasureHunt = EK => {
   function hideSpecials() {
     const g = c.g, n = st.cells.length;
     if (g.traps === 'on') {
-      const k = n <= 16 ? 1 : n <= 30 ? 2 : 3, kinds = shuffle(['free', 'back', 'map']);
+      const k = n <= 16 ? 1 : n <= 30 ? 2 : 3, bk = M().bonusKinds;   // New Year hill: always a fortune paper, then the others
+      const kinds = bk ? ['fortune'].concat(shuffle(bk.filter(x => x !== 'fortune'))) : shuffle(['free', 'back', 'map']);
       for (let i = 0; i < k; i++) { const id = freeSquare(false); if (id) st.special[id] = { type: 'trap', v: M().traps[i % M().traps.length] }; }
-      for (let i = 0; i < k; i++) { const id = freeSquare(false); if (id) st.special[id] = { type: kinds[i % 3] }; }
+      for (let i = 0; i < k; i++) { const id = freeSquare(false); if (id) st.special[id] = { type: kinds[i % kinds.length] }; }
     }
   }
 
@@ -326,6 +364,12 @@ const makeTreasureHunt = EK => {
     const pct = Math.min(st.tide, st.tideMax) / st.tideMax;
     st.water.style.width = (pct * 100) + '%';
     st.tideTxt.textContent = st.tide >= st.tideMax ? M().danger.full : plural(st.tideMax - st.tide, 'wrong answer') + ' ' + M().danger.until;
+    if (M().danger.bell) {   // New Year hill: the bell counter, and the sky gets darker towards midnight
+      const b = bongs(); st.bellNum.textContent = 'Bong! ' + b + ' / 108';
+      st.map.style.setProperty('--night', pct.toFixed(3));
+      if (st.lastBong != null && b > st.lastBong) ringBell(st.lastBong, b);
+      st.lastBong = b;
+    }
     if (st.clueBox) { st.clueBox.hidden = !st.lastClue; st.clueTxt.textContent = st.lastClue || ''; }
     if (st.freeBtn) st.freeBtn.hidden = !st.free;
     c.progress(Object.keys(st.found).length, active().length);
@@ -342,7 +386,7 @@ const makeTreasureHunt = EK => {
       timer(fn, ms) { if (st.qT) clearTimeout(st.qT); st.qT = fn ? c.later(fn, ms) : 0; },
       setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
       gate: (kind, go) => thStartGate(c, body, kind, go),
-      env: { villain: VIL(), vsay, teams: T, snow: snow(), songs, danger: snow() ? 'The snowstorm' : 'The tide', workout, karaoke: () => villainIntro(x, () => q.finish('skip')) }
+      env: { villain: VIL(), vsay, teams: T, snow: snow(), hill: hill(), songs, danger: DNG(), workout, karaoke: () => villainIntro(x, () => q.finish('skip')) }
     };
     q.finish = (kind, extra) => { if (q.over) return; q.over = true; finishOwn(x, q, kind, extra || {}); };
     q.reveal = () => {
@@ -363,7 +407,7 @@ const makeTreasureHunt = EK => {
   /** For a clue hidden in an Eiken reading text (Phase 2, Dec 2026): a treasure still hidden, its column and row,
       and the landmark nearest it. The challenge sets q.mapHint; it lights up when the answer is right. */
   function mapClue() {
-    const t = shuffle(left())[0]; if (!t) return null;
+    const t = shuffle(hid())[0]; if (!t) return null;
     const [ci, ri] = st.pos[st.hidden[t.k]], tx = (ci + 0.5) / st.C, ty = (ri + 0.5) / st.R;
     const lm = M().landmarks.slice().sort((a, b) => Math.hypot(a.x - tx, (a.y - ty) * 0.86) - Math.hypot(b.x - tx, (b.y - ty) * 0.86))[0];
     return { k: t.k, name: t.name, img: ART(t.k), ci, ri, col: COLS[ci], row: ri + 1, near: lm ? lm.n : '' };
@@ -421,6 +465,8 @@ const makeTreasureHunt = EK => {
     if (wk && wk !== 'off' && !st.workoutDone && wkDue) { st.workoutDone = true; return workout(() => open(x)); }
     // Mr Frost's karaoke: the first square opened after the first present is found
     if (snow() && c.g.karaoke === 'on' && !st.frostDone && nFound >= 1 && songs().length) { st.frostDone = true; st.special[x.id] = Object.assign({}, st.special[x.id] || {}, { frostHere: true }); return villainIntro(x, () => { st.frostDone = false; }); }
+    // Mr Wobble's freeze game (New Year hill): the first square opened after the first treasure
+    if (hill() && c.g.freeze !== 'off' && !st.freezeDone && nFound >= 1) { st.freezeDone = true; return freezeGame(x); }
     if (st.free) { st.free = false; c.sfx('open'); return answer_(x, true); }   // bonus: dig with no question
     if (+c.g.brk && st.since >= +c.g.brk && !st.games[x.id] && !st.stars[x.id] && runBreak(x)) return;
     st.open = x; c.sfx('open');
@@ -452,16 +498,18 @@ const makeTreasureHunt = EK => {
   }
   /** The digging elf on the square (snowy village), then fn. */
   function dig(x, fn) {
-    if (!snow() || c.g.elf === 'off' || !TH_SNOW.dig1) return fn();
+    const A = M().art();
+    if (!M().dig && !snow() || c.g.elf === 'off' || !A.dig1) return fn();
     st.busy = true;
     const r = x.el.getBoundingClientRect(), a = st.area.getBoundingClientRect();
     const sz = Math.max(r.height * 1.5, c.size().su * 1.6);
-    const img = h('img', { src: TH_SNOW.dig1, alt: '', draggable: 'false' });
+    const img = h('img', { src: A.dig1, alt: '', draggable: 'false' });
     const el = h('div', { class: 'th-digger', style: 'left:' + (r.left - a.left + r.width / 2 - sz * 0.45) + 'px;top:' + (r.top - a.top + r.height - sz) + 'px;width:' + sz + 'px;height:' + sz + 'px' }, img);
+    if (hill()) el.classList.add('dirt');
     for (let i = 0; i < 9; i++) el.append(h('i', { class: 'th-flake', style: '--dx:' + (rnd(160) - 40) + '%;--dy:' + (-40 - rnd(80)) + '%;animation-delay:' + (0.35 + i * 0.07) + 's' }));
     st.area.append(el);
     const frames = ['dig1', 'dig2', 'dig3', 'dig2', 'dig3', 'dig4'];
-    frames.forEach((f, i) => c.later(() => { img.src = TH_SNOW[f] || TH_SNOW.dig1; if (f === 'dig3') c.sfx('place'); }, i * 230));
+    frames.forEach((f, i) => c.later(() => { img.src = A[f] || A.dig1; if (f === 'dig3') c.sfx('place'); }, i * 230));
     c.later(() => { el.remove(); st.busy = false; fn(); }, frames.length * 230 + 250);
   }
   function answer_(x, ok, hint) {
@@ -470,7 +518,7 @@ const makeTreasureHunt = EK => {
     if (ok) dig(x, () => afterDig(x));
     else {
       st.tide += (st.stars[x.id] || 0) >= 3 ? 2 : 1; c.sfx('wrong'); paint();
-      if (st.tide >= st.tideMax) return c.later(lose, 600);
+      if (st.tide >= st.tideMax) return lateLose(600);
       if (T) T.nextTurn();
     }
   }
@@ -483,6 +531,12 @@ const makeTreasureHunt = EK => {
       st.lastClue = ''; const bonus = ns && left().length ? starBonus(ns) : ''; paint(); flash(x);
       if (T) T.nextTurn();
       if (!left().length) return c.later(win, 700);
+      const pend = left().filter(o => !st.hidden[o.k]);   // the 'last' treasure (ink brush): hide it now that the others are found
+      if (pend.length && !hid().length) {
+        pend.forEach(hideTreasure); paint();
+        return c.later(() => { msg('You found the ' + t.name + '!', ART(pend[0].k), [['Keep digging! ⛏️', 'pri', close]], ['One more! Find the ' + pend[0].name + '! Then you can paint Mr Wobble\'s other eye.', bonus ? ' ' + bonus : '']);
+          talk('sheep', 'One more! The ink brush! Then we can paint Mr Wobble\'s other eye!'); }, 600);
+      }
       return c.later(() => msg('You found the ' + t.name + '!', ART(t.k), [['Keep digging! ⛏️', 'pri', close]], bonus && [EikenKit.starText(ns), ' ', bonus]), 600);
     }
     if (T) T.add(T.turn, 1 + ns);
@@ -504,9 +558,9 @@ const makeTreasureHunt = EK => {
   /** The reward for a star square (Dec 2026): 1 star = which row a treasure is in, 2 stars = a free dig,
       3 stars = the danger goes back 2 steps and a free dig. Returns the sentence to show. */
   function starBonus(n) {
-    if (n >= 3) { st.tide = Math.max(0, st.tide - 2); st.free = true; return (snow() ? 'The snowstorm' : 'The tide') + ' goes back 2 steps, and you get a free dig!'; }
+    if (n >= 3) { st.tide = Math.max(0, st.tide - 2); st.free = true; return DNG() + ' goes back 2 steps, and you get a free dig!'; }
     if (n === 2) { st.free = true; return 'Free dig! Tap any square, no question.'; }
-    const lt = shuffle(left())[0];
+    const lt = shuffle(hid())[0];
     if (!lt) return 'Well done!';
     const row = st.pos[st.hidden[lt.k]][1];
     if (!st.hintRows.includes(row)) st.hintRows.push(row);
@@ -515,29 +569,34 @@ const makeTreasureHunt = EK => {
   /** A trap or a bonus was dug up. */
   function special(sp) {
     if (sp.type === 'trap') {
-      st.tide = Math.min(st.tideMax, st.tide + 2); c.sfx('buzz');
-      Speech.say(sp.v.t);
+      st.tide = Math.min(st.tideMax, st.tide + 2);
+      if (sp.v.snd) BossAudio.play(sp.v.snd); else c.sfx('buzz');
+      if (sp.v.say) talk(...sp.v.say); else Speech.say(sp.v.t);
+      if (sp.v.clearClue) st.lastClue = '';
       return blizzard(() => {
-        paint();
-        if (st.tide >= st.tideMax) return c.later(lose, 300);
-        msg(sp.v.e + ' ' + sp.v.t, null, [['OK', 'pri', close]], sp.v.p);
-      });
+        st.quietBong = hill(); paint(); st.quietBong = false;   // New Year hill: the bell number goes on the card instead
+        if (st.tide >= st.tideMax) return lateLose(300);
+        msg(sp.v.e + ' ' + sp.v.t, null, [['OK', 'pri', close]], hill() ? [sp.v.p, h('br'), h('b', { class: 'th-cardbong' }, '🔔 Bong! ' + bongs() + ' / 108')] : sp.v.p);
+      }, sp.v);
     }
-    const [e, t, p] = M().bonus[sp.type];
-    c.sfx('win');
+    const [e, t, p, snd, say] = M().bonus[sp.type];
+    if (snd) BossAudio.play(snd); else c.sfx('win');
+    if (sp.type === 'fortune') return fortune(e, t);
     if (sp.type === 'back') { st.tide = Math.max(0, st.tide - 2); paint(); }
     if (sp.type === 'free') { st.free = true; paint(); }
     let text = p;
     if (sp.type === 'map') {
-      const lt = shuffle(left())[0];
-      if (lt) { const col = st.pos[st.hidden[lt.k]][0]; if (!st.hintCols.includes(col)) st.hintCols.push(col); text = 'The ' + lt.name + ' is in column ' + COLS[col] + '!'; paint(); }
+      const lt = shuffle(hid())[0];
+      if (lt) { const col = st.pos[st.hidden[lt.k]][0]; if (!st.hintCols.includes(col)) st.hintCols.push(col); text = 'The ' + lt.name + ' is in column ' + COLS[col] + '!'; paint();
+        if (hill()) { const near = nearOf(lt); text = 'Happy New Year! The ' + lt.name + ' is in column ' + COLS[col] + (near ? ', near ' + near : '') + '.'; } }
       else text = 'Hmm… the map is empty!';
     }
-    Speech.say(t + ' ' + text);
+    if (say) talk(...say); else Speech.say(t + ' ' + text);
     msg(e + ' ' + t, null, [['Great!', 'pri', close]], text);
   }
   /** A quick blizzard (snowy village) or wave (island) that blows across the screen when a trap is dug up. */
-  function blizzard(done) {
+  function blizzard(done, v) {
+    if (hill() && v && v.fx) return hillFx(v.fx, done);
     st.busy = true;
     const isSnow = snow(), el = h('div', { class: 'th-blizzard' + (isSnow ? '' : ' wave') });
     if (isSnow) for (let i = 0; i < 70; i++) el.append(h('i', { style: 'top:' + rnd(100) + '%;animation-delay:' + (Math.random() * 0.9).toFixed(2) + 's;animation-duration:' + (0.5 + Math.random() * 0.6).toFixed(2) + 's;--s:' + (0.4 + Math.random() * 1.2).toFixed(2) }));
@@ -572,11 +631,13 @@ const makeTreasureHunt = EK => {
     const nextExtra = room ? EXTRA()[st.extras] : null;   // only if there is still an undug square to hide it in
     const W = M().win;
     const card = () => msg(W.t, ART(W.img),
-      [snow() && ['🎆 Watch the ending again', '', () => finale(() => {})],
+      [(snow() || hill()) && ['🎆 Watch the ending again', '', () => (hill() ? hillFinale : finale)(() => {})],
         nextExtra && [W.more, 'th-more', () => { snap(); st.extras++; hideTreasure(nextExtra); st.over = false; close(); paint(); toast('Find the ' + nextExtra.name + '!'); }],
         ['Finish', EK ? 'pri' : '', () => c.finish()], !EK && ['Fight ' + VIL().name + '!', 'pri', bossFinale]].filter(Boolean),
       W.p + (nextExtra ? 'Want to look for the ' + nextExtra.name + ' too?' : ''));
-    if (snow() && c.g.story !== 'off') celebrate(card); else { if (snow()) Speech.say('Hooray! You found all the presents! Thank you!'); card(); }
+    if (hill() && c.g.story !== 'off') hillCelebrate(card);
+    else if (snow() && c.g.story !== 'off') celebrate(card);
+    else { if (snow()) Speech.say('Hooray! You found all the presents! Thank you!'); if (hill()) talk('sheep', 'Baa! You found all the lucky bags! Thank you!'); card(); }
   }
   /** Snowy village ending: Santa and the elf celebrate with the presents, Mr Frost melts away. */
   const WHO = { santa: '🎅 Santa', elf: '🧝 Elf', frost: '🥶 Mr Frost', none: '' };
@@ -688,10 +749,13 @@ const makeTreasureHunt = EK => {
     raf = requestAnimationFrame(frame);
     st.finStop = close_;
   }
+  /** The danger is full: lose after a moment (New Year hill: after the 108th bong, and no tapping meanwhile). */
+  function lateLose(ms) { if (!hill()) return c.later(lose, ms); st.busy = true; c.later(() => { if (!st) return; st.busy = false; lose(); }, 2700); }
   function lose() {
     st.over = true; c.sfx('buzz');
-    msg(M().danger.loseT, null, [['↶ Undo last answer', '', undo], ['Finish', EK ? 'pri' : '', () => c.finish()], !EK && ['Fight ' + VIL().name + '!', 'pri', bossFinale]].filter(Boolean),
-      EK ? M().danger.loseP : M().danger.loseP.replace('Try again!', '') + 'Beat ' + VIL().name + ' to win ' + (snow() ? 'them' : 'it') + ' back!');
+    if (hill()) c.later(() => talk('wobble', 'Wibble wobble! The lucky bags are mine! Happy New Year to me!'), 1200);
+    msg(M().danger.loseT, hill() ? ART('bags') : null, [['↶ Undo last answer', '', undo], ['Finish', EK ? 'pri' : '', () => c.finish()], !EK && ['Fight ' + VIL().name + '!', 'pri', bossFinale]].filter(Boolean),
+      EK ? M().danger.loseP : M().danger.loseP.replace('Try again!', '') + 'Beat ' + VIL().name + ' to win ' + (M().danger.plural ? 'them' : 'it') + ' back!');
   }
   /** The finale (10 Dec 2026): a short Boss battle (boss-battle.js) with the same words, question types and team scores. */
   function bossFinale() {
@@ -786,6 +850,198 @@ const makeTreasureHunt = EK => {
     st.area.append(scene);
   }
 
+  /* ----- New Year hill (15 Dec 2026): the bell, trap effects, fortune papers, story, endings and Mr Wobble's freeze game ----- */
+  /** The landmark nearest a hidden treasure. */
+  function nearOf(t) {
+    const p = st.pos[st.hidden[t.k]]; if (!p) return '';
+    const tx = (p[0] + 0.5) / st.C, ty = (p[1] + 0.5) / st.R;
+    const lm = M().landmarks.slice().sort((a, b) => Math.hypot(a.x - tx, (a.y - ty) * 0.86) - Math.hypot(b.x - tx, (b.y - ty) * 0.86))[0];
+    return lm ? lm.n : '';
+  }
+  /** The bell rings: a soft bong, and the number counts up in the middle of the map, so the class can read it out. */
+  function ringBell(from, to) {
+    if (!st) return;
+    BossAudio.play('h-bong', 1.2);
+    if (st.quietBong) return;
+    const n = h('b', null, String(from)), el = h('div', { class: 'th-bong' }, h('span', null, '🔔 Bong!'), n);
+    const old = st.area.querySelector('.th-bong'); if (old) old.remove();
+    st.area.append(el);
+    const t0 = performance.now(), dur = 1100;
+    const step = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t0) / dur); n.textContent = String(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    c.later(() => el.classList.add('out'), 2300); c.later(() => el.remove(), 2800);
+  }
+  /** Trap effects: Mr Wobble rolls across, sticky mochi splats, or the New Year wind blows paper across. */
+  function hillFx(fx, done) {
+    st.busy = true;
+    let el, len = 1900;
+    if (fx === 'roll') { el = h('div', { class: 'th-hillfx roll' }, h('img', { src: TH_HILL.roll, alt: '', draggable: 'false' })); len = 2300; }
+    else if (fx === 'mochi') el = h('div', { class: 'th-hillfx mochi' }, Array.from({ length: 9 }, () => h('i', { style: 'left:' + (8 + rnd(80)) + '%;top:' + (10 + rnd(70)) + '%;--s:' + (0.6 + Math.random() * 0.9).toFixed(2) + ';animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's' })));
+    else { el = h('div', { class: 'th-blizzard paper' }); for (let i = 0; i < 40; i++) el.append(h('i', { style: 'top:' + rnd(100) + '%;animation-delay:' + (Math.random() * 0.9).toFixed(2) + 's;animation-duration:' + (0.6 + Math.random() * 0.6).toFixed(2) + 's;--s:' + (0.5 + Math.random()).toFixed(2) })); wind(); }
+    st.area.append(el);
+    c.later(() => el.classList.add('out'), len - 400);
+    c.later(() => { el.remove(); st.busy = false; done(); }, len);
+  }
+  /** Fortune paper (omikuji): Great luck = the bell goes back 2 and a free dig; Good luck = back 1; Small luck = a row; Bad luck = tie it on the tree. */
+  function fortune(e, t) {
+    const roll = Math.random(), k = roll < 0.2 ? 0 : roll < 0.55 ? 1 : roll < 0.85 ? 2 : 3;
+    const F = [['大吉', 'Great luck!'], ['吉', 'Good luck!'], ['小吉', 'Small luck!'], ['凶', 'Bad luck!']][k];
+    let text = '';
+    if (k === 0) { st.tide = Math.max(0, st.tide - 2); st.free = true; text = 'The bell goes back 2 steps, and you get a free dig!'; }
+    else if (k === 1) { st.tide = Math.max(0, st.tide - 1); text = 'The bell goes back 1 step!'; }
+    else if (k === 2) { const lt = shuffle(hid())[0]; if (lt) { const row = st.pos[st.hidden[lt.k]][1]; if (!st.hintRows.includes(row)) st.hintRows.push(row); text = 'The ' + lt.name + ' is in row ' + (row + 1) + '!'; } else text = 'Well done!'; }
+    else text = 'Never mind! Tie it on the fortune tree. Nothing bad happens.';
+    paint();
+    talk('sheep', k === 3 ? 'Oh! Bad luck! Let\'s tie it on the tree.' : F[1]);
+    close();
+    st.area.append(h('div', { class: 'th-msg' }, h('div', { class: 'th-card th-omikuji' + (k === 3 ? ' bad' : '') },
+      h('h2', null, e + ' ' + t), h('div', { class: 'th-fortune' }, h('img', { src: ART('fortune'), alt: '', draggable: 'false' }), h('div', null, h('b', null, F[0]), h('span', null, F[1]))),
+      h('p', null, text), h('div', { class: 'jp-foot' }, h('button', { class: 'g-btn pri', onclick: close }, k === 3 ? 'Tie it on the tree 🌳' : 'Great!')))));
+  }
+  const HWHO = { sheep: '🐑 Lucky', wobble: '🔴 Mr Wobble', none: '' };
+  const HSTORY = [
+    ['sheep', 'Oh no! The lucky bags are gone!', 'sheep'],
+    ['wobble', 'Wibble wobble! I\'m Mr Wobble. I took the lucky bags! I hid them all around the shrine!', 'laugh'],
+    ['sheep', 'Oh dear! Listen! The big bell is ringing.', 'sheep'],
+    ['sheep', 'Please help me! Find the lucky bags before the bell rings one hundred and eight times!', 'sheep'],
+    ['sheep', 'Answer the questions, and I can dig. Let\'s go!', 'cheer']];
+  /** Story at the start: Lucky and Mr Wobble at the shrine on New Year's Eve. */
+  function hillStory(done) {
+    const scene = h('div', { class: 'th-story th-hillstory', style: 'background-image:url(' + TH_HILL.bg + ')' });
+    const who = h('div', { class: 'th-who-img' }), bub = h('div', { class: 'th-bubble' });
+    let i = -1;
+    const next = () => {
+      i++;
+      if (i >= HSTORY.length) { scene.remove(); stopVoice(); ChunkVoice.stop(); return done(); }
+      const [k, line, pic] = HSTORY[i];
+      if (i === 2) BossAudio.play('h-bong', 1);
+      who.innerHTML = ''; who.className = 'th-who-img ' + k; who.append(h('img', { src: TH_HILL[pic], alt: '', draggable: 'false' }));
+      bub.className = 'th-bubble ' + k; bub.innerHTML = ''; bub.append(h('b', { class: 'th-name' }, HWHO[k]), h('span', null, line));
+      c.sfx('open'); talk(k, line);
+      nextBtn.textContent = i === HSTORY.length - 1 ? '⛏️ Start digging!' : 'Next ▶';
+    };
+    const nextBtn = h('button', { class: 'g-btn pri', onclick: next }, '▶ Start the story');
+    scene.append(h('div', { class: 'th-moon' }), who, bub, h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { i = HSTORY.length; next(); } }, 'Skip'), nextBtn));
+    bub.textContent = 'New Year\'s Eve, at the shrine on the hill…'; bub.className = 'th-bubble none';
+    st.area.append(scene);
+  }
+  /** Ending, part 1: Lucky with the treasures, Mr Wobble grumbles (whoever talks is lit up). */
+  function hillCelebrate(done) {
+    const found = active().filter(t => st.found[t.k]);
+    const chars = {
+      sheep: h('div', { class: 'th-end-char sheep' }, h('img', { src: TH_HILL.cheer, alt: '', draggable: 'false' })),
+      wobble: h('div', { class: 'th-end-char wobble' }, h('img', { src: TH_HILL.annoyed, alt: '', draggable: 'false' }))
+    };
+    const gifts = h('div', { class: 'th-end-gifts' }, found.map((t, i) => h('img', { src: ART(t.k), alt: '', draggable: 'false', style: 'animation-delay:' + (0.6 + i * 0.25) + 's' })));
+    const bub = h('div', { class: 'th-bubble sheep' });
+    const conf = h('div', { class: 'th-confetti' }, Array.from({ length: 40 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;animation-delay:' + (Math.random() * 2.5).toFixed(2) + 's;background:' + ['#ef4444', '#facc15', '#f9a8d4', '#fff', '#22c55e', '#f59e0b'][i % 6] })));
+    const next = h('button', { class: 'g-btn pri', onclick: () => step() }, 'Next ▶');
+    const scene = h('div', { class: 'th-story th-ending th-hillstory', style: 'background-image:url(' + TH_HILL.bg + ')' },
+      conf, chars.sheep, chars.wobble, gifts, bub,
+      h('div', { class: 'th-story-foot' }, h('button', { class: 'g-btn', onclick: () => { scene.remove(); stopVoice(); ChunkVoice.stop(); done(); } }, 'Skip'), next));
+    const lines = [['sheep', 'Baa! You found all the lucky bags! Thank you!'], ['wobble', 'Wibble wobble! Oh no! My plan is ruined!'], ['sheep', 'Hooray! Now we can have a happy New Year!']];
+    let i = -1;
+    const step = () => {
+      i++;
+      if (i >= lines.length) { scene.remove(); stopVoice(); ChunkVoice.stop(); return hillFinale(done); }
+      const [k, line] = lines[i];
+      bub.className = 'th-bubble ' + k; bub.innerHTML = ''; bub.append(h('b', { class: 'th-name' }, HWHO[k]), h('span', null, line));
+      Object.entries(chars).forEach(([n, el]) => { el.classList.toggle('talking', n === k); el.classList.toggle('quiet', n !== k); });
+      talk(k, line);
+      if (k === 'wobble') { chars.wobble.firstChild.src = TH_HILL.cry; groan('annoyed'); } else c.sfx('win');
+      next.textContent = i === lines.length - 1 ? '🌅 Midnight!' : 'Next ▶';
+    };
+    st.area.append(scene);
+    c.later(step, 300);
+  }
+  /** Ending, part 2 (about 15 s, then it stays): the last bong at midnight, the first sunrise, "Happy New Year!",
+      Mr Wobble rolls in, falls over, bounces back up ("I never fall over!") and rolls away; Lucky cheers. */
+  function hillFinale(done) {
+    const A = TH_HILL;
+    const sun = h('div', { class: 'th-sun' }), sky = h('div', { class: 'th-dawn' });
+    const wob = h('div', { class: 'th-fin-wob' }, h('img', { src: A.roll, alt: '', draggable: 'false' }));
+    const sheep = h('div', { class: 'th-fin-elf th-fin-sheep' }, h('img', { src: A.sheep, alt: '', draggable: 'false' }));
+    const big = h('div', { class: 'th-bong big' }, h('span', null, '🔔 Bong!'), h('b', null, '108'));
+    const title = h('div', { class: 'th-fin-title' }, 'Happy New Year!');
+    const conf = h('div', { class: 'th-confetti' });
+    const foot = h('div', { class: 'th-story-foot th-fin-foot' },
+      h('button', { class: 'g-btn', onclick: () => { close_(); hillFinale(done); } }, '🔁 Watch again'),
+      h('button', { class: 'g-btn pri', onclick: () => { close_(); done(); } }, 'Continue ▶'));
+    const scene = h('div', { class: 'th-finale th-hillfin', style: 'background-image:url(' + A.bg + ')' },
+      sky, sun, conf, wob, sheep, big, title, foot, h('button', { class: 'g-btn sm th-fin-skip', onclick: () => { close_(); done(); } }, 'Skip'));
+    st.area.append(scene);
+    let alive = true; st.music = true;
+    const close_ = () => { alive = false; BossAudio.stopMusic(.4); st && (st.music = false); stopVoice(); ChunkVoice.stop(); scene.remove(); };
+    const at = (ms, fn) => c.later(() => { if (alive) fn(); }, ms);
+    const pose = k => { wob.firstChild.src = A[k] || A.laugh; };
+    at(400, () => { big.classList.add('on'); BossAudio.play('h-bong', 1.3); });
+    at(2600, () => { big.classList.add('out'); scene.classList.add('dawn'); BossAudio.music('shrine-end'); });
+    at(4200, () => { title.classList.add('on'); c.sfx('win'); });
+    at(5600, () => { wob.classList.add('in'); BossAudio.play('h-roll'); });
+    at(7000, () => { pose('fallen'); wob.classList.add('tip'); talk('wobble', 'Whoa! Whoa! Wibble wobble!'); });
+    at(9600, () => { pose('proud'); wob.classList.remove('tip'); wob.classList.add('up'); talk('wobble', 'Ha ha! I never fall over!'); });
+    at(12400, () => { pose('roll'); wob.classList.remove('up'); wob.classList.add('away'); BossAudio.play('h-roll'); });
+    at(13600, () => { sheep.classList.add('cheer'); sheep.firstChild.src = A.cheer; talk('sheep', 'Happy New Year, everyone!');
+      conf.append(...Array.from({ length: 40 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;animation-delay:' + (Math.random() * 2.5).toFixed(2) + 's;background:' + ['#ef4444', '#facc15', '#f9a8d4', '#fff', '#22c55e'][i % 5] }))); });
+    at(17000, () => foot.classList.add('on'));
+    st.finStop = close_;
+  }
+  /** Mr Wobble's freeze game (Daruma-san ga koronda): he turns his back, music, the class dances; he turns round, everyone freezes.
+      3 rounds, nobody is out. The class wins 2 of 3: the bell goes back 1 step. Either way the square is dug. */
+  function freezeGame(x) {
+    st.open = x; c.sfx('open');
+    const A = TH_HILL, N = 3;
+    const face = h('img', { class: 'th-frost', src: A.happy, alt: '', draggable: 'false' }), say = h('div', { class: 'th-frost-say' });
+    const status = h('div', { class: 'th-k-status' }), foot = h('div', { class: 'jp-foot' });
+    const pips = h('div', { class: 'gm-pips th-fz-pips' }, Array.from({ length: N }, () => h('i')));
+    const big = h('div', { class: 'th-fz-big' });
+    const box = h('div', { class: 'th-kara th-freeze' }, h('div', { class: 'th-k-left' }, face, say, h('small', null, 'Mr Wobble')), h('div', { class: 'th-k-right' }, status, big, pips, foot));
+    let r = 0, wins = 0, tok = 0, alive = true;
+    const set = (...b) => foot.replaceChildren(...b.filter(Boolean));
+    const btn = (l, fn, cls) => h('button', { class: 'g-btn ' + (cls || ''), onclick: fn }, l);
+    const line = (t, pic) => { say.textContent = t; if (pic) face.src = A[pic]; return talk('wobble', t); };
+    const stopMus = () => { BossAudio.stopMusic(.15); st.music = false; };
+    const leave = () => { alive = false; tok++; stopMus(); box.remove(); ChunkVoice.stop(); st.kStop2 = null; };
+    st.kStop2 = leave;
+    const skip = () => { leave(); st.open = null; open(x); };   // the square's ordinary question instead
+    const start = () => {
+      const my = ++tok; face.src = A.back; face.classList.add('wob'); say.textContent = '♪ ♪ ♪';
+      status.textContent = 'Dance! 💃🕺'; big.textContent = ''; big.className = 'th-fz-big';
+      st.music = true; BossAudio.music('shrine'); BossAudio.mix('full');
+      set(btn('Turn around!', () => turn(my), 'pri'));
+      c.later(() => { if (alive && my === tok) turn(my); }, 4000 + rnd(5000));
+    };
+    const turn = my => {
+      if (!alive || my !== tok) return; tok++;
+      stopMus(); face.src = A.peek; face.classList.remove('wob'); void face.offsetWidth; face.classList.add('wob');
+      big.textContent = 'FREEZE!'; big.className = 'th-fz-big on'; status.textContent = 'Did anyone move?';
+      line('Wibble wobble... stop!');
+      set(btn('Someone moved', () => result(false)), btn('Nobody moved!', () => result(true), 'th-yes'));
+    };
+    const result = ok => {
+      if (r >= N || !pips.children[r]) return;
+      pips.children[r].classList.add(ok ? 'on' : 'off'); r++; if (ok) wins++;
+      big.className = 'th-fz-big';
+      if (ok) { big.textContent = '😀'; line('Hmm... Nobody moved. Very good!', 'shock'); c.sfx('correct'); }
+      else { big.textContent = '😆'; line('Hey! You moved! That\'s not fair!', 'point'); c.sfx('boing'); }
+      if (r < N) { status.textContent = 'Round ' + (r + 1) + ' of ' + N; set(btn('Next round ▶', start, 'pri')); }
+      else { set(); c.later(() => { if (alive) end(); }, 1600); }
+    };
+    const end = () => {
+      const won = wins * 2 > N;
+      status.textContent = won ? 'You win! The bell goes back 1 step!' : 'Mr Wobble wins! Never mind.';
+      big.textContent = wins + ' / ' + N;
+      if (won) { line('You\'re too good at this! Go on, dig your square!', 'beaten'); c.sfx('fanfare'); }
+      else line('Ha ha! I saw you! Never mind. Dig your square!', 'laugh');
+      set(btn('Dig! ⛏️', () => { leave(); st.open = null; snap(); if (won) st.tide = Math.max(0, st.tide - 1); answer_(x, true); st.hist.splice(-1, 1); }, 'th-yes'));
+    };
+    status.textContent = 'Freeze game!';
+    big.textContent = 'Everybody stand up!';
+    set(btn('Not now', skip), btn('▶ Play!', start, 'pri'));
+    st.area.append(box);
+    line('Let\'s play a game! Dance when the music plays. When I turn around, freeze!', 'happy');
+  }
+
   /* ----- workout break ----- */
   function workout(done) {
     Speech.say('Workout time! Everybody stand up!');
@@ -843,7 +1099,7 @@ const makeTreasureHunt = EK => {
   function beaten(x, soft) {
     st.open = null; snap(); if (!soft) { st.tide = Math.max(0, st.tide - 2); c.sfx('win'); }
     answer_(x, true); st.hist.splice(-1, 1);
-    if (!soft) toast(VIL().name + ' ran away! ' + (snow() ? 'The snowstorm' : 'The tide') + ' goes back 2 steps!');
+    if (!soft) toast(VIL().name + ' ran away! ' + DNG() + ' goes back 2 steps!');
   }
   function listen(id) {
     const box = h('div', { class: 'th-msg th-wk' }, h('div', { class: 'th-card wide' }, h('h2', null, '🎧 Listen!'),
@@ -1014,10 +1270,10 @@ const makeTreasureHunt = EK => {
 
   return {
     id: EK ? 'eikenhunt' : 'treasure', teamTricks: false, name: EK ? 'Eiken treasure hunt' : 'Treasure hunt', icon: '🏴‍☠️', minItems: 4, allItems: true, noScore: true,
-    blurb: EK ? 'The treasure map with Eiken questions: reading, word order and listening. Each team can play at its own grade.' : 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm) comes closer!',
+    blurb: EK ? 'The treasure map with Eiken questions: reading, word order and listening. Each team can play at its own grade.' : 'Pick a square on the map and answer its question. Right: dig for treasure (hot, warm or cold?). Wrong: the tide (or the snowstorm, or the midnight bell) comes closer!',
     // more: true = under "More options" in the panel, so the first view stays short
     options: EK ? [
-      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village']], def: 'island' },
+      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village'], ['shrine', 'New Year hill']], def: 'island' },
       { key: 'level', label: 'Grade', choices: [['5', '5級'], ['4', '4級'], ['3', '3級']], def: '5' },
       { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'ekinds', label: 'Questions', multi: true, choices: [['gap', 'Missing word'], ['talk', 'Talk bubbles'], ['order', 'Rope bridge (5級, 4級)'], ['read', 'Reading (4級, 3級)'], ['reply', 'Parrot talk (5級)'], ['over', 'Overheard (5級)'], ['pic', 'Which picture? (5級)']], def: ['gap', 'talk', 'order', 'read', 'reply', 'over', 'pic'] },
@@ -1031,18 +1287,19 @@ const makeTreasureHunt = EK => {
       { key: 'brk', label: 'Breaks', choices: [['off', 'Off'], ['5', 'Every 5 squares'], ['8', 'Every 8'], ['12', 'Every 12']], def: 'off', more: true },
       { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g), more: true },
       { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3', more: true },
-      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
+      { key: 'tide', label: 'Wrong answers before the tide, snowstorm or midnight bell', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
       { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
       { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
       { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off', more: true },
-      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
-      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'story', label: 'Story at the start (snowy village, New Year hill)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow' || g.map === 'shrine', more: true },
+      { key: 'elf', label: 'Digging helper (elf or sheep)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow' || g.map === 'shrine', more: true },
+      { key: 'freeze', label: 'Mr Wobble freeze game (New Year hill, comes after the 1st treasure)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'shrine', more: true },
       { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', show: g => g.map === 'snow', more: true },
       { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid', show: g => breaksOn(g) || g.map === 'snow' && g.karaoke === 'on', more: true },
       { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small', more: true },
-      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map !== 'snow' && g.picker !== 'off', more: true }
+      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list, New Year hill = fortune box)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map === 'island' && g.picker !== 'off', more: true }
     ] : [
-      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village']], def: 'island' },
+      { key: 'map', label: 'Map', choices: [['island', 'Pirate island'], ['snow', 'Snowy village'], ['shrine', 'New Year hill']], def: 'island' },
       { key: 'size', label: 'Map size', choices: [['auto', 'Auto'], ['s', 'Small 4×4'], ['m', 'Medium 5×5'], ['l', 'Large 7×6']], def: 'auto' },
       { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'kinds', label: 'Question types', multi: true, choices: [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word'], ['sbridge', 'Rope bridge']], def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
@@ -1056,16 +1313,17 @@ const makeTreasureHunt = EK => {
       { key: 'bkinds', label: 'Which breaks', multi: true, choices: [['bcharades', 'Charades'], ['bsimon', 'Simon says'], ['bdance', 'Dance break'], ['btwist', 'Tongue twister'], ['brps', 'Rock, paper, scissors'], ['bkaraoke', 'Karaoke'], ['bworkout', 'Workout']], def: ['bcharades', 'bsimon', 'bdance', 'btwist', 'brps', 'bkaraoke'], show: g => breaksOn(g), more: true },
       { key: 'level', label: 'Breaks: how hard', choices: [['5', 'Easy'], ['4', 'Medium'], ['3', 'Hard']], def: '5', show: g => breaksOn(g), more: true },
       { key: 'treasure', label: 'Treasures', choices: [['2', '2'], ['3', '3'], ['4', '4']], def: '3', more: true },
-      { key: 'tide', label: 'Wrong answers before the tide or snowstorm', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
+      { key: 'tide', label: 'Wrong answers before the tide, snowstorm or midnight bell', choices: [['8', '8'], ['10', '10'], ['12', '12'], ['15', '15']], def: '10', more: true },
       { key: 'landmarks', label: 'Landmark clues', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
       { key: 'traps', label: 'Traps and bonuses', choices: [['off', 'Off'], ['on', 'On']], def: 'off', more: true },
       { key: 'workout', label: 'Workout break', choices: [['off', 'Off'], ['p1', 'After 1st present'], ['p2', 'After 2nd present'], ['5', 'After 5 min'], ['10', 'After 10 min']], def: 'off', more: true },
-      { key: 'story', label: 'Story at the start (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
-      { key: 'elf', label: 'Digging elf (snowy village)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow', more: true },
+      { key: 'story', label: 'Story at the start (snowy village, New Year hill)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow' || g.map === 'shrine', more: true },
+      { key: 'elf', label: 'Digging helper (elf or sheep)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'snow' || g.map === 'shrine', more: true },
+      { key: 'freeze', label: 'Mr Wobble freeze game (New Year hill, comes after the 1st treasure)', choices: [['on', 'On'], ['off', 'Off']], def: 'on', show: g => g.map === 'shrine', more: true },
       { key: 'karaoke', label: 'Mr Frost karaoke (snowy village, comes after the 1st present)', choices: [['off', 'Off'], ['on', 'On']], def: 'off', show: g => g.map === 'snow', more: true },
       { key: 'mic', label: 'Karaoke: how easy to beat Mr Frost', choices: [['low', 'Hard'], ['mid', 'Normal'], ['high', 'Easy']], def: 'mid', show: g => breaksOn(g) || g.map === 'snow' && g.karaoke === 'on', more: true },
       { key: 'picker', label: 'Name picker (who picks the next square)', choices: [['small', 'Small, bottom right'], ['big', 'Big pop-up'], ['off', 'Off']], def: 'small', more: true },
-      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map !== 'snow' && g.picker !== 'off', more: true }
+      { key: 'pickSkin', label: 'Name picker on the island (snowy village = Santa\'s list, New Year hill = fortune box)', choices: [['chest', 'Treasure chest'], ['map', 'Treasure map']], def: 'chest', show: g => g.map === 'island' && g.picker !== 'off', more: true }
     ],
     hubExtra(set, rerender, more) {
       const g = gopt(this), n = chosenSets().length, v = (ytId(link('w')) ? 1 : 0) + (ytId(link('k')) ? 1 : 0);
@@ -1084,7 +1342,7 @@ const makeTreasureHunt = EK => {
       c = ctx; c.g.eiken = EK ? 'only' : 'off'; c.g.gwords = EK ? 'eiken' : 'set'; if (EK) c.g.cats = 'auto';
       T = c.g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
       if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 7 column sets first. Using this set for now.');
-      const mapKey = c.g.map === 'snow' && typeof TH_SNOW !== 'undefined' ? 'snow' : 'island', map0 = TH_MAPS[mapKey];
+      const mapKey = TH_MAPS[c.g.map] ? c.g.map : 'island', map0 = TH_MAPS[mapKey];
       const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
       st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', hintRows: [], stars: {}, games: {}, since: 0, own: null, kv: null, mem: { used: {} }, tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
       st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name)));
@@ -1098,7 +1356,7 @@ const makeTreasureHunt = EK => {
       }
       st.land = st.cells.filter(x => landFrac(...st.pos[x.id]) > 0.5).map(x => x.id);
       if (st.land.length < 6) st.land = st.cells.map(x => x.id);
-      active().forEach(hideTreasure);
+      active().filter(t => !t.last).forEach(hideTreasure);   // a 'last' treasure (the ink brush) hides when the others are found
       hideSpecials();
       placeStars();
       placeGames();
@@ -1116,23 +1374,28 @@ const makeTreasureHunt = EK => {
       st.clueBox = c.g.landmarks === 'on' ? h('div', { class: 'th-box th-cluebox' }, h('b', null, '📜 Clue'), st.clueTxt) : null;
       st.freeBtn = h('div', { class: 'th-free' }, '⛏️ Free dig! Tap any square.');
       st.side = h('div', { class: 'th-side' },
-        h('div', { class: 'th-box' }, h('b', null, snow() ? 'Find the presents!' : 'Find the treasure!'), st.list),
-        h('div', { class: 'th-box' }, h('b', null, map0.danger.head), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
+        h('div', { class: 'th-box' }, h('b', null, map0.find), st.list),
+        h('div', { class: 'th-box' }, h('b', null, map0.danger.head), map0.danger.bell && (st.bellNum = h('div', { class: 'th-bellnum' })), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
         st.clueBox, st.freeBtn,
         h('div', { class: 'th-key' }, h('span', { class: 'hot' }, '🔥 Hot', h('small', null, '1 away')), h('span', { class: 'warm' }, '☀️ Warm', h('small', null, '2 away')), h('span', { class: 'cold' }, '❄️ Cold', h('small', null, 'far'))),
         h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'),
-        c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el);
+        c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el);
       st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);
-      st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') }, st.board);
+      st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') + (hill() ? ' th-hilly' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
       if (T && EK) levelBadges();
       paint(); c.onResize(layout); requestAnimationFrame(layout); layout();
       if (snow()) preloadVoices();
       if (snow() && c.g.story !== 'off') story(() => { st.t0 = performance.now(); });
+      if (hill()) {
+        ChunkVoice.preload('nyh-');
+        BossAudio.preload(['h-bong', 'h-roll', 'w-mochi', 'w-lion', 'w-sheep', 'w-fortune'].concat(c.g.freeze !== 'off' ? ['music-shrine'] : []));
+        if (c.g.story !== 'off') hillStory(() => { st.t0 = performance.now(); });
+      }
     },
     start() {},
-    destroy() { if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); ChunkVoice.stop(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
+    destroy() { if (st && st.kStop2) st.kStop2(); if (st && st.music) BossAudio.stopMusic(.2); if (st && st.own && st.own.close) st.own.close(); if (st && st.kv) st.kv.stop(); PartyMusic.stop(); if (st && st.finStop) st.finStop(); stopVoice(); ChunkVoice.stop(); if (st && st.kStop) st.kStop(); if (st && st.wkT) clearTimeout(st.wkT); Speech.stop(); c = null; st = null; T = null; }
   };
 };
 Games.register(makeTreasureHunt(false));
