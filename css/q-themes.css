@@ -1,0 +1,327 @@
+/* Question-card themes (loaded last).
+   Every rule is scoped to the snowy question overlays so other .jp-q games do not change:
+   - Treasure hunt (Snowy village): .tm-area.th-snowy .jp-q.th-q
+   - Boss battle (Mr Frost):        .bb-area:has(.bb-snow) .bb-q */
+
+/* ---------- CHRISTMAS CARD (snowy games) ---------- */
+@keyframes qtXmasOpen {
+  0% {
+    transform: perspective(calc(var(--su) * 20)) rotateY(78deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(calc(var(--su) * 20)) rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+.tm-area.th-snowy .jp-q.th-q,
+.bb-area:has(.bb-snow) .bb-q {
+  --ink: #1c241e;
+  --cover: #fdf8ee;
+  --tile: #ffffff;
+  --tile-ink: #1c241e;
+  --tile-edge: #c9972b;
+  --good: #1d6f42;
+  --on-good: #ffffff;
+  --bad: #b81d2a;
+  --on-bad: #ffffff;
+
+  background: #fdf8ee;
+  color: #1c241e;
+  font-family: var(--font-word);
+  border: 0;
+  border-radius: var(--r);
+  /* Thick red border + cream gap + thin gold line, drawn inside existing padding
+     so nothing inside the card shifts size or position */
+  box-shadow:
+    inset 0 0 0 calc(var(--su) * .1) #b81d2a,
+    inset 0 0 0 calc(var(--su) * .14) #fdf8ee,
+    inset 0 0 0 max(calc(var(--su) * .165), calc(var(--su) * .14 + 2px)) #c9972b,
+    0 var(--press) 0 #7a111a;
+  text-shadow: none;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  animation: qtXmasOpen .5s cubic-bezier(.22, .85, .32, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-area.th-snowy .jp-q.th-q,
+  .bb-area:has(.bb-snow) .bb-q {
+    animation: none;
+  }
+}
+
+/* Holly corners (two spiky green leaves + three red berries, pure CSS, no gradients) */
+.tm-area.th-snowy .jp-q.th-q > .jp-head::before,
+.bb-area:has(.bb-snow) .bb-q > .jp-head::before,
+.tm-area.th-snowy .jp-q.th-q > .jp-foot::before,
+.bb-area:has(.bb-snow) .bb-q > .jp-foot::before,
+.bb-area:has(.bb-snow) .bb-q > .bb-qfoot::before {
+  content: '';
+  position: absolute;
+  width: calc(var(--su) * .62);
+  height: calc(var(--su) * .62);
+  background: #1d6f42;
+  clip-path: polygon(
+    69% 27%, 56% 13%, 45% 17%, 31% 10%, 22% 16%, 7% 21%,
+    20% 30%, 27% 38%, 42% 35%, 52% 43%, 65% 35%,
+    57% 48%, 65% 58%, 62% 73%, 70% 80%, 79% 93%,
+    84% 78%, 90% 69%, 83% 55%, 87% 44%, 73% 31%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tm-area.th-snowy .jp-q.th-q > .jp-head::before,
+.bb-area:has(.bb-snow) .bb-q > .jp-head::before {
+  top: calc(var(--su) * .03);
+  right: calc(var(--su) * .03);
+}
+
+.tm-area.th-snowy .jp-q.th-q > .jp-foot::before,
+.bb-area:has(.bb-snow) .bb-q > .jp-foot::before,
+.bb-area:has(.bb-snow) .bb-q > .bb-qfoot::before {
+  bottom: calc(var(--su) * .03);
+  left: calc(var(--su) * .03);
+  transform: rotate(180deg);
+}
+
+.tm-area.th-snowy .jp-q.th-q > .jp-head::after,
+.bb-area:has(.bb-snow) .bb-q > .jp-head::after,
+.tm-area.th-snowy .jp-q.th-q > .jp-foot::after,
+.bb-area:has(.bb-snow) .bb-q > .jp-foot::after,
+.bb-area:has(.bb-snow) .bb-q > .bb-qfoot::after {
+  content: '';
+  position: absolute;
+  width: calc(var(--su) * .11);
+  height: calc(var(--su) * .11);
+  border-radius: 50%;
+  background: #c81e2e;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tm-area.th-snowy .jp-q.th-q > .jp-head::after,
+.bb-area:has(.bb-snow) .bb-q > .jp-head::after {
+  top: calc(var(--su) * .12);
+  right: calc(var(--su) * .12);
+  box-shadow:
+    0 0 0 max(1px, calc(var(--su) * .016)) #7a111a,
+    calc(var(--su) * -.095) calc(var(--su) * .035) 0 0 #c81e2e,
+    calc(var(--su) * -.095) calc(var(--su) * .035) 0 max(1px, calc(var(--su) * .016)) #7a111a,
+    calc(var(--su) * -.02) calc(var(--su) * .1) 0 0 #c81e2e,
+    calc(var(--su) * -.02) calc(var(--su) * .1) 0 max(1px, calc(var(--su) * .016)) #7a111a;
+}
+
+.tm-area.th-snowy .jp-q.th-q > .jp-foot::after,
+.bb-area:has(.bb-snow) .bb-q > .jp-foot::after,
+.bb-area:has(.bb-snow) .bb-q > .bb-qfoot::after {
+  bottom: calc(var(--su) * .12);
+  left: calc(var(--su) * .12);
+  box-shadow:
+    0 0 0 max(1px, calc(var(--su) * .016)) #7a111a,
+    calc(var(--su) * .095) calc(var(--su) * -.035) 0 0 #c81e2e,
+    calc(var(--su) * .095) calc(var(--su) * -.035) 0 max(1px, calc(var(--su) * .016)) #7a111a,
+    calc(var(--su) * .02) calc(var(--su) * -.1) 0 0 #c81e2e,
+    calc(var(--su) * .02) calc(var(--su) * -.1) 0 max(1px, calc(var(--su) * .016)) #7a111a;
+}
+
+/* Header, instruction line, and dark-ink words */
+.tm-area.th-snowy .jp-q.th-q .jp-head,
+.bb-area:has(.bb-snow) .bb-q .jp-head {
+  color: #1c241e;
+}
+
+/* only a direct <b> in the header: the team-name badge (.th-who) and the Eiken level badge keep their own colours */
+.tm-area.th-snowy .jp-q.th-q .jp-head > b:not(.th-who),
+.bb-area:has(.bb-snow) .bb-q .jp-head > b:not(.th-who) {
+  color: #b81d2a;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-task,
+.bb-area:has(.bb-snow) .bb-q .jp-task {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: #14532d;
+  text-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-head button,
+.bb-area:has(.bb-snow) .bb-q .jp-head button {
+  background: #ffffff;
+  color: #1c241e;
+  border-color: #c9972b;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 2px #c9972b, 0 var(--press) 0 #9e731c;
+  font-family: var(--font-title);
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-head button:active,
+.bb-area:has(.bb-snow) .bb-q .jp-head button:active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #c9972b;
+}
+
+/* Question body: pictures, options, letter tiles, and revealed answers */
+.tm-area.th-snowy .jp-q.th-q .jp-pic,
+.bb-area:has(.bb-snow) .bb-q .jp-pic {
+  background: #ffffff;
+  border-radius: var(--r);
+  box-shadow: 0 0 0 2px #c9972b;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-opt,
+.bb-area:has(.bb-snow) .bb-q .jp-opt {
+  background: #ffffff;
+  color: #1c241e;
+  font-family: var(--font-word);
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 2px #c9972b, 0 var(--press) 0 #9e731c;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-opt:active,
+.bb-area:has(.bb-snow) .bb-q .jp-opt:active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #c9972b;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-l,
+.bb-area:has(.bb-snow) .bb-q .jp-l {
+  background: #1d6f42;
+  color: #ffffff;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-opt.good,
+.bb-area:has(.bb-snow) .bb-q .jp-opt.good {
+  background: #1d6f42;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px #114226, 0 var(--press) 0 #114226;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-opt.bad,
+.bb-area:has(.bb-snow) .bb-q .jp-opt.bad {
+  background: #b81d2a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-letters span,
+.bb-area:has(.bb-snow) .bb-q .jp-letters span {
+  background: #ffffff;
+  color: #1c241e;
+  font-family: var(--font-word);
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 2px #c9972b, 0 var(--press) 0 #9e731c;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-letters span.sp,
+.bb-area:has(.bb-snow) .bb-q .jp-letters span.sp {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-letters span.fx,
+.bb-area:has(.bb-snow) .bb-q .jp-letters span.fx {
+  background: transparent;
+  color: #1c241e;
+  box-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-answer,
+.bb-area:has(.bb-snow) .bb-q .jp-answer {
+  color: #1c241e;
+  font-family: var(--font-word);
+  text-shadow: none;
+}
+
+/* Word-order slots: their white dashed outline and number would vanish on the cream card */
+.tm-area.th-snowy .jp-q.th-q .th-oslot,
+.bb-area:has(.bb-snow) .bb-q .th-oslot {
+  border-color: #c9972b;
+  color: #9e731c;
+}
+
+.tm-area.th-snowy .jp-q.th-q .th-oslot.ok,
+.bb-area:has(.bb-snow) .bb-q .th-oslot.ok {
+  border-color: #1d6f42;
+}
+
+/* Any extra interactive buttons inside the question body (word tiles, replay, etc.) */
+.tm-area.th-snowy .jp-q.th-q .jp-body button:not(.jp-opt),
+.bb-area:has(.bb-snow) .bb-q .jp-body button:not(.jp-opt) {
+  background: #ffffff;
+  color: #1c241e;
+  border-color: #c9972b;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 2px #c9972b, 0 var(--press) 0 #9e731c;
+  text-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-body button:not(.jp-opt):active,
+.bb-area:has(.bb-snow) .bb-q .jp-body button:not(.jp-opt):active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #c9972b;
+}
+
+/* Footer buttons: same size and position, festive gold for helper buttons, red Wrong, green Right */
+.tm-area.th-snowy .jp-q.th-q .jp-foot button,
+.bb-area:has(.bb-snow) .bb-q .jp-foot button,
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button {
+  background: #f7e4a3;
+  color: #1c241e;
+  border-color: #9e731c;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 2px #c9972b, 0 var(--press) 0 #8c6514;
+  font-family: var(--font-title);
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-foot button:active,
+.bb-area:has(.bb-snow) .bb-q .jp-foot button:active,
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button:active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #c9972b;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-foot button:is(.bad, .wrong, .danger, .th-no, .bb-no),
+.bb-area:has(.bb-snow) .bb-q .jp-foot button:is(.bad, .wrong, .danger, .th-no, .bb-no),
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button:is(.bad, .wrong, .danger, .th-no, .bb-no) {
+  background: #b81d2a;
+  color: #ffffff;
+  border-color: #7a111a;
+  box-shadow: inset 0 0 0 2px #7a111a, 0 var(--press) 0 #7a111a;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-foot button:is(.bad, .wrong, .danger, .th-no, .bb-no):active,
+.bb-area:has(.bb-snow) .bb-q .jp-foot button:is(.bad, .wrong, .danger, .th-no, .bb-no):active,
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button:is(.bad, .wrong, .danger, .th-no, .bb-no):active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #7a111a;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-foot button:is(.good, .ok, .right, .th-yes, .bb-yes),
+.bb-area:has(.bb-snow) .bb-q .jp-foot button:is(.good, .ok, .right, .th-yes, .bb-yes),
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button:is(.good, .ok, .right, .th-yes, .bb-yes) {
+  background: #1d6f42;
+  color: #ffffff;
+  border-color: #114226;
+  box-shadow: inset 0 0 0 2px #114226, 0 var(--press) 0 #114226;
+}
+
+.tm-area.th-snowy .jp-q.th-q .jp-foot button:is(.good, .ok, .right, .th-yes, .bb-yes):active,
+.bb-area:has(.bb-snow) .bb-q .jp-foot button:is(.good, .ok, .right, .th-yes, .bb-yes):active,
+.bb-area:has(.bb-snow) .bb-q .bb-qfoot button:is(.good, .ok, .right, .th-yes, .bb-yes):active {
+  transform: translateY(var(--press));
+  box-shadow: inset 0 0 0 2px #114226;
+}

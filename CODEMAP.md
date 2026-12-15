@@ -140,7 +140,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/eiken-listen.css` | Eiken listening: parrots on the perch, the tent, the picture frame, sound waves (`el-…`, card classes `elc-…`) |
 | `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
 | `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
-| `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
+| `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads just before `q-themes.css` |
+| `css/q-themes.css` | Question-card themes, loads last (15 Dec 2026): the Christmas card look (cream card, red and gold border, holly corners, opens like a card) for the question screen in Treasure hunt's Snowy village (`.tm-area.th-snowy .jp-q.th-q`) and Boss battle's Mr Frost (`.bb-area:has(.bb-snow) .bb-q`). Other games' question screens are unchanged. |
 
 ### Scripts (`js/`, in load order)
 | File | What |
