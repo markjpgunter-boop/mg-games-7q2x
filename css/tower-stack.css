@@ -1,10 +1,31 @@
-/* Tallest tower (js/games/tower-stack.js) */
-.tw-scene{position:relative;flex:none;background:#bfe3f7 center/cover no-repeat;border-radius:var(--r,12px);overflow:hidden}
-.tw-block{position:absolute;height:7.2%;background:var(--tc);border:3px solid #1b2a4e;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:top .35s cubic-bezier(.5,0,.9,.6)}
-.tw-block .pfill{height:86%;aspect-ratio:1;background:#fff;border-radius:4px}
-.tw-block.base{background:#7a6a55}
-.tw-block.swing{transition:none;z-index:3}
-.tw-block.swing::before{content:'';position:absolute;left:50%;bottom:100%;width:3px;height:200%;background:#5a6275}
-.tw-block.bit{transition:top .8s ease-in,transform .8s ease-in;z-index:1}
-.tw-block.bit.drop{transform:rotate(25deg)}
-.tw-block.gone{transition:top .8s ease-in,transform .8s;transform:rotate(-30deg)}
+/* Tallest tower (js/games/tower-stack.js; new look 15 Dec 2026: Sky-High Tower) */
+.stage.g-tower{background:#87d2ef}
+.g-tower .tm-bar{position:relative;z-index:9}
+.g-tower .tm-chip{border-radius:var(--r)}
+.g-tower .tm-name,.g-tower .tm-score{font-family:var(--font-title);font-weight:400}
+.tw-wrap{padding:0}
+.tw-view{position:absolute;inset:0;overflow:hidden;background:#87d2ef}
+.tw-ground{position:absolute;left:0;right:0;background:center top/100% 100% no-repeat;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+.tw-world{position:absolute;inset:0;pointer-events:none}
+.tw-floor{position:absolute;overflow:hidden;transform-origin:50% 50%}
+.tw-in{position:absolute;top:0;bottom:0;background:center/100% 100% no-repeat}
+.tw-win{position:absolute;left:39%;right:39%;top:24%;bottom:19%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff8e6}
+.tw-win .pfill{width:100%;height:100%;object-fit:contain}
+.tw-mark{position:absolute;pointer-events:none;transform:translateX(-50%)}
+.tw-mark.yay{animation:twYay .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes twYay{30%{transform:translateX(-50%) scale(1.25) rotate(-6deg)}}
+.tw-cable{position:absolute;top:0;width:3px;margin-left:-1.5px;background:#3a3a3a;pointer-events:none;z-index:2}
+.tw-hook{position:absolute;z-index:3;pointer-events:none;transform-origin:50% 0}
+.tw-beaver{position:absolute;left:1%;bottom:1%;z-index:4;pointer-events:none;transform-origin:50% 100%}
+.tw-beaver.hop{animation:twHop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes twHop{30%{transform:translateY(-8%) scale(1.05)}}
+.tw-view .fx-canvas{z-index:6}
+.tw-wrap>.tw-msg{position:relative;z-index:8;margin-top:calc(var(--su)*.22);display:inline-flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400;
+  background:#1b2a4e;color:#fff;border:calc(var(--su)*.06) solid #ffd23f;border-radius:var(--r);padding:.1em .7em .14em;min-height:1.1em}
+.tw-msg:empty{visibility:hidden}
+.tw-who{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--tc);box-shadow:0 0 0 calc(var(--su)*.05) #fff}
+.tw-wrap>.tw-area{z-index:7;pointer-events:none}
+.tw-wrap>.tw-area .pd-q.on{pointer-events:auto}
+.tw-wrap>.wc-btns{position:relative;z-index:8;margin-bottom:calc(var(--su)*.22)}
+.tw-wrap>.wc-btns .g-btn{font-family:var(--font-title);font-weight:400;border-radius:var(--r)}
+.tw-scores{position:absolute;right:calc(var(--su)*.4);bottom:calc(var(--su)*.4);z-index:9}
