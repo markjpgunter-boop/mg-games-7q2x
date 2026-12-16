@@ -74,6 +74,11 @@
    "file": "eiken-2.json",
    "name": "Eiken 2",
    "version": "2026-12-12b"
+  },
+  {
+   "file": "elementary-christmas.json",
+   "name": "Elementary Christmas Vocabulary",
+   "version": "2026-12-16a"
   }
  ]
 }
