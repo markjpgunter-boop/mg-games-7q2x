@@ -6,7 +6,7 @@
    Pupil: opening the link skips the library and goes to a simple start screen. Each finished
    round switches game: Anagram → Spelling test → Anagram … (remembered on that device).
    Pupil settings are fixed in memory and never saved. Uses the qrcode() library above. */
-const HOMEWORK_BASE_URL = '';
+const HOMEWORK_BASE_URL = 'https://mg-hw-4k9p.mark-jp-gunter.workers.dev/';
 const HW = {
   active: false, set: null, key: '', extra: false, GAMES: ['anagram', 'spell'],
   web: () => /^https?:$/.test(location.protocol),
