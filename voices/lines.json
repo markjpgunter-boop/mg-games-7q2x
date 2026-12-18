@@ -1001,5 +1001,19 @@
   "elf|Order time!": "elf-gate-order",
   "elf|Parrot talk!": "elf-gate-reply",
   "elf|Overheard!": "elf-gate-over",
-  "elf|Which picture?": "elf-gate-pic"
+  "elf|Which picture?": "elf-gate-pic",
+  "sheep|Blurry time!": "sheep-gate-blur",
+  "sheep|Flash time!": "sheep-gate-flash",
+  "sheep|Zoom time!": "sheep-gate-speed",
+  "sheep|Order time!": "sheep-gate-order",
+  "sheep|Parrot talk!": "sheep-gate-reply",
+  "sheep|Overheard!": "sheep-gate-over",
+  "sheep|Which picture?": "sheep-gate-pic",
+  "lily|Blurry time!": "lily-gate-blur",
+  "lily|Flash time!": "lily-gate-flash",
+  "lily|Zoom time!": "lily-gate-speed",
+  "lily|Order time!": "lily-gate-order",
+  "lily|Parrot talk!": "lily-gate-reply",
+  "lily|Overheard!": "lily-gate-over",
+  "lily|Which picture?": "lily-gate-pic"
 }

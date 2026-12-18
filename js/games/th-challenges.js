@@ -35,7 +35,7 @@ const TH_GATES = {
 };
 /** Before a blur / flash / zoom / order question: a picture and a short round label the kids
     recognise straight away (Mark, 6 Dec 2026: no instruction sentences read out), then Go! */
-function thStartGate(c, body, kind, go) {
+function thStartGate(c, body, kind, go, who) {
   const g = TH_GATES[kind];
   const icon = h('div', { class: 'th-gate-i' });
   if (TH_GATE_PIC[kind]) { const im = h('img', { src: TH_GATE_PIC[kind], alt: '' }); im.onerror = () => { icon.innerHTML = g.svg; }; icon.append(im); }
@@ -44,7 +44,7 @@ function thStartGate(c, body, kind, go) {
     h('button', { class: 'g-btn pri', onclick: () => { if (typeof ChunkVoice !== 'undefined') ChunkVoice.stop(); gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
   body.append(gate);
   c.sfx('magic');
-  if (typeof ChunkVoice !== 'undefined') ChunkVoice.say('elf', g.label);
+  if (typeof ChunkVoice !== 'undefined') ChunkVoice.say(who || 'lily', g.label);
   else if (c.canSpeak) Speech.say(g.label);
 }
 

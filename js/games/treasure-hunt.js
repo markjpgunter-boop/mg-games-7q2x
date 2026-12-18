@@ -118,6 +118,7 @@ const makeTreasureHunt = EK => {
   const ART = k => M().art()[k] || '';
   const snow = () => st && st.mapKey === 'snow';
   const hill = () => st && st.mapKey === 'shrine';
+  const gateVoice = () => snow() ? 'elf' : hill() ? 'sheep' : 'lily';
   const DNG = () => M().danger.name;          // 'The tide' / 'The snowstorm' / 'The bell'
   /** A character line: the New Year hill uses voices/lines.json (who|text, ChunkVoice); the snowy village its own clips. */
   function talk(who, text) { if (M().voiced) { stopVoice(); return ChunkVoice.say(who, text); } voice(who, text); return Promise.resolve(); }
@@ -389,7 +390,7 @@ const makeTreasureHunt = EK => {
       live: () => !!st && st.open === x,
       timer(fn, ms) { if (st.qT) clearTimeout(st.qT); st.qT = fn ? c.later(fn, ms) : 0; },
       setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
-      gate: (kind, go) => thStartGate(c, body, kind, go),
+      gate: (kind, go) => thStartGate(c, body, kind, go, gateVoice()),
       env: { villain: VIL(), vsay, teams: T, snow: snow(), hill: hill(), songs, danger: DNG(), workout, karaoke: () => villainIntro(x, () => q.finish('skip')) }
     };
     q.finish = (kind, extra) => { if (q.over) return; q.over = true; finishOwn(x, q, kind, extra || {}); };
@@ -1380,7 +1381,7 @@ const makeTreasureHunt = EK => {
         x.wkind = kindFor(x.item, c.g.kinds, c.canSpeak, n);
         x.kind = c.g.eiken === 'only' || (c.g.eiken === 'mix' && (n > 0 || Math.random() < 0.5)) ? 'eiken' : x.wkind;
       });
-      ChunkVoice.preload('elf-gate-');
+      ChunkVoice.preload(gateVoice() + '-gate-');
       if (gamesOn(c.g) || breaksOn(c.g)) { ThMini.load(); ChunkVoice.preload('th-'); }
       if (eikenOn(c.g) || [].concat(c.g.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
       if (listenOn(c.g)) EikenListen.preload();
