@@ -2,7 +2,7 @@
 const TH_ART = {"island": "pics/treasure-island/island.jpg", "chest": "pics/treasure-island/chest.png", "crown": "pics/treasure-island/crown.png", "gem": "pics/treasure-island/gem.png", "coins": "pics/treasure-island/coins.png", "key": "pics/treasure-island/key.png", "map": "pics/treasure-island/map.png"};
 const TH_LAND = ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000111111000000000", "0000000111111111111111100000", "0000011111111111111111110000", "0000111111111111111111111000", "0000111111101111111111111000", "0000111111110111111111110000", "0000111111111011111111110000", "0000111111111001111111110000", "0001111111111011111111111000", "0011111111111001111111111100", "0011111111111110001111111100", "0001111111111111110111111100", "0000111111111111110111111000", "0000111000111111111011100000", "0000000001101111111100000000", "0000000011001111111000000000", "0000000000001111110000110100", "0000000000011111110001111100", "0000000000011111100000111100", "0000000000011110000000011000", "0000000000000000000000000000", "0000000000000000000000000000"];
 /* Snowy village pictures (Gemini, Dec 2026; source files in Desktop → Word Games → Snowy village) */
-const TH_SNOW = {"sleigh": "pics/snowy-village/sleigh.webp", "map": "pics/snowy-village/map.jpg", "present": "pics/snowy-village/present.webp", "stocking": "pics/snowy-village/stocking.webp", "bell": "pics/snowy-village/bell.webp", "star": "pics/snowy-village/star.webp", "key": "pics/snowy-village/key.webp", "letter": "pics/snowy-village/letter.webp", "santa": "pics/snowy-village/santa.webp", "elf": "pics/snowy-village/elf.webp", "frost": "pics/snowy-village/frost.webp", "dig1": "pics/snowy-village/dig1.webp", "dig2": "pics/snowy-village/dig2.webp", "dig3": "pics/snowy-village/dig3.webp", "dig4": "pics/snowy-village/dig4.webp", "laugh": "pics/snowy-village/laugh.webp", "annoyed": "pics/snowy-village/annoyed.webp", "ears": "pics/snowy-village/ears.webp", "squirm": "pics/snowy-village/squirm.webp", "beaten": "pics/snowy-village/beaten.webp"};
+const TH_SNOW = {"sleigh": "pics/snowy-village/sleigh.webp", "map": "pics/snowy-village/map.jpg", "bg": "pics/snowy-village/bg-village.webp", "mugHot": "pics/snowy-village/mug-hot.webp", "mugWarm": "pics/snowy-village/mug-warm.webp", "mugCold": "pics/snowy-village/mug-cold.webp", "baubleA": "pics/snowy-village/bauble-red.webp", "baubleB": "pics/snowy-village/bauble-green.webp", "baubleC": "pics/snowy-village/bauble-blue.webp", "baubleD": "pics/snowy-village/bauble-gold.webp", "holly": "pics/snowy-village/holly.webp", "woodSign": "pics/snowy-village/wood-sign.webp", "present": "pics/snowy-village/present.webp", "stocking": "pics/snowy-village/stocking.webp", "bell": "pics/snowy-village/bell.webp", "star": "pics/snowy-village/star.webp", "key": "pics/snowy-village/key.webp", "letter": "pics/snowy-village/letter.webp", "santa": "pics/snowy-village/santa.webp", "elf": "pics/snowy-village/elf.webp", "frost": "pics/snowy-village/frost.webp", "dig1": "pics/snowy-village/dig1.webp", "dig2": "pics/snowy-village/dig2.webp", "dig3": "pics/snowy-village/dig3.webp", "dig4": "pics/snowy-village/dig4.webp", "laugh": "pics/snowy-village/laugh.webp", "annoyed": "pics/snowy-village/annoyed.webp", "ears": "pics/snowy-village/ears.webp", "squirm": "pics/snowy-village/squirm.webp", "beaten": "pics/snowy-village/beaten.webp"};
 /* New Year hill pictures (Gemini, 15 Dec 2026: map, treasures and Lucky the sheep in the chat "Japanese New Year Grid", Mr Wobble's new poses
    in "Mr Wobble Grid"; his other poses are Boss battle's pics/boss/w-…) */
 const TH_HILL = {"map": "pics/new-year-hill/map.jpg", "bg": "pics/boss/bg-shrine.webp", "bag": "pics/new-year-hill/bag.webp", "envelope": "pics/new-year-hill/envelope.webp", "coin": "pics/new-year-hill/coin.webp", "arrow": "pics/new-year-hill/arrow.webp", "charm": "pics/new-year-hill/charm.webp", "cat": "pics/new-year-hill/cat.webp", "brush": "pics/new-year-hill/brush.webp", "omikuji": "pics/new-year-hill/omikuji.webp", "fortune": "pics/new-year-hill/fortune.webp", "sheep": "pics/new-year-hill/sheep.webp", "cheer": "pics/new-year-hill/cheer.webp", "dig1": "pics/new-year-hill/dig1.webp", "dig2": "pics/new-year-hill/dig2.webp", "dig3": "pics/new-year-hill/dig3.webp", "dig4": "pics/new-year-hill/dig4.webp", "back": "pics/new-year-hill/w-back.webp", "peek": "pics/new-year-hill/w-peek.webp", "fallen": "pics/new-year-hill/w-fallen.webp", "roll": "pics/new-year-hill/w-roll.webp", "bags": "pics/new-year-hill/w-bags.webp", "proud": "pics/new-year-hill/w-proud.webp", "laugh": "pics/boss/w-laugh.webp", "annoyed": "pics/boss/w-annoyed.webp", "ears": "pics/boss/w-ears.webp", "squirm": "pics/boss/w-squirm.webp", "beaten": "pics/boss/w-beaten.webp", "happy": "pics/boss/w-happy.webp", "sneaky": "pics/boss/w-sneaky.webp", "point": "pics/boss/w-point.webp", "shock": "pics/boss/w-shock.webp", "wobble": "pics/boss/w-laugh.webp", "cry": "pics/boss/w-cry.webp"};
@@ -349,7 +349,11 @@ const makeTreasureHunt = EK => {
         const k = clue(x.id); el.classList.add('dug'); if (k) el.classList.add(k);
         const mark = sp && sp.shown && sp.type ? (sp.type === 'trap' ? sp.v.e : M().bonus[sp.type][0]) : (sp && sp.frostHere ? '🎤' : (st.wclue[x.id] || ''));
         el.append(h('span', { class: 'th-lab' }, x.id), mark && h('span', { class: 'th-mark' }, mark),
-          k && h('div', { class: 'th-clue' }, h('i', null, k === 'hot' ? '🔥' : k === 'warm' ? '☀️' : '❄️'), k === 'hot' ? 'Hot' : k === 'warm' ? 'Warm' : 'Cold'));
+          k && h('div', { class: 'th-clue' },
+            snow()
+              ? h('img', { class: 'th-clue-img', src: TH_SNOW[k === 'hot' ? 'mugHot' : k === 'warm' ? 'mugWarm' : 'mugCold'], alt: '', draggable: 'false' })
+              : h('i', null, k === 'hot' ? '🔥' : k === 'warm' ? '☀️' : '❄️'),
+            k === 'hot' ? 'Hot' : k === 'warm' ? 'Warm' : 'Cold'));
       }
       else {
         el.append(h('span', { class: 'th-lab' }, x.id));
@@ -447,13 +451,24 @@ const makeTreasureHunt = EK => {
     if (ch.run) ch.run(q); else { ch.build(q); openOwn(x, q, true); }
     return true;
   }
+  /** Wrap a question overlay in the active map's skin (Snowy village, etc.), or leave the default card. */
+  function wrapQ(cls, kids) {
+    const skin = snow() ? 'snow' : '';
+    if (!skin) return h('div', { class: 'jp-q th-q' + (cls ? ' ' + cls : '') }, kids);
+    return h('div', { class: 'jp-q th-q' + (cls ? ' ' + cls : ''), 'data-skin': skin },
+      h('div', { class: 'qskin-board' },
+        h('div', { class: 'qskin-snow', 'aria-hidden': 'true' }),
+        h('img', { class: 'qskin-holly l', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
+        h('img', { class: 'qskin-holly r', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
+        h('div', { class: 'qskin-inner' }, kids)));
+  }
   /** The card for a game square or a break: its own buttons, no Show / Wrong / Right. */
   function openOwn(x, q, brk) {
     const leave = () => { if (brk) return q.finish('skip'); q.over = true; q.shut(); st.open = null; };
     q.head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: leave }, brk ? 'Skip' : 'Back'), h('span', null, x.id),
       h('div', { class: 'jp-task' }, q.task), T && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, T.names[T.turn]));
     q.foot = h('div', { class: 'jp-foot' }, q.extra);
-    const over = h('div', { class: 'jp-q th-q ' + (q.cls || '') }, q.head, q.body, q.foot);
+    const over = wrapQ(q.cls, [q.head, q.body, q.foot]);
     q.shut = () => { if (st && st.qT) { clearTimeout(st.qT); st.qT = 0; } over.remove(); if (q.close) { const f = q.close; q.close = null; f(); } if (st) st.own = null; };
     st.own = q; st.area.append(over); if (q.shown) q.shown();
   }
@@ -483,7 +498,7 @@ const makeTreasureHunt = EK => {
       q.extra, q.revealed ? null : showBtn,
       h('button', { class: 'g-btn th-no', onclick: () => close_(true, false) }, '✗ Wrong'),
       h('button', { class: 'g-btn th-yes', onclick: () => close_(true, true) }, '✓ Right – dig!'));
-    const over = h('div', { class: 'jp-q th-q' + (q.cls ? ' ' + q.cls : '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
+    const over = wrapQ(q.cls, [q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot]);
     const close_ = (answered, ok) => { if (st.qT) clearTimeout(st.qT); st.qT = 0; if (q.close) q.close(); over.remove(); st.open = null; if (answered) { st.since++; answer_(x, ok, q.mapHint); } };
     st.area.append(over);
     if (q.shown) q.shown();
@@ -1377,7 +1392,12 @@ const makeTreasureHunt = EK => {
         h('div', { class: 'th-box' }, h('b', null, map0.find), st.list),
         h('div', { class: 'th-box' }, h('b', null, map0.danger.head), map0.danger.bell && (st.bellNum = h('div', { class: 'th-bellnum' })), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
         st.clueBox, st.freeBtn,
-        h('div', { class: 'th-key' }, h('span', { class: 'hot' }, '🔥 Hot', h('small', null, '1 away')), h('span', { class: 'warm' }, '☀️ Warm', h('small', null, '2 away')), h('span', { class: 'cold' }, '❄️ Cold', h('small', null, 'far'))),
+        h('div', { class: 'th-key' },
+          [['hot', 'Hot', '1 away', '🔥', 'mugHot'], ['warm', 'Warm', '2 away', '☀️', 'mugWarm'], ['cold', 'Cold', 'far', '❄️', 'mugCold']].map(([k, lbl, sub, em, img]) =>
+            h('span', { class: k },
+              snow() ? h('img', { class: 'th-key-img', src: TH_SNOW[img], alt: '', draggable: 'false' }) : null,
+              snow() ? h('b', null, lbl) : (em + ' ' + lbl),
+              h('small', null, sub)))),
         h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'),
         c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el);
       st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);

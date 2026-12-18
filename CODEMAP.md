@@ -140,6 +140,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/eiken-listen.css` | Eiken listening: parrots on the perch, the tent, the picture frame, sound waves (`el-…`, card classes `elc-…`) |
 | `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
 | `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
+| `css/question-skins.css` | Shared question pop-up & map-surround skins (`.jp-q[data-skin="..."]`, `.th-snowy` Snowy village frosted-birch sign, Gemini baubles, wooden signs, hot-cocoa clues) |
 | `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)

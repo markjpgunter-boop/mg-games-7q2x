@@ -1,0 +1,425 @@
+/* ---------- QUESTION SKINS & MAP SURROUNDS (Dec 2026) ----------
+   Shared skin layer for Treasure hunt maps and question pop-ups (.jp-q[data-skin="..."]).
+   Other maps and games fall back cleanly to the default look.
+   House style: Lilita One + Andika, --r corners, hard --press shadows, no soft glow or gradients. */
+
+/* ===== SNOWY VILLAGE: MAP SURROUND & HOT-COCOA CLUES ===== */
+.tm-area.th-snowy {
+  background: #bfe0f7 url(../pics/snowy-village/bg-village.webp) center bottom / cover no-repeat;
+}
+.th-snowy .th-colhead div,
+.th-snowy .th-colhead b,
+.th-snowy .th-rowhead div {
+  color: #19355c;
+  text-shadow: 0 1px 0 #ffffff, 0 -1px 0 #ffffff, 1px 0 0 #ffffff, -1px 0 0 #ffffff;
+}
+.th-snowy .th-snowmap .th-map {
+  border: 4px solid #8c5a2b;
+  box-shadow: 0 5px 0 rgba(43, 25, 10, .35);
+}
+.th-snowy .th-box {
+  background: #ffffff;
+  color: #19355c;
+  border: 3px solid #5ca9e6;
+  border-top: 6px solid #ffffff;
+  border-radius: var(--r, 12px);
+  box-shadow: 0 var(--press, 4px) 0 #3a7bb3;
+}
+.th-snowy .th-box > b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: #19355c;
+}
+.th-snowy .th-box small {
+  color: #3a5c85;
+}
+.th-snowy .th-side > .g-btn {
+  background: #fff8eb;
+  color: #4c2c12;
+  border: 3px solid #8c5a2b;
+  border-radius: var(--r, 12px);
+  box-shadow: 0 var(--press, 4px) 0 #593516;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+.th-snowy .th-side > .g-btn:active {
+  transform: translateY(var(--press, 4px));
+  box-shadow: none;
+}
+
+/* Hot-chocolate mug clue icons on dug map squares */
+.th-snowy .th-clue {
+  gap: calc(var(--su) * .03);
+}
+.th-snowy .th-clue-img {
+  width: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  height: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Hot-chocolate mug clue key in sidebar */
+.th-snowy .th-key span {
+  border: 2px solid rgba(25, 53, 92, .25);
+  border-radius: 10px;
+  gap: calc(var(--su) * .08);
+  padding: calc(var(--su) * .05) calc(var(--su) * .1);
+  box-shadow: 0 3px 0 rgba(25, 53, 92, .25);
+}
+.th-snowy .th-key span b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  flex: 1;
+  text-align: left;
+}
+.th-snowy .th-key-img {
+  width: calc(var(--su) * .55);
+  height: calc(var(--su) * .55);
+  object-fit: contain;
+  flex: none;
+  display: block;
+}
+
+/* ===== SNOWY VILLAGE: QUESTION POP-UP SKIN (VARIANT B — FROSTED BIRCH) ===== */
+.jp-q[data-skin="snow"] {
+  --qs-wood: #b87b44;
+  --qs-wood-edge: #6d441f;
+  --qs-wood-dark: #4c2c12;
+  --qs-inner: #e4f3ff;
+  --qs-ice: #5ca9e6;
+  --qs-ice-edge: #3a7bb3;
+  --qs-ink: #19355c;
+  background: #bfe0f7 url(../pics/snowy-village/bg-village.webp) center bottom / cover no-repeat;
+  padding: calc(var(--su) * .26) calc(var(--su) * .36);
+  color: var(--qs-ink);
+}
+
+/* Frosted birch wooden signpost frame */
+.jp-q[data-skin="snow"] .qskin-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--su) * .22);
+  border-radius: 16px;
+  border: 4px solid var(--qs-wood-dark);
+  background-color: var(--qs-wood);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 26px,
+    rgba(74, 42, 16, .14) 26px,
+    rgba(74, 42, 16, .14) 29px
+  );
+  box-shadow: 0 6px 0 rgba(25, 53, 92, .32);
+}
+
+/* Top snowdrift & icicles cap */
+.jp-q[data-skin="snow"] .qskin-snow {
+  position: absolute;
+  top: -6px;
+  left: -2px;
+  right: -2px;
+  height: calc(var(--su) * .62);
+  z-index: 4;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 54' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L1000,0 L1000,26 C960,38 920,16 875,28 C830,40 790,14 735,28 C680,42 630,18 575,26 C510,36 460,12 400,28 C340,42 290,18 235,27 C175,38 120,14 65,28 C35,35 15,28 0,24 Z' fill='%23ffffff' stroke='%237fb6e6' stroke-width='3'/%3E%3Cpolygon points='88,24 100,24 94,48' fill='%23bfe3ff' stroke='%235c9ed6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpolygon points='412,26 424,26 418,50' fill='%23bfe3ff' stroke='%235c9ed6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpolygon points='745,25 757,25 751,47' fill='%23bfe3ff' stroke='%235c9ed6' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpolygon points='890,26 901,26 895,46' fill='%23d9f0ff' stroke='%235c9ed6' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") top center / 100% 100% no-repeat;
+}
+
+/* Gemini holly sprigs on the wooden board corners */
+.jp-q[data-skin="snow"] .qskin-holly {
+  position: absolute;
+  top: calc(var(--su) * -.22);
+  width: calc(var(--su) * 1.15);
+  height: calc(var(--su) * 1.15);
+  object-fit: contain;
+  z-index: 5;
+  pointer-events: none;
+}
+.jp-q[data-skin="snow"] .qskin-holly.l { left: calc(var(--su) * -.24); }
+.jp-q[data-skin="snow"] .qskin-holly.r { right: calc(var(--su) * -.24); transform: scaleX(-1); }
+
+/* Calm pale winter-sky inner panel */
+.jp-q[data-skin="snow"] .qskin-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--su) * .16);
+  padding: calc(var(--su) * .46) calc(var(--su) * .28) calc(var(--su) * .24);
+  background: var(--qs-inner);
+  border: 3px solid var(--qs-wood-edge);
+  border-radius: var(--r, 12px);
+  position: relative;
+}
+
+/* Header bar */
+.jp-q[data-skin="snow"] .jp-head {
+  gap: calc(var(--su) * .18);
+  color: var(--qs-ink);
+}
+.jp-q[data-skin="snow"] .jp-head:not(:has(.th-who)) {
+  padding-right: calc(var(--su) * 2.4);
+}
+.jp-q[data-skin="snow"] .jp-head .g-btn.sm {
+  background: #ffffff;
+  color: var(--qs-ink);
+  border: 3px solid var(--qs-wood-edge);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--qs-wood-edge);
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+.jp-q[data-skin="snow"] .jp-head .g-btn.sm:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.jp-q[data-skin="snow"] .jp-head > span {
+  background: #ffffff;
+  color: var(--qs-ink);
+  border: 2.5px solid var(--qs-wood-edge);
+  border-radius: 10px;
+  padding: .15em .55em;
+  font-family: var(--font-word);
+  font-size: calc(var(--su) * .32);
+}
+.jp-q[data-skin="snow"] .jp-head .jp-task {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: var(--qs-ink);
+  font-size: calc(var(--su) * .68);
+  letter-spacing: .01em;
+}
+.jp-q[data-skin="snow"] .jp-head b.th-who {
+  font-family: var(--font-title);
+  font-weight: 400;
+  border-radius: 10px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 0 rgba(25, 53, 92, .35);
+}
+
+/* Calm white flashcard picture box with frosted blue trim */
+.jp-q[data-skin="snow"] .jp-pic {
+  background: #ffffff;
+  border: 5px solid var(--qs-ice);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--qs-ice-edge);
+  padding: calc(var(--su) * .12);
+}
+
+/* Text-only prompts (Read it aloud / Clue) */
+.jp-q[data-skin="snow"] .q-word,
+.jp-q[data-skin="snow"] .q-clue {
+  color: var(--qs-ink);
+  background: #ffffff;
+  border: 4px solid var(--qs-ice);
+  border-radius: 14px;
+  padding: calc(var(--su) * .35) calc(var(--su) * .55);
+  box-shadow: 0 4px 0 var(--qs-ice-edge);
+}
+
+/* Choose A–D: snow-white frosted planks + Gemini Christmas baubles for A/B/C/D */
+.jp-q[data-skin="snow"] .jp-opt {
+  background: #ffffff;
+  color: var(--qs-ink);
+  border: 3px solid var(--qs-ice);
+  border-radius: var(--r, 12px);
+  box-shadow: 0 var(--press, 4px) 0 var(--qs-ice-edge);
+  padding: .22em .45em .22em .32em;
+  gap: .36em;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.jp-q[data-skin="snow"] .jp-opt:active {
+  transform: translateY(var(--press, 4px));
+  box-shadow: none;
+}
+.jp-q[data-skin="snow"] .jp-opt .jp-l {
+  width: 1.85em;
+  height: 1.85em;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: .88em;
+  color: #ffffff;
+  padding-top: .22em;
+  text-shadow: 0 2px 0 #1e293b, 0 -1px 0 #1e293b, 1.5px 0 0 #1e293b, -1.5px 0 0 #1e293b;
+}
+.jp-q[data-skin="snow"] .jp-opt:nth-child(1) .jp-l { background-image: url(../pics/snowy-village/bauble-red.webp); }
+.jp-q[data-skin="snow"] .jp-opt:nth-child(2) .jp-l { background-image: url(../pics/snowy-village/bauble-green.webp); }
+.jp-q[data-skin="snow"] .jp-opt:nth-child(3) .jp-l { background-image: url(../pics/snowy-village/bauble-blue.webp); }
+.jp-q[data-skin="snow"] .jp-opt:nth-child(4) .jp-l { background-image: url(../pics/snowy-village/bauble-gold.webp); }
+
+.jp-q[data-skin="snow"] .jp-opt.good {
+  background: #198744;
+  color: #ffffff;
+  border-color: #0d4f27;
+  box-shadow: 0 4px 0 #0a3d1e;
+}
+.jp-q[data-skin="snow"] .jp-opt.bad {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #7f1d1d;
+  box-shadow: none;
+  opacity: .55;
+}
+
+/* Unscramble letter tiles, Memory Order cards, Speed Race track, Start Gate */
+.jp-q[data-skin="snow"] .jp-letters span {
+  background: #ffffff;
+  color: var(--qs-ink);
+  border: 3px solid var(--qs-ice);
+  border-top: 6px solid #ffffff;
+  border-radius: var(--r, 12px);
+  box-shadow: 0 4px 0 var(--qs-ice-edge);
+}
+.jp-q[data-skin="snow"] .jp-letters span.sp,
+.jp-q[data-skin="snow"] .jp-letters span.fx {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--qs-ink);
+}
+.jp-q[data-skin="snow"] .th-ocard {
+  border: 3px solid var(--qs-ice);
+  border-radius: var(--r, 12px);
+  box-shadow: 0 4px 0 var(--qs-ice-edge);
+}
+.jp-q[data-skin="snow"] .th-oslot {
+  border-color: var(--qs-ice);
+  color: var(--qs-ink);
+  background: rgba(255, 255, 255, .65);
+}
+.jp-q[data-skin="snow"] .th-track {
+  border: 4px solid var(--qs-ice);
+  background: #d3ebfc;
+}
+.jp-q[data-skin="snow"] .th-gate {
+  background: rgba(228, 243, 255, .96);
+  border: 4px solid var(--qs-ice);
+}
+.jp-q[data-skin="snow"] .th-gate p {
+  color: var(--qs-ink);
+}
+.jp-q[data-skin="snow"] .th-gate button {
+  background: #198744;
+  color: #ffffff;
+  border: 4px solid #0d4f27;
+  border-top: 7px solid #ffffff;
+  border-radius: var(--r, 12px);
+  box-shadow: 0 4px 0 #0a3d1e;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+
+/* Revealed Answer Ribbon */
+.jp-q[data-skin="snow"] .jp-answer {
+  align-self: center;
+  background: #c81e32;
+  color: #ffffff;
+  border: 3px solid #6b0f1b;
+  border-radius: var(--r, 12px);
+  padding: calc(var(--su) * .08) calc(var(--su) * .55);
+  box-shadow: 0 3px 0 #6b0f1b;
+  font-size: calc(var(--su) * .74);
+}
+
+/* Footer: Wooden Sign Buttons (Wrong left, Show/extra centre, Right - dig! right) */
+.jp-q[data-skin="snow"] .jp-foot {
+  width: 100%;
+  justify-content: center;
+  align-items: flex-end;
+  gap: calc(var(--su) * .22);
+  padding-top: calc(var(--su) * .06);
+}
+.jp-q[data-skin="snow"] .jp-foot > button {
+  order: 2;
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: .01em;
+  font-size: calc(var(--su) * .46);
+  min-height: calc(var(--su) * 1.18);
+  padding: calc(var(--su) * .22) calc(var(--su) * .52) calc(var(--su) * .14);
+  border-radius: var(--r, 12px);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+/* Centre Show answer & extra buttons: Mark's Gemini snow-capped wooden sign */
+.jp-q[data-skin="snow"] .jp-foot > button:not(.th-no):not(.th-yes) {
+  background: url(../pics/snowy-village/wood-sign.webp) center / 100% 100% no-repeat;
+  color: var(--qs-ink);
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 4.2);
+  padding: calc(var(--su) * .38) calc(var(--su) * .6) calc(var(--su) * .2);
+  filter: drop-shadow(0 4px 0 rgba(76, 44, 18, .45));
+}
+.jp-q[data-skin="snow"] .jp-foot > button:not(.th-no):not(.th-yes):active {
+  transform: translateY(4px);
+  filter: none;
+}
+
+/* Wrong (far left) & Right - dig! (far right): painted snow-dusted wooden signs */
+.jp-q[data-skin="snow"] .jp-foot .th-no,
+.jp-q[data-skin="snow"] .jp-foot .th-yes {
+  min-width: calc(var(--su) * 3.8);
+  padding: calc(var(--su) * .26) calc(var(--su) * .58) calc(var(--su) * .16);
+  border-width: 4px;
+  border-style: solid;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 16px,
+    rgba(0, 0, 0, .1) 16px,
+    rgba(0, 0, 0, .1) 18px
+  );
+}
+.jp-q[data-skin="snow"] .jp-foot .th-no::before,
+.jp-q[data-skin="snow"] .jp-foot .th-no::after,
+.jp-q[data-skin="snow"] .jp-foot .th-yes::before,
+.jp-q[data-skin="snow"] .jp-foot .th-yes::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--su) * .2);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde68a;
+  border: 1.5px solid #451a03;
+  pointer-events: none;
+}
+.jp-q[data-skin="snow"] .jp-foot .th-no::before,
+.jp-q[data-skin="snow"] .jp-foot .th-yes::before { left: 9px; }
+.jp-q[data-skin="snow"] .jp-foot .th-no::after,
+.jp-q[data-skin="snow"] .jp-foot .th-yes::after { right: 9px; }
+
+.jp-q[data-skin="snow"] .jp-foot .th-no {
+  order: 1;
+  margin-right: auto;
+  background-color: #c81e32;
+  color: #ffffff;
+  border-color: #6b111c;
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff, 0 var(--press, 4px) 0 #590d16;
+}
+.jp-q[data-skin="snow"] .jp-foot .th-yes {
+  order: 3;
+  margin-left: auto;
+  background-color: #198744;
+  color: #ffffff;
+  border-color: #0d4f27;
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff, 0 var(--press, 4px) 0 #093b1c;
+}
+.jp-q[data-skin="snow"] .jp-foot .th-no:active {
+  transform: translateY(var(--press, 4px));
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff;
+}
+.jp-q[data-skin="snow"] .jp-foot .th-yes:active {
+  transform: translateY(var(--press, 4px));
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff;
+}
