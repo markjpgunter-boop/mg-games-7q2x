@@ -1,0 +1,10 @@
+{
+  // Public homework-only static-assets Worker (no Cloudflare Access).
+  // Build command:  node tools/build-homework.mjs
+  // Deploy command: npx wrangler deploy -c wrangler.homework.jsonc
+  "name": "mg-hw-4k9p",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-homework"
+  }
+}

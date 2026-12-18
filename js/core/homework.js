@@ -6,6 +6,7 @@
    Pupil: opening the link skips the library and goes to a simple start screen. Each finished
    round switches game: Anagram → Spelling test → Anagram … (remembered on that device).
    Pupil settings are fixed in memory and never saved. Uses the qrcode() library above. */
+const HOMEWORK_BASE_URL = '';
 const HW = {
   active: false, set: null, key: '', extra: false, GAMES: ['anagram', 'spell'],
   web: () => /^https?:$/.test(location.protocol),
@@ -28,8 +29,16 @@ const HW = {
     }
     return null;
   },
-  linkFor(set, file) {
-    const u = new URL(location.origin + location.pathname);
+  async hwSets() {
+    try {
+      const r = await fetch('homework-sets.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return [];
+      const list = await r.json();
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  },
+  linkFor(set, file, base) {
+    const u = new URL(base || (location.origin + location.pathname));
     if (file) { u.searchParams.set('hw', 'p'); u.searchParams.set('f', file); u.searchParams.set('s', set.id); }
     else {
       u.searchParams.set('hw', 'w'); u.searchParams.set('t', norm(set.title).slice(0, 60));
@@ -52,8 +61,16 @@ const HW = {
     if (!this.web()) { body.replaceChildren(h('p', null, 'Homework links only work when Word Games is opened from the website, not from a file on this device.')); return; }
     if (!validItems(set).length) { body.replaceChildren(h('p', null, 'This set has no words yet.')); return; }
     body.replaceChildren(h('p', null, 'Finding this set on the website… (the first time can take a few seconds)'));
-    const file = set.temp ? null : await this.findPack(set);
-    const url = this.linkFor(set, file), png = this.qrPNG(url, 720);
+    const packFile = set.temp ? null : await this.findPack(set);
+    const hwBase = norm(HOMEWORK_BASE_URL);
+    let file = packFile, noHwPics = false;
+    if (hwBase) {
+      const list = set.temp ? [] : await this.hwSets();
+      const onHw = !set.temp && list.some(x => x && x.set === set.id && (!packFile || !x.pack || x.pack === packFile));
+      if (onHw) file = 'packs/homework.json';
+      else { file = null; if (packFile) noHwPics = true; }
+    }
+    const url = this.linkFor(set, file, hwBase), png = this.qrPNG(url, 720);
     const inp = h('input', { class: 'inp', type: 'text', value: url, readonly: true, onfocus: e => e.target.select() });
     const copy = async () => {
       try { await navigator.clipboard.writeText(url); toast('Link copied'); }
@@ -62,6 +79,7 @@ const HW = {
     const fname = norm(set.title).replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').slice(0, 50) || 'homework';
     body.replaceChildren(
       h('p', null, file ? 'Pupils practise “' + set.title + '” with its pictures, straight from the website.'
+        : noHwPics ? 'No pictures on the homework site for this set yet. Ask Claude to add it.'
         : 'This set is not in a pack on the website, so the words go inside the link. Pupils see and hear the words, but there are no pictures.'),
       h('p', { class: 'hint' }, 'Each time a pupil plays, the game changes: Anagram, then Spelling test, then Anagram again.'),
       h('div', { class: 'hw-qr' }, h('img', { src: png, alt: 'QR code for the homework link' })),
@@ -100,8 +118,8 @@ const HW = {
     }
     if (kind === 'p') {
       const f = p.get('f') || '', id = p.get('s') || '';
-      if (!/^[\w.-]+\.json$/.test(f)) return null;
-      const r = await fetch(f); if (!r.ok) return null;
+      if (!/^(?:packs\/)?[\w.-]+\.json$/.test(f) || f.includes('..')) return null;
+      const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) return null;
       const raw = ((await r.json()).sets || []).find(s => s && s.id === id);
       return raw ? cleanSet(raw) : null;
     }
