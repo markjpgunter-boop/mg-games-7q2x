@@ -37,7 +37,7 @@ const ChunkVoice = (() => {
   function load(f) {
     const a = Sfx.ac;
     if (!a || missing.has(f)) return Promise.reject(new Error('no clip'));
-    if (!cache[f]) cache[f] = fetch('voices/' + f + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+    if (!cache[f]) cache[f] = fetch('voices/' + f + '.mp3' + (typeof BUILD !== 'undefined' ? '?v=' + BUILD : '')).then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
       .then(buf => new Promise((res, rej) => a.decodeAudioData(buf, res, rej)))
       .catch(e => { delete cache[f]; missing.add(f); throw e; });
     return cache[f];
