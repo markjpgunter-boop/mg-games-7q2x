@@ -1399,8 +1399,8 @@ const makeTreasureHunt = EK => {
               snow() ? h('img', { class: 'th-key-img', src: TH_SNOW[img], alt: '', draggable: 'false' }) : null,
               snow() ? h('b', null, lbl) : (em + ' ' + lbl),
               h('small', null, sub)))),
-        h('button', { class: 'g-btn', onclick: undo }, '↶ Undo'),
-        c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el);
+        c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el,
+        h('button', { class: 'g-btn th-undo', onclick: undo }, '↶ Undo'));
       st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);
       st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') + (hill() ? ' th-hilly' : '') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));

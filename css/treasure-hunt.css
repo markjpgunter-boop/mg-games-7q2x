@@ -293,3 +293,6 @@
 .th-fz-pips{justify-content:center}
 .gm-pips i.off{background:#f87171}
 .th-cardbong{display:inline-block;margin-top:.3em;font:900 1.3em/1.1 var(--font-word);color:#9f1239}
+/* quiet compact Undo button tucked at bottom-right of sidebar (Dec 2026) */
+.th-side>.th-undo{align-self:flex-end;margin-top:auto;min-height:0;font-size:calc(var(--su)*.22);font-family:var(--font-ui);font-weight:700;padding:calc(var(--su)*.06) calc(var(--su)*.2);border-radius:8px;background:rgba(255,255,255,.65);color:var(--muted,#556);border:1.5px solid rgba(0,0,0,.15);box-shadow:none;opacity:.72}
+.th-side>.th-undo:hover,.th-side>.th-undo:active{opacity:1;transform:none}

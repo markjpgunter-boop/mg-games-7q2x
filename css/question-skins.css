@@ -33,18 +33,13 @@
 .th-snowy .th-box small {
   color: #3a5c85;
 }
-.th-snowy .th-side > .g-btn {
-  background: #fff8eb;
-  color: #4c2c12;
-  border: 3px solid #8c5a2b;
-  border-radius: var(--r, 12px);
-  box-shadow: 0 var(--press, 4px) 0 #593516;
-  font-family: var(--font-title);
-  font-weight: 400;
-}
-.th-snowy .th-side > .g-btn:active {
-  transform: translateY(var(--press, 4px));
+.th-snowy .th-side > .th-undo {
+  background: rgba(255, 255, 255, .72);
+  color: #3a5c85;
+  border: 1.5px solid #8ebae0;
   box-shadow: none;
+  font-family: var(--font-ui);
+  font-weight: 700;
 }
 
 /* Hot-chocolate mug clue icons on dug map squares */
