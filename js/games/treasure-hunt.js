@@ -1380,6 +1380,7 @@ const makeTreasureHunt = EK => {
         x.wkind = kindFor(x.item, c.g.kinds, c.canSpeak, n);
         x.kind = c.g.eiken === 'only' || (c.g.eiken === 'mix' && (n > 0 || Math.random() < 0.5)) ? 'eiken' : x.wkind;
       });
+      ChunkVoice.preload('elf-gate-');
       if (gamesOn(c.g) || breaksOn(c.g)) { ThMini.load(); ChunkVoice.preload('th-'); }
       if (eikenOn(c.g) || [].concat(c.g.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
       if (listenOn(c.g)) EikenListen.preload();

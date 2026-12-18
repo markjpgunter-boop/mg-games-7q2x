@@ -41,10 +41,11 @@ function thStartGate(c, body, kind, go) {
   if (TH_GATE_PIC[kind]) { const im = h('img', { src: TH_GATE_PIC[kind], alt: '' }); im.onerror = () => { icon.innerHTML = g.svg; }; icon.append(im); }
   else icon.innerHTML = g.svg;
   const gate = h('div', { class: 'th-gate' }, icon, h('p', null, g.label),
-    h('button', { class: 'g-btn pri', onclick: () => { gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
+    h('button', { class: 'g-btn pri', onclick: () => { if (typeof ChunkVoice !== 'undefined') ChunkVoice.stop(); gate.remove(); c.sfx('open'); c.later(go, 250); } }, 'Go!'));
   body.append(gate);
   c.sfx('magic');
-  if (c.canSpeak) Speech.say(g.label);
+  if (typeof ChunkVoice !== 'undefined') ChunkVoice.say('elf', g.label);
+  else if (c.canSpeak) Speech.say(g.label);
 }
 
 const TH_CHALLENGES = {};
