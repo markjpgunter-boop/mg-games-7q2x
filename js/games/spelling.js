@@ -82,8 +82,8 @@ Games.register((() => {
     const ctrl = h('div', { class: 'an-ctrl' },
       c.canSpeak && h('button', { class: 'an-btn', onclick: () => c.say(item) }, art('sound', 'bi'), 'Listen'),
       hasVisual(item) && h('button', { class: 'an-btn', onclick: () => { st.showPic = !st.showPic; top.classList.toggle('nopic', !st.showPic); } }, hasPic(item) ? '🖼 Picture' : '💬 Clue'),
-      h('button', { class: 'an-btn', onclick: giveLetter }, '💡 Letter'),
-      h('button', { class: 'an-btn', onclick: skip }, '⏭ Skip'));
+      (typeof HW === 'undefined' || !HW.active || HW.opts.h) && h('button', { class: 'an-btn', onclick: giveLetter }, '💡 Letter'),
+      (typeof HW === 'undefined' || !HW.active || HW.opts.k) && h('button', { class: 'an-btn', onclick: skip }, '⏭ Skip'));
     c.stage.append(h('div', { class: 'an-wrap sp-wrap' }, top, slotsEl, kb, ctrl));
     st.cur = { item, text, slots, slotsEl, kb, top, picEl, pos: 0, misses: 0, hints: 0, run: 0, busy: false, shown: c.g.blanks === 'always' };
     layout(); skipFixed();

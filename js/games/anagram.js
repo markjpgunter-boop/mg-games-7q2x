@@ -106,7 +106,7 @@ Games.register((() => {
       c.canSpeak && h('button', { class: 'an-btn', onclick: () => c.say(item) }, art('sound', 'bi'), 'Listen'),
       hints && h('button', { class: 'an-btn', onclick: hintLetter }, '💡 Letter'),
       hints && h('button', { class: 'an-btn', onclick: peek }, '👀 Peek'),
-      h('button', { class: 'an-btn', onclick: skip }, '⏭ Skip'));
+      (typeof HW === 'undefined' || !HW.active || HW.opts.k) && h('button', { class: 'an-btn', onclick: skip }, '⏭ Skip'));
     c.stage.append(h('div', { class: 'an-wrap' }, top, slotsEl, pool, ctrl));
     st.cur = { item, text, words, slots, tiles, pool, top, picEl, mistakes: 0, hints: 0, peeks: 0, busy: false, peeking: false };
     layout();
