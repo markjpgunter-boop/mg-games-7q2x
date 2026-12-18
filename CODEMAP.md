@@ -30,6 +30,9 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `eiken/` | Eiken question banks for Treasure hunt: `eiken-5.json`, `eiken-4.json`, `eiken-3.json` (original questions in the Eiken format, reading texts too; format in `js/games/eiken-kit.js`), and Claude's own word lists `words-5.json`, `words-4.json`, `words-3.json` (topics → words new at each grade; not used by a game yet). `pics.json` = Eiken words that have a clear picture in a class set (grade → [Eiken word, topic, set title, word in that set]), used by the game squares and breaks. No BUILD needed to change them: the game fetches them fresh (and keeps a copy in localStorage) |
 | `version.json` | newest BUILD, read by the update bar |
 | `tools/bump_build.py` | sets a new BUILD everywhere (see Publishing) |
+| `tools/build-homework.mjs` | builds the public homework-only site into `dist-homework/` (git-ignored): only homework code, the sets in `homework-sets.json`, Eiken banks and the voices they need; the audit fails the build if teacher screens, other games or full packs get in. Run `node tools/build-homework.mjs` |
+| `homework-sets.json` | which sets go on the homework site: one `{ "pack": "<file.json>", "set": "<set id>" }` per set; add a line and push, no code change |
+| `wrangler.homework.jsonc` | Cloudflare Worker `mg-hw-4k9p` (homework site, `https://mg-hw-4k9p.mark-jp-gunter.workers.dev/`), serves `./dist-homework` |
 
 ## The two rules about order
 1. **Scripts run in the order listed in `index.html`**, as classic scripts sharing one global scope, the same order
@@ -102,6 +105,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/sorting-odd-one-out.css` | Sorting, Odd one out |
 | `css/spelling-test.css` | Spelling test |
 | `css/homework.css` | Homework link and pupil start screen |
+| `css/hw-eiken.css` | homework-only games: Missing word, Rope bridge, Eiken practice |
 | `css/design-pass.css` | Design pass (Dec 2026): fonts, buttons, drawer; overrides the older styles |
 | `css/presentation-magic.css` | Presentation and Magic cards |
 | `css/spotlight.css` | Spotlight |
@@ -244,7 +248,8 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/name-picker.js` | `NamePicker`: who picks the next square (Treasure hunt option); names in `O.pickNames`, ticks in `O.pickDone` |
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
 | `js/core/eiken-section.js` | `EikenSection`: the separate Eiken section (Eiken button, or `index.html#eiken`): the Eiken treasure hunt (game id `eikenhunt`) and a link to the older Eiken Quiz (`eiken.html`). Uses the hub screen with a built-in set (`set.eiken`) |
-| `js/core/homework.js` | homework links (QR) + pupil practice mode |
+| `js/core/homework.js` | homework links (QR) + pupil practice mode; `HOMEWORK_BASE_URL`, "What they do" options (`wg.hwOpts`, short `&o=` param), Eiken homework links `HW.openEiken()` (`wg.hwEikenOpts`, `?hw=e&g=5&k=…`) |
+| `js/games/hw-eiken.js` | homework-only pupil games, hidden from the classroom hub (`HUB_HIDDEN`): `hwgap` Missing word, `hwbridge` Rope bridge (lion walker, `pics/snakes/lion.webp`), `hweiken` Eiken practice (all 7 Eiken bank types, Grade 5 listening via `ChunkVoice`) |
 | `js/core/boot.js` | class sets (`ClassSets`: packs), start-up, long labels (`FitLabels`), update check (`Updater`), picture preloader (`PreloadPics`) |
 
 ## Pictures in `pics/`
