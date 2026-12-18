@@ -1,5 +1,6 @@
 /* Bingo (js/games/bingo.js) */
-.bg-msg{font-family:var(--font-title);font-weight:400}
+.stage.g-bingo{background-color:#dceefb;background-image:radial-gradient(rgba(255,255,255,.78) 2.5px,transparent 3px);background-size:28px 28px}
+.bg-msg{font-family:var(--font-title);font-weight:400;color:#1b2a4e}
 .bg-big{position:relative;flex:none}
 .bg-big.pop{animation:bgPop .45s cubic-bezier(.3,1.5,.5,1)}
 @keyframes bgPop{from{transform:scale(.6);opacity:0}}
