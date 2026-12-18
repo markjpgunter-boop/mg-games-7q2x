@@ -37,7 +37,7 @@ const HUB_GROUPS = [
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
 /* Games kept in the code but left off the menu (Mark, 9 Dec 2026: Lucky dip, Robot run, Snow dig). Remove an id to bring a game back. */
-const HUB_HIDDEN = new Set(['dip', 'robotrun', 'snowdig', 'eikenhunt']);   // eikenhunt: only in the Eiken section
+const HUB_HIDDEN = new Set(['dip', 'robotrun', 'snowdig', 'eikenhunt', 'hwgap', 'hwbridge', 'hweiken']);   // eikenhunt: only in the Eiken section; hw*: homework pupil games
 /* Games shown big at the top of the menu until the iPad has a play history (then the most-played win). */
 const HUB_FEATURED = ['imagequiz', 'speed', 'balloon', 'anagram'], HUB_FEATURED_N = 4;
 /** A game's own picture, or nothing at all (no emoji stand-ins in the menus). */
@@ -53,7 +53,7 @@ const Hub = {
   render() {
     const set = this.set;
     $('#hub-title').textContent = set.title;
-    $('#hub-hw').hidden = $('#hub-edit').hidden = !!set.eiken;
+    $('#hub-hw').hidden = false; $('#hub-edit').hidden = !!set.eiken;
     if (set.eiken) return EikenSection.render();
     $('#hub-back').textContent = set.temp ? "← Today's lesson" : '← Word sets';
     if (set.temp) artLabel($('#hub-edit'), 'save', 'Save as set'); else artLabel($('#hub-edit'), 'edit', 'Edit set');

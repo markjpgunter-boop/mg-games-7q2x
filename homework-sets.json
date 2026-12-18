@@ -1,1 +1,5 @@
-[]
+[
+  { "pack": "eiken-2.json", "set": "eiken2-azuki" },
+  { "pack": "eiken-2.json", "set": "eiken2-2026-2-p34" },
+  { "pack": "eiken-2.json", "set": "eiken2-2026-2-p56" }
+]

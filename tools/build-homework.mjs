@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist-homework');
 
-const ALLOWED_GAMES = new Set(['anagram.js', 'spelling.js']);
+const ALLOWED_GAMES = new Set(['anagram.js', 'spelling.js', 'hw-eiken.js']);
 
 const JS_SOURCES = [
   'js/core/utilities.js',
@@ -32,6 +32,7 @@ const JS_SOURCES = [
   'js/core/end-screens.js',
   'js/games/anagram.js',
   'js/games/spelling.js',
+  'js/games/hw-eiken.js',
   'js/core/homework.js',
   '__BOOT__'
 ];
@@ -43,10 +44,13 @@ const CSS_SOURCES = [
   'css/spelling-test.css',
   'css/end-modal-shared.css',
   'css/homework.css',
-  'css/design-pass.css'
+  'css/design-pass.css',
+  'css/eiken-challenges.css',
+  'css/eiken-listen.css',
+  'css/hw-eiken.css'
 ];
 
-const HOMEWORK_ART_KEYS = ['anagram', 'spell', 'sound', 'mute'];
+const HOMEWORK_ART_KEYS = ['anagram', 'spell', 'sound', 'mute', 'hwgap', 'hwbridge', 'hweiken'];
 
 const FONT_FILES = [
   'fonts/lilita-one-400.woff2',
@@ -407,6 +411,50 @@ function art(key, cls, fallback) {
   const u = GAME_ART[key];
   return u ? h('img', { class: 'gi ' + (cls || ''), src: u, alt: '', draggable: 'false' }) : h('span', { class: cls || '' }, fallback || '');
 }
+const CK_VOICE_IDX = {};
+fetch('voices/lines.json?v=' + (typeof BUILD !== 'undefined' ? BUILD : Date.now()), { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(m => Object.assign(CK_VOICE_IDX, m || {})).catch(() => {});
+const ChunkVoice = (() => {
+  const cache = {}, missing = new Set();
+  const PV = { ekgirl: [1.3, 0.88], ekboy: [1.05, 0.88], ekwoman: [1.1, 0.88], ekman: [0.7, 0.88], ekq: [1, 0.85] };
+  let src = null, n = 0;
+  function load(f) {
+    const a = Sfx.ac;
+    if (!a || missing.has(f)) return Promise.reject(new Error('no clip'));
+    if (!cache[f]) cache[f] = fetch('voices/' + f + '.mp3' + (typeof BUILD !== 'undefined' ? '?v=' + BUILD : ''))
+      .then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(buf => new Promise((res, rej) => a.decodeAudioData(buf, res, rej)))
+      .catch(e => { delete cache[f]; missing.add(f); throw e; });
+    return cache[f];
+  }
+  function stop() { n++; if (src) { try { src.stop(); } catch (e) { /* ignore */ } src = null; } Speech.stop(); }
+  function say(who, text) {
+    stop();
+    const my = n, f = CK_VOICE_IDX[who + '|' + text], est = 900 + text.length * 75;
+    return new Promise(res => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
+      const guard = setTimeout(fin, est + 3000);
+      const tts = () => {
+        if (my !== n) return fin();
+        if (!Speech.ok) return void setTimeout(fin, est * 0.6);
+        try {
+          const lang = O.speak === 'off' ? 'en-GB' : O.speak, pv = PV[who] || [1, 0.9];
+          const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.pitch = pv[0]; u.rate = pv[1];
+          const v = Speech.voice(lang); if (v) u.voice = v;
+          u.onend = fin; u.onerror = fin; Speech.speak(u);
+        } catch (e) { fin(); }
+      };
+      const play = buf => {
+        if (my !== n) return fin();
+        const a = Sfx.ac; if (a.state === 'suspended') a.resume();
+        const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4;
+        s.buffer = buf; s.connect(g); g.connect(Sfx.out || a.destination); s.onended = fin; s.start(); src = s;
+      };
+      if (f && O.sound && Sfx.ac) load(f).then(play, tts); else tts();
+    });
+  }
+  return { say, stop };
+})();
 `;
 }
 
@@ -552,6 +600,44 @@ function buildHomeworkPackAndVoices() {
   return { setCount: selectedSets.length, voiceCount: copiedAudio.size, picRefCount: picRefs.size };
 }
 
+function copyDirFiles(relDir) {
+  const absDir = path.join(ROOT, relDir);
+  if (!fs.existsSync(absDir)) return 0;
+  let count = 0;
+  for (const ent of fs.readdirSync(absDir, { withFileTypes: true })) {
+    if (!ent.isFile() || ent.name.startsWith('.')) continue;
+    copyOut(`${relDir}/${ent.name}`);
+    count++;
+  }
+  return count;
+}
+
+function buildEikenHomeworkAssets() {
+  // 1. Eiken question banks (5級, 4級, 3級 only — no words-* or pics.json)
+  for (const g of [5, 4, 3]) copyOut(`eiken/eiken-${g}.json`);
+  // 2. Eiken challenge & listening art + Rope bridge walker
+  const picCount = copyDirFiles('pics/eiken') + copyDirFiles('pics/eiken-listen') + 1;
+  copyOut('pics/snakes/lion.webp');
+  // 3. Eiken Grade 5 listening voice lines (ONLY ek* keys) + their MP3 clips
+  const linesPath = path.join(ROOT, 'voices/lines.json');
+  const allLines = fs.existsSync(linesPath) ? JSON.parse(fs.readFileSync(linesPath, 'utf8')) : {};
+  const ekLines = {};
+  const copied = new Set();
+  for (const [k, clip] of Object.entries(allLines)) {
+    if (!/^(ekgirl|ekboy|ekwoman|ekman|ekq)\|/.test(k)) continue;
+    if (typeof clip !== 'string' || !/^[\w-]+$/.test(clip)) continue;
+    const mp3Rel = `voices/${clip}.mp3`;
+    if (!fs.existsSync(path.join(ROOT, mp3Rel))) continue;
+    ekLines[k] = clip;
+    if (!copied.has(mp3Rel)) {
+      copyOut(mp3Rel);
+      copied.add(mp3Rel);
+    }
+  }
+  writeOut('voices/lines.json', JSON.stringify(ekLines));
+  return { picCount, ekVoiceCount: copied.size };
+}
+
 function walkFiles(dir, base = dir) {
   const out = [];
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -585,8 +671,9 @@ function auditBuild(jsSourcesUsed, outFiles) {
     /CODEMAP\.md/i,
     /\.git/i,
     /^packs\.json$/i,
-    /^eiken/i,
-    /^js\/games\/(?!anagram\.js$|spelling\.js$)/i
+    /^eiken\.html$/i,
+    /^eiken\/(?!eiken-[345]\.json$)/i,
+    /^js\/games\/(?!anagram\.js$|spelling\.js$|hw-eiken\.js$)/i
   ];
   for (const f of outFiles) {
     for (const re of forbiddenPatterns) {
@@ -654,16 +741,24 @@ function main() {
   // 6. Homework word pack & filtered word voices
   const packStats = buildHomeworkPackAndVoices();
 
-  // 7. Audit output & report
+  // 7. Eiken homework banks, art & Grade 5 listening voices
+  const eikenStats = buildEikenHomeworkAssets();
+
+  // 8. Audit output & report
   const outFiles = walkFiles(OUT);
   auditBuild(JS_SOURCES, outFiles);
 
   const totalBytes = outFiles.reduce((sum, f) => sum + f.size, 0);
   console.log(`Homework build complete (build ${buildId}, JS: ${jsRes.engine}, CSS: ${cssRes.engine})`);
-  console.log(`Homework sets: ${packStats.setCount}, word audio files: ${packStats.voiceCount}, extra picture files: ${packStats.picRefCount}`);
+  console.log(`Homework sets: ${packStats.setCount}, word audio: ${packStats.voiceCount}, Eiken art: ${eikenStats.picCount}, Eiken listening clips: ${eikenStats.ekVoiceCount}`);
   console.log('');
-  for (const f of outFiles) {
+  const summaryFiles = outFiles.filter(f => !f.rel.startsWith('voices/ek'));
+  for (const f of summaryFiles) {
     console.log(`  ${formatBytes(f.size).padStart(9)}  ${f.rel}`);
+  }
+  if (eikenStats.ekVoiceCount) {
+    const ekBytes = outFiles.filter(f => f.rel.startsWith('voices/ek')).reduce((s, f) => s + f.size, 0);
+    console.log(`  ${formatBytes(ekBytes).padStart(9)}  voices/ek*.mp3 (${eikenStats.ekVoiceCount} files)`);
   }
   console.log('');
   console.log(`Total: ${outFiles.length} files, ${formatBytes(totalBytes)} (${totalBytes} bytes)`);

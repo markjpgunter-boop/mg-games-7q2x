@@ -1,0 +1,61 @@
+/* ----- Homework Eiken games (phone 390x844 & iPad 1180x820) ----- */
+.hwe-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:calc(var(--su)*.22);padding:calc(var(--su)*.28);background:#1b3366;color:#fff;overflow:hidden}
+.hwe-head{flex:none;display:flex;align-items:center;gap:.6rem}
+.hwe-task{font-family:var(--font-title);font-size:clamp(1.1rem,calc(var(--su)*.58),1.8rem);letter-spacing:.01em;color:#ffd23f}
+.hwe-head .el-pips{position:static;margin-left:auto}
+.hwe-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--su)*.28);max-width:60rem;width:100%;margin:0 auto}
+.hwe-ctrl{flex:none;margin-top:auto}
+.hwe-next{min-width:7rem}
+
+/* Readable sizes on both iPad and portrait phone */
+.hwe-wrap .ek-sent{font-size:clamp(1.1rem,calc(var(--su)*.66),2rem);padding:clamp(.75rem,calc(var(--su)*.32),1.4rem) clamp(.9rem,calc(var(--su)*.45),1.8rem);border-radius:var(--r,12px)}
+.hwe-wrap .ek-stones{gap:clamp(.55rem,calc(var(--su)*.25),1rem)}
+.hwe-wrap .ek-stone{font-size:clamp(1rem,calc(var(--su)*.52),1.55rem);min-height:clamp(3.3rem,calc(var(--su)*1.65),5.2rem);border-width:clamp(12px,calc(var(--su)*.28),22px);border-image-width:clamp(12px,calc(var(--su)*.28),22px);padding:0 .35em}
+.hwe-wrap .ek-stone .ek-t{white-space:normal;text-align:center;line-height:1.15}
+.hwe-wrap .ek-scene{min-height:clamp(8.5rem,calc(var(--su)*4.2),17rem);flex:0 1 auto}
+.hwe-wrap .ek-deck{flex-wrap:wrap;justify-content:center;gap:clamp(.3rem,calc(var(--su)*.14),.6rem);padding:clamp(.35rem,calc(var(--su)*.16),.7rem) 0 clamp(.9rem,calc(var(--su)*.5),1.5rem)}
+.hwe-wrap .ek-slot{min-width:clamp(4.4rem,calc(var(--su)*2.2),8.5rem);height:clamp(2.4rem,calc(var(--su)*1.25),4rem)}
+.hwe-wrap .ek-slot small{font-size:clamp(.7rem,calc(var(--su)*.28),.95rem);bottom:clamp(-1.05rem,calc(var(--su)*-.48),-.85rem)}
+.hwe-wrap .ek-plank{font-size:clamp(.92rem,calc(var(--su)*.48),1.45rem);min-height:clamp(2.5rem,calc(var(--su)*1.1),3.8rem);border-width:clamp(8px,calc(var(--su)*.18),16px);border-image-width:clamp(8px,calc(var(--su)*.18),16px)}
+.hwe-wrap .ek-plank .ek-t{white-space:normal;text-align:center;line-height:1.1}
+.hwe-wrap .ek-plank.in{font-size:clamp(.82rem,calc(var(--su)*.42),1.25rem)}
+.hwe-wrap .ek-ja{font-size:clamp(1rem,calc(var(--su)*.5),1.5rem);padding:.45em .8em;text-align:center}
+.hwe-wrap .ek-planks{gap:clamp(.4rem,calc(var(--su)*.2),.8rem)}
+.hwe-wrap .ek-says{gap:clamp(.45rem,calc(var(--su)*.22),.85rem)}
+.hwe-wrap .ek-say{font-size:clamp(.95rem,calc(var(--su)*.45),1.35rem);min-height:clamp(2.8rem,calc(var(--su)*1.15),3.8rem);padding:.4em .65em}
+.hwe-wrap .ek-bub{font-size:clamp(.95rem,calc(var(--su)*.5),1.45rem);padding:.45em .75em}
+
+/* Reading layout */
+.hwe-read .hwe-main{display:grid;max-width:68rem;justify-content:stretch}
+.hwe-read .ek-doc{font-size:clamp(.95rem,calc(var(--su)*.42),1.25rem)}
+.hwe-read .ek-qtext{font-size:clamp(.95rem,calc(var(--su)*.44),1.3rem)}
+.hwe-read .ek-ans{font-size:clamp(.9rem,calc(var(--su)*.4),1.15rem);min-height:2.7rem}
+.hwe-read .ek-next{margin-top:.4rem}
+
+/* Listening layout */
+.hwe-listen .hwe-main{max-width:64rem}
+.hwe-listen .el-say{font-size:clamp(.85rem,calc(var(--su)*.38),1.15rem);height:auto;min-height:2.6rem;padding:.3em .45em}
+.hwe-listen .el-sent{font-size:clamp(.95rem,calc(var(--su)*.46),1.35rem);min-height:3rem}
+.hwe-listen .el-ask{font-size:clamp(.9rem,calc(var(--su)*.4),1.2rem);min-height:auto;padding:.45em .7em}
+
+/* Portrait phone (390x844) adaptations */
+@media (max-width:640px){
+  .hwe-wrap{padding:.6rem;gap:.55rem}
+  .hwe-wrap .ek-stones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hwe-wrap .ek-stones.two{grid-template-columns:1fr}
+  .hwe-wrap .ek-gtop{flex-direction:column;align-items:center}
+  .hwe-wrap .ek-gtop .ek-gpic{width:6.5rem;height:6.5rem}
+  .hwe-wrap .ek-says{grid-template-columns:1fr}
+  .hwe-wrap .ek-talk{grid-template-columns:1fr;gap:.4rem}
+  .hwe-wrap .ek-talk .ek-person{display:none}
+  .hwe-wrap .ek-bub{max-width:96%}
+  .hwe-wrap .ek-fix{max-width:none;font-size:.9rem}
+  .hwe-wrap .el-parrots{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .hwe-wrap .el-parrots>.ek-person{display:none}
+  .hwe-wrap .el-perch{gap:.35rem}
+  .hwe-wrap .el-over2{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:.6rem;overflow:auto}
+  .hwe-wrap .el-tent{max-width:17rem}
+  .hwe-wrap .el-pic2{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:.6rem;justify-items:center}
+  .hwe-wrap .el-frame{height:auto;width:min(14rem,65vw);max-width:none}
+  .hwe-wrap .el-pic2 .ek-anss{width:100%}
+}
