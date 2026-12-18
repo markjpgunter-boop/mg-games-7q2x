@@ -109,7 +109,7 @@ const TH_SONG_LINES = [[0, 8], [8, 16], [16, 24], [24, 30]];   // syllable range
    'treasure' = the word-set game in every set's menu; 'eikenhunt' = the Eiken treasure hunt, only in the Eiken section (js/core/eiken-section.js). */
 const makeTreasureHunt = EK => {
   let c = null, st = null, T = null;
-  const COLS = 'ABCDEFG', NAMES = ['⭐ Stars', '🌙 Moon', '☀️ Sun', '🌈 Rainbow', '⚡ Flash', '🍀 Clover', '🔥 Fire'];
+  const COLS = 'ABCDEFG';
   const cfg = () => (O.game.treasure = O.game.treasure || {});
   const link = k => { const v = cfg()[k + 'link']; return v === undefined || v === '' ? TH_LINKS[k] : v; };
   const chosenSets = () => (cfg().sets || []).map(id => APP.sets.find(s => s.id === id)).filter(s => s && validItems(s).length >= 2).slice(0, 7);
@@ -171,7 +171,7 @@ const makeTreasureHunt = EK => {
     } else {
       const v = shuffle(validItems(set)), n = v.length;
       const C = fixed ? fixed[0] : clamp(Math.round(Math.sqrt(n * 7 / 6)), 3, 7), R = fixed ? fixed[1] : clamp(Math.ceil(n / C), 4, 6);
-      for (let ci = 0; ci < C; ci++) cats.push({ name: NAMES[ci], items: Array.from({ length: R }, (_, r) => v[(ci * R + r) % n]), pool: v });
+      for (let ci = 0; ci < C; ci++) cats.push({ name: '', items: Array.from({ length: R }, (_, r) => v[(ci * R + r) % n]), pool: v });
     }
     return cats;
   }
@@ -492,7 +492,7 @@ const makeTreasureHunt = EK => {
     (TH_CHALLENGES[k] || TH_CHALLENGES.read).build(q);
     const showBtn = q.showBtn = h('button', { class: 'g-btn pri', onclick: q.reveal }, 'Show the answer');
     const who = T ? T.names[T.turn] : null;
-    q.head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: () => close_(false) }, '↩ Back'), h('span', null, x.id + ' · ' + x.cat.name),
+    q.head = h('div', { class: 'jp-head' }, h('button', { class: 'g-btn sm', onclick: () => close_(false) }, '↩ Back'), h('span', null, x.cat.name ? x.id + ' · ' + x.cat.name : x.id),
       q.badge, h('div', { class: 'jp-task' }, q.task), who && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, who));
     q.foot = h('div', { class: 'jp-foot' },
       q.extra, q.revealed ? null : showBtn,
@@ -1360,7 +1360,7 @@ const makeTreasureHunt = EK => {
       const mapKey = TH_MAPS[c.g.map] ? c.g.map : 'island', map0 = TH_MAPS[mapKey];
       const cats = buildGrid(c.set, c.g), C = cats.length, R = cats[0].items.length;
       st = { mapKey, map0, C, R, cats, cells: [], pos: {}, dug: {}, found: {}, hidden: {}, special: {}, wclue: {}, hintCols: [], free: false, lastClue: '', hintRows: [], stars: {}, games: {}, since: 0, own: null, kv: null, mem: { used: {} }, tide: 0, tideMax: +c.g.tide || 10, main: +c.g.treasure || 3, extras: 0, hist: [], open: null, over: false, busy: false, t0: performance.now() };
-      st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name)));
+      st.colHead = h('div', { class: 'th-colhead', style: 'grid-template-columns:var(--rw) repeat(' + C + ',minmax(0,1fr))' }, h('div'), cats.map((cat, i) => h('div', { 'data-col': i }, h('b', null, COLS[i]), cat.name || null)));
       st.rowHead = h('div', { class: 'th-rowhead', style: 'grid-template-rows:repeat(' + R + ',minmax(0,1fr))' }, Array.from({ length: R }, (_, r) => h('div', null, r + 1)));
       st.map = h('div', { class: 'th-map', style: 'background-image:url(' + ART(map0.bg) + ');grid-template-columns:repeat(' + C + ',minmax(0,1fr));grid-template-rows:repeat(' + R + ',minmax(0,1fr))' });
       for (let r = 0; r < R; r++) for (let ci = 0; ci < C; ci++) {
