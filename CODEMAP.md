@@ -145,6 +145,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
 | `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
 | `css/question-skins.css` | Shared question pop-up & map-surround skins (18 Dec 2026): `.jp-q[data-skin="…"]` hook (`snow` live; `island` and `shrine` to come), styled over `wrapQ(cls, kids)` (`open()`/`openOwn()`); `.th-snowy` Snowy village frosted-birch sign, Gemini baubles, wooden signs, map surround and hot-cocoa clues |
+| `css/jungle-madness.css` | Jungle Madness (20 Dec 2026, replaces Hide and seek: `.jm-…` clearing, 3D flip cards, left cage/zookeeper sidebar, kerfuffle & breakout) |
 | `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)
@@ -208,7 +209,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
-| `js/games/hide-and-seek.js` | Hide and seek |
+| `js/games/hide-and-seek.js` | Jungle Madness, id `hide` (20 Dec 2026, replaces Hide and seek; `JM_ART` in `pics/jungle-madness/`, `JmAudio` via `makeGameAudio('jungle')` behind `JM_HAS_SOUNDS` flag): 12 animals run left→right chased by zookeeper, rush back right→middle into a cartoon kerfuffle and hide behind the word cards; zookeeper walks on, looks around, moves to the left cage showing the target's black silhouette; wrong animals stay alive on their cards; caught targets hop into the cage and remaining animals re-hide while keeping all cards on screen with funny left-behind symbols replacing plain "No!"; breakout ending frees all animals and tangles zookeeper in his net |
 | `js/games/listen-and-tap.js` | Listen and tap |
 | `js/games/sorting.js` | Sorting |
 | `js/games/odd-one-out.js` | Odd one out |
@@ -255,7 +256,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` (map, treasures, characters, plus `TH_SNOW` question-skin & clue art: `bg-village.webp`, `mug-hot/warm/cold.webp`, `bauble-red/green/blue/gold.webp`, `holly.webp`, `wood-sign.webp`) · `cafe/` (scenes and customers) ·
 `birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
-`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
-`PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`,
+`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `jungle-madness/` (35 WebPs: clearing, zookeeper poses, cages, kerfuffle clouds, 12 animals, 12 symbols) · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`, `JM_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
 Add any new picture table to its list.

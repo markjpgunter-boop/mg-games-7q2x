@@ -1,166 +1,705 @@
 'use strict';
-/* ===================== 12r–12s. HIDE AND SEEK, LISTEN AND TAP =====================
-   Neither game uses the iPad's voice: the teacher says the words. */
+/* ===================== JUNGLE MADNESS (replaces Hide and seek, Dec 2026) =====================
+   Twelve jungle animals run across the clearing chased by a zookeeper with a net, then vanish
+   in a cartoon kerfuffle behind the word cards. The cage on the right shows the black silhouette
+   of the animal the zookeeper wants. Found animals stay alive on their cards until the target
+   is caught and walks into the cage; then the remaining animals re-hide in a fresh kerfuffle.
+   Every word card stays on the board: cards where a caught animal used to hide now reveal that
+   animal's funny left-behind symbol (banana skin, puddle, half-eaten carrot...). When the last
+   animal is caught, everyone breaks out of the cage and the zookeeper ends up in his own net. */
+const JM_ART = {
+  bg: 'pics/jungle-madness/bg-jungle.webp',
+  'keeper-wave': 'pics/jungle-madness/keeper-wave.webp',
+  'keeper-chase': 'pics/jungle-madness/keeper-chase.webp',
+  'keeper-look': 'pics/jungle-madness/keeper-look.webp',
+  'keeper-cheer': 'pics/jungle-madness/keeper-cheer.webp',
+  'keeper-oops': 'pics/jungle-madness/keeper-oops.webp',
+  'keeper-tangled': 'pics/jungle-madness/keeper-tangled.webp',
+  cage: 'pics/jungle-madness/cage.webp',
+  'cage-open': 'pics/jungle-madness/cage-open.webp',
+  'kerfuffle-1': 'pics/jungle-madness/kerfuffle-1.webp',
+  'kerfuffle-2': 'pics/jungle-madness/kerfuffle-2.webp',
+  giraffe: 'pics/jungle-madness/giraffe.webp',
+  tiger: 'pics/jungle-madness/tiger.webp',
+  lion: 'pics/jungle-madness/lion.webp',
+  hippo: 'pics/jungle-madness/hippo.webp',
+  monkey: 'pics/jungle-madness/monkey.webp',
+  panda: 'pics/jungle-madness/panda.webp',
+  alligator: 'pics/jungle-madness/alligator.webp',
+  zebra: 'pics/jungle-madness/zebra.webp',
+  gorilla: 'pics/jungle-madness/gorilla.webp',
+  elephant: 'pics/jungle-madness/elephant.webp',
+  bear: 'pics/jungle-madness/bear.webp',
+  rabbit: 'pics/jungle-madness/rabbit.webp',
+  'sym-giraffe': 'pics/jungle-madness/sym-giraffe.webp',
+  'sym-tiger': 'pics/jungle-madness/sym-tiger.webp',
+  'sym-lion': 'pics/jungle-madness/sym-lion.webp',
+  'sym-hippo': 'pics/jungle-madness/sym-hippo.webp',
+  'sym-monkey': 'pics/jungle-madness/sym-monkey.webp',
+  'sym-panda': 'pics/jungle-madness/sym-panda.webp',
+  'sym-alligator': 'pics/jungle-madness/sym-alligator.webp',
+  'sym-zebra': 'pics/jungle-madness/sym-zebra.webp',
+  'sym-gorilla': 'pics/jungle-madness/sym-gorilla.webp',
+  'sym-elephant': 'pics/jungle-madness/sym-elephant.webp',
+  'sym-bear': 'pics/jungle-madness/sym-bear.webp',
+  'sym-rabbit': 'pics/jungle-madness/sym-rabbit.webp'
+};
+const JmAudio = makeGameAudio('jungle', { jungle: [0, 30] });
 
-/* ---------- 12r. HIDE AND SEEK ---------- */
-/* A little animal hides behind one of the pictures; the class asks "Is it behind the ___?"
-   and a child taps that picture to look.
-   Each round starts with a short show: the animal waves "I'm going to hide!", then either
-   "Close your eyes!" (it zooms about behind the dimmed cards while the class counts 3-2-1) or
-   "Watch carefully!" (it hops behind a card in full view and the cards shuffle, like the cup game).
-   With hints on, its tail or ear peeks out now and then. Finding it gets a little dance. */
 Games.register((() => {
   let c = null, st = null, T = null;
-  function layout() { if (st && st.cards.length) { fitCards(st.grid, st.area, st.cards.length); } }
-  const wait = ms => new Promise(r => c.later(r, ms));
-  /** Centre of a card, relative to the play area (for moving the animal). */
-  function spot(el) {
-    const a = st.area.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const JM_ANIMALS = ['giraffe', 'tiger', 'lion', 'hippo', 'monkey', 'panda', 'alligator', 'zebra', 'gorilla', 'elephant', 'bear', 'rabbit'];
+  const JM_NAMES = {
+    giraffe: 'the giraffe', tiger: 'the tiger', lion: 'the lion', hippo: 'the hippo',
+    monkey: 'the monkey', panda: 'the panda', alligator: 'the alligator', zebra: 'the zebra',
+    gorilla: 'the gorilla', elephant: 'the elephant', bear: 'the bear', rabbit: 'the rabbit'
+  };
+  const JM_SYMS = {
+    giraffe: 'A leafy twig!', tiger: 'A striped paw print!', lion: 'A tiny crown!', hippo: 'A splashy puddle!',
+    monkey: 'A banana skin!', panda: 'Chewed bamboo!', alligator: 'A croc tooth!', zebra: 'A striped tail!',
+    gorilla: 'A cracked coconut!', elephant: 'A giant footprint!', bear: 'A honey pot!', rabbit: 'A half-eaten carrot!'
+  };
+  const JM_COLS = ['#facc15', '#22c55e', '#38bdf8', '#fb923c', '#f472b6', '#fef08a'];
+  const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  const JM_HAS_SOUNDS = false;   // Flip to true once sounds/jungle/*.mp3 are added
+  const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'];
+  const sfxPlay = (name) => { if (JM_HAS_SOUNDS) JmAudio.play(name); };
+
+  function layout() {
+    if (!st || !st.cards.length) return;
+    fitCards(st.grid, st.area, st.cards.length);
+    st.cs = parseFloat(st.grid.style.getPropertyValue('--cs')) || 100;
+    if (st.particles) st.particles.size(st.stageEl.clientWidth, st.stageEl.clientHeight);
+  }
+  function setMsg(text) {
+    if (!st) return;
+    st.msg.textContent = text;
+    st.msg.classList.remove('pop'); void st.msg.offsetWidth; st.msg.classList.add('pop');
+  }
+  function setKeeper(pose) {
+    if (!st) return;
+    st.keeperImg.src = JM_ART['keeper-' + pose];
+    st.keeperImg.className = 'jm-keeper ' + pose;
+  }
+  function flashKeeper(pose, after, ms) {
+    setKeeper(pose);
+    const my = st.token;
+    c.later(() => { if (st && st.token === my && !st.ended) setKeeper(after); }, ms || 1100);
+  }
+  function setSil(animal) {
+    if (!st) return;
+    if (!animal) { st.sil.hidden = true; return; }
+    st.sil.src = JM_ART[animal];
+    st.sil.hidden = false;
+    st.sil.classList.remove('in'); void st.sil.offsetWidth; st.sil.classList.add('in');
+  }
+  function spotIn(el, ref) {
+    const a = ref.getBoundingClientRect(), r = el.getBoundingClientRect();
     return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2];
   }
-  function moveRunner(x, y, ms) { st.run.style.transition = 'left ' + ms + 'ms ease-in-out, top ' + ms + 'ms ease-in-out, transform .25s'; st.run.style.left = x + 'px'; st.run.style.top = y + 'px'; }
-  function say(text) { st.bub.textContent = text; st.bub.hidden = !text; }
-  async function round() {
-    if (st.r >= st.rounds) return c.finish();
-    const my = ++st.token, alive = () => st && st.token === my;
-    clearInterval(st.hintIv); c.progress(st.r + 1, st.rounds);
-    const k = clamp(+c.g.count || 6, 3, Math.min(12, c.items.length));
-    const shown = shuffle(c.items.slice()).slice(0, k), hideAt = rnd(k);
-    st.busy = true; st.grid.innerHTML = '';
-    st.cards = shown.map((it, i) => {
-      const card = { it, done: false, hide: i === hideAt };
-      card.el = h('button', { class: 'hs-card', onclick: () => look(card) }, wordCard(it, c.word(it), c.g.labels !== 'off'));
-      st.grid.append(card.el); return card;
-    });
-    layout(); st.grid.classList.remove('dim');
-    st.cs = parseFloat(st.grid.style.getPropertyValue('--cs')) || 100; st.run.style.setProperty('--rs', Math.round(st.cs * 1.1) + 'px');
-    // 1. the animal arrives in the middle and waves
-    const W = st.area.clientWidth, H = st.area.clientHeight;
-    st.run.className = 'hs-run'; st.run.hidden = false;
-    st.run.style.transition = 'none'; st.run.style.left = -80 + 'px'; st.run.style.top = H / 2 + 'px'; void st.run.offsetWidth;
-    moveRunner(W / 2, H / 2, 700); c.sfx('bounce');
-    st.msg.textContent = 'Hello! I’m ' + st.who + '.';
-    await wait(750); if (!alive()) return;
-    st.run.classList.add('wave'); say('I’m going to hide!'); c.sfx('pop');
-    await wait(1500); if (!alive()) return;
-    say(''); st.run.classList.remove('wave');
-    const target = st.cards.find(x => x.hide);
-    if (c.g.how === 'watch') {
-      // 2b. hop behind a card in full view, then shuffle the cards
-      st.msg.textContent = 'Watch carefully! Where does ' + st.who + ' go?';
-      const [tx, ty] = spot(target.el);
-      moveRunner(tx, ty - st.cs * 0.55, 600); c.sfx('bounce');
-      await wait(700); if (!alive()) return;
-      st.run.classList.add('dive'); c.sfx('pop'); target.el.classList.add('wobble');
-      await wait(500); if (!alive()) return;
-      st.run.hidden = true; target.el.classList.remove('wobble');
-      const swaps = { slow: 3, medium: 5, fast: 7 }[c.g.speed] || 5, ms = { slow: 700, medium: 480, fast: 330 }[c.g.speed] || 480;
-      st.msg.textContent = 'Keep watching…';
-      for (let n = 0; n < swaps; n++) {
-        await swap(ms); if (!alive()) return;
-      }
-    } else {
-      // 2a. spin, fly about all over the screen, then POOF in the middle – the hiding place is never shown
-      st.msg.textContent = 'Where will ' + st.who + ' hide?';
-      st.run.classList.add('spin'); c.sfx('bounce');
-      const hops = 5, ms = 420;
-      for (let n = 0; n < hops; n++) {
-        const x = W * (0.15 + Math.random() * 0.7), y = H * (0.15 + Math.random() * 0.7);
-        moveRunner(x, y, ms); c.sfx(n % 2 ? 'tile' : 'place');
-        await wait(ms); if (!alive()) return;
-      }
-      moveRunner(W / 2, H / 2, ms); await wait(ms); if (!alive()) return;
-      // poof!
-      st.run.classList.remove('spin'); st.run.classList.add('poofed');
-      const puff = h('div', { class: 'hs-poof', style: 'left:' + W / 2 + 'px;top:' + H / 2 + 'px;--pz:' + st.cs * 1.6 + 'px' },
-        [0, 1, 2, 3, 4, 5, 6, 7].map(i => h('i', { style: '--a:' + i * 45 + 'deg;--d:' + (0.5 + Math.random() * 0.4) })), h('b', null, 'POOF!'));
-      st.area.append(puff); c.sfx('pop'); c.later(() => c.sfx('pop'), 90);
-      await wait(250); if (!alive()) return;
-      st.run.hidden = true; st.run.classList.remove('poofed');
-      await wait(900); puff.remove(); if (!alive()) return;
-    }
-    // 3. the search
-    st.msg.textContent = c.g.how === 'watch' ? 'Where’s ' + st.who + '?' : 'Where am I? Find ' + st.who + '!';
-    st.busy = false; st.tries = 0;
-    if (c.g.hints === 'on') st.hintIv = setInterval(() => peek(target), 7000);
+  function buildSlots() {
+    const cols = st.n === 4 ? 4 : st.n === 6 ? 3 : st.n === 9 ? 3 : 4;
+    st.caughtBox.style.setProperty('--jmc', String(cols));
+    st.caughtBox.replaceChildren(...st.order.map(() => h('div', { class: 'jm-slot' })));
   }
-  /** Swap two cards on screen with a smooth slide (the hidden animal moves with its card). */
+  function fillSlot(i, animal) {
+    const slot = st.caughtBox.children[i];
+    if (!slot) return;
+    slot.classList.add('full');
+    slot.replaceChildren(h('img', { src: JM_ART[animal], alt: '' }));
+  }
+  function paintBack(card) {
+    card.el.classList.remove('hit', 'sym-miss', 'other-hit');
+    const kids = [];
+    if (card.animal) {
+      kids.push(h('img', { class: 'jm-ani jm-alive', src: JM_ART[card.animal], alt: '' }));
+      kids.push(h('span', { class: 'jm-back-tag' }, cap(card.animal)));
+    } else if (card.sym) {
+      kids.push(h('img', { class: 'jm-sym jm-wobble', src: JM_ART['sym-' + card.sym], alt: '' }));
+      kids.push(h('span', { class: 'jm-back-tag' }, JM_SYMS[card.sym]));
+    }
+    if (c.g.labels !== 'off') kids.push(h('span', { class: 'jm-back-word' }, c.word(card.it)));
+    card.back.replaceChildren(...kids);
+  }
+  function assignPool() {
+    const remaining = st.animals.filter(a => !st.caught.includes(a)).map(a => ({ animal: a, sym: null }));
+    const left = st.caught.map(a => ({ animal: null, sym: a }));
+    const pool = shuffle(remaining.concat(left));
+    st.cards.forEach((card, i) => {
+      card.animal = pool[i].animal;
+      card.sym = pool[i].sym;
+      card.open = false;
+      card.el.classList.remove('open', 'hit', 'sym-miss', 'other-hit', 'wobble', 'jiggle');
+      paintBack(card);
+    });
+  }
+  function targetCard() {
+    return st.cards.find(x => x.animal === st.target) || null;
+  }
+
+  /** Play the animated cartoon kerfuffle cloud over the grid centre. */
+  async function kerfuffle(alive, ms) {
+    const [cx, cy] = spotIn(st.area, st.stageEl);
+    const cloud = h('div', { class: 'jm-cloud', style: 'left:' + cx + 'px;top:' + cy + 'px' });
+    const img = h('img', { src: JM_ART['kerfuffle-1'], alt: '' });
+    cloud.append(img);
+    st.fxLayer.append(cloud);
+    c.sfx('pop'); sfxPlay('kerfuffle');
+    const dur = ms || 1150;
+    let tick = 0;
+    const iv = setInterval(() => {
+      if (!st || !alive()) { clearInterval(iv); return; }
+      tick++;
+      img.src = JM_ART[tick % 2 ? 'kerfuffle-2' : 'kerfuffle-1'];
+      if (st.particles && tick % 2 === 0) {
+        st.particles.burst({ x: cx, y: cy, n: 6, cols: ['#fff8dc', '#e7d6b0', '#facc15'], sp: Math.min(st.stageEl.clientWidth, st.stageEl.clientHeight) * 0.25, size: 12, life: 0.7, g: 40, shape: tick % 4 ? 'dot' : 'star', drag: 2.2 });
+      }
+    }, 125);
+    await wait(dur);
+    clearInterval(iv);
+    if (!alive()) { cloud.remove(); return; }
+    cloud.classList.add('out');
+    await wait(320);
+    cloud.remove();
+  }
+
+  /** Animate an element smoothly from (x0,y0) to (x1,y1) using WAAPI with bouncy hops and optional horizontal flip. */
+  function runAcross(el, x0, y0, x1, y1, dur, flip, hops, delay) {
+    const steps = Math.max(2, (hops || 0) * 2);
+    const sx = flip ? -1 : 1;
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = x0 + (x1 - x0) * t;
+      const hopY = (hops && i % 2 === 1) ? -18 : 0;
+      const y = y0 + (y1 - y0) * t + hopY;
+      const rot = hops ? (i % 2 === 1 ? -5 * sx : 5 * sx) : 0;
+      frames.push({
+        transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) scaleX(' + sx + ') rotate(' + rot + 'deg)'
+      });
+    }
+    return el.animate(frames, { duration: dur, delay: delay || 0, easing: 'linear', fill: 'forwards' });
+  }
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  /** Opening chase:
+      1. Animals run left -> right chased by the zookeeper; all exit off-screen right.
+      2. Animals rush back from off-screen right -> middle of the clearing (no zookeeper yet).
+      3. Cartoon scuffle & hide behind the cards (cards brighten).
+      4. Zookeeper walks on from right -> pauses in the middle doing a looking action -> walks to left side by the cage. */
+  async function openingShow() {
+    const my = ++st.token, alive = () => st && st.token === my;
+    st.busy = true;
+    clearInterval(st.hintIv);
+    setSil(null);
+    st.keeperImg.style.visibility = 'hidden';
+    st.grid.classList.add('intro-dim');
+    await nextFrame();
+    if (!alive()) return;
+
+    const W = st.stageEl.clientWidth, H = st.stageEl.clientHeight;
+    const midY = H * 0.54;
+    const size = Math.max(150, Math.min(280, Math.round(Math.min(W, H) * 0.34)));
+    const kSize = Math.round(size * 1.18);
+    const pack = st.animals.slice();
+    const step = Math.max(200, Math.min(340, Math.round(1700 / pack.length)));
+    const runMs = 1750;
+    const laneGap = Math.round(size * 0.26);
+    const clampY = y => Math.max(size * 0.55 + 24, Math.min(H - size * 0.5 - 12, y));
+
+    // Beat 1: animals run left -> right, zookeeper chases right behind them, all exit off-screen right
+    setMsg('Whoa! The animals escaped!');
+    sfxPlay('chase'); c.sfx('bounce');
+    const b1 = pack.map((a, i) => {
+      const y = clampY(midY + ((i % 3) - 1) * laneGap);
+      const el = h('img', {
+        class: 'jm-runner', src: JM_ART[a], alt: '',
+        style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (-size) + 'px,' + y + 'px) translate(-50%,-50%)'
+      });
+      st.fxLayer.append(el);
+      runAcross(el, -size, y, W + size, y, runMs, false, 6, i * step);
+      return el;
+    });
+    const kChase = h('img', {
+      class: 'jm-runner', src: JM_ART['keeper-chase'], alt: '',
+      style: 'width:' + kSize + 'px;height:' + kSize + 'px;transform:translate(' + (-kSize) + 'px,' + midY + 'px) translate(-50%,-50%)'
+    });
+    st.fxLayer.append(kChase);
+    const chaseDelay = pack.length * step + 100;
+    runAcross(kChase, -kSize, midY, W + kSize, midY, runMs, false, 6, chaseDelay);
+    await wait(chaseDelay + runMs + 140);
+    b1.forEach(el => el.remove());
+    kChase.remove();
+    if (!alive()) return;
+
+    // Beat 2: brief comedic beat, then ONLY the animals rush back from off-screen right to the middle
+    await wait(220);
+    if (!alive()) return;
+    setMsg('Shh! Here they come back!');
+    c.sfx('bounce');
+    const [cx, cy] = spotIn(st.area, st.stageEl);
+    const retStep = 65, retMs = 850;
+    const b2 = pack.map((a, i) => {
+      const sy = clampY(cy + ((i % 3) - 1) * laneGap);
+      const el = h('img', {
+        class: 'jm-runner', src: JM_ART[a], alt: '',
+        style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (W + size) + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(-1)'
+      });
+      st.fxLayer.append(el);
+      runAcross(el, W + size, sy, cx, cy, retMs, true, 4, i * retStep);
+      return el;
+    });
+    await wait((pack.length - 1) * retStep + retMs + 40);
+    b2.forEach(el => el.remove());
+    if (!alive()) return;
+
+    // Beat 3: cartoon scuffle & hide behind the cards
+    setMsg('Scuffle! Where did they go?');
+    await kerfuffle(alive, 1250);
+    if (!alive()) return;
+    st.grid.classList.remove('intro-dim');
+
+    // Beat 4: zookeeper walks on from right, looks around in the middle, then walks to the left side by the cage
+    setMsg('Where did everybody go?');
+    const kWalk = h('img', {
+      class: 'jm-runner', src: JM_ART['keeper-look'], alt: '',
+      style: 'width:' + kSize + 'px;height:' + kSize + 'px;transform:translate(' + (W + kSize) + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1)'
+    });
+    st.fxLayer.append(kWalk);
+    const walkInMs = 850;
+    runAcross(kWalk, W + kSize, cy, cx, cy, walkInMs, true, 3, 0);
+    await wait(walkInMs + 20);
+    if (!alive()) { kWalk.remove(); return; }
+
+    // Looking action in the middle: comical left -> right -> left double-take
+    c.sfx('place');
+    const lookAnim = kWalk.animate([
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1) rotate(-4deg)', offset: 0 },
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1) rotate(-8deg)', offset: 0.25 },
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(1) rotate(8deg)', offset: 0.45 },
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(1) rotate(4deg)', offset: 0.7 },
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1) rotate(-5deg)', offset: 0.88 },
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1) rotate(0deg)', offset: 1 }
+    ], { duration: 1200, easing: 'ease-in-out', fill: 'forwards' });
+    await wait(1220);
+    lookAnim.cancel();
+    if (!alive()) { kWalk.remove(); return; }
+
+    // Walk over to the left side by the cage, scaling to match the sidebar keeper
+    const [kx, ky] = spotIn(st.keeperWrap, st.stageEl);
+    const targetH = st.keeperImg.getBoundingClientRect().height || kSize;
+    const endScale = Math.max(0.55, Math.min(1.15, targetH / kSize));
+    const walkOutMs = 780;
+    kWalk.animate([
+      { transform: 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%) scaleX(-1) scale(1)' },
+      { transform: 'translate(' + (cx + (kx - cx) * 0.25) + 'px,' + (cy + (ky - cy) * 0.25 - 12) + 'px) translate(-50%,-50%) scaleX(-1) scale(' + (1 + (endScale - 1) * 0.25).toFixed(2) + ')' },
+      { transform: 'translate(' + (cx + (kx - cx) * 0.5) + 'px,' + (cy + (ky - cy) * 0.5) + 'px) translate(-50%,-50%) scaleX(-1) scale(' + (1 + (endScale - 1) * 0.5).toFixed(2) + ')' },
+      { transform: 'translate(' + (cx + (kx - cx) * 0.75) + 'px,' + (cy + (ky - cy) * 0.75 - 10) + 'px) translate(-50%,-50%) scaleX(-1) scale(' + (1 + (endScale - 1) * 0.75).toFixed(2) + ')' },
+      { transform: 'translate(' + kx + 'px,' + ky + 'px) translate(-50%,-50%) scaleX(-1) scale(' + endScale.toFixed(2) + ')' }
+    ], { duration: walkOutMs, easing: 'ease-in-out', fill: 'forwards' });
+    await wait(walkOutMs + 20);
+    kWalk.remove();
+    if (!alive()) return;
+
+    st.keeperImg.style.visibility = '';
+    setKeeper('wave');
+    st.target = st.order[st.ti];
+    c.progress(st.ti + 1, st.n);
+    setSil(st.target);
+    if (c.g.how === 'watch') {
+      await watchShow(alive);
+      if (!alive()) return;
+    }
+    startSearch();
+  }
+
+  /** Watch-carefully mode: the wanted animal dives behind its card in view, then cards shuffle. */
+  async function watchShow(alive) {
+    const t = targetCard(); if (!t) return;
+    setMsg('Watch carefully! Where does ' + JM_NAMES[st.target] + ' go?');
+    const [sx, sy] = spotIn(st.cageWrap, st.stageEl);
+    const [tx, ty] = spotIn(t.el, st.stageEl);
+    const sz = Math.round(st.cs * 0.92);
+    const jumper = h('img', {
+      class: 'jm-runner', src: JM_ART[st.target], alt: '',
+      style: 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%)'
+    });
+    st.fxLayer.append(jumper);
+    runAcross(jumper, sx, sy, tx, ty - sz * 0.25, 580, tx < sx, 2, 0);
+    c.sfx('bounce');
+    await wait(620); if (!alive()) { jumper.remove(); return; }
+    jumper.animate([
+      { transform: 'translate(' + tx + 'px,' + (ty - sz * 0.25) + 'px) translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: 'translate(' + tx + 'px,' + (ty + sz * 0.08) + 'px) translate(-50%,-50%) scale(.22)', opacity: 0 }
+    ], { duration: 360, easing: 'ease-in', fill: 'forwards' });
+    t.el.classList.add('wobble'); c.sfx('pop');
+    await wait(400); jumper.remove(); t.el.classList.remove('wobble');
+    if (!alive()) return;
+    const swaps = { slow: 3, medium: 5, fast: 7 }[c.g.speed] || 5;
+    const ms = { slow: 680, medium: 460, fast: 310 }[c.g.speed] || 460;
+    setMsg('Keep watching!');
+    for (let n = 0; n < swaps; n++) {
+      await swap(ms);
+      if (!alive()) return;
+    }
+  }
+
+  /** Swap two cards smoothly in the grid (hidden contents stay with their cards). */
   function swap(ms) {
     return new Promise(res => {
-      const n = st.cards.length; let i = rnd(n), j = rnd(n - 1); if (j >= i) j++;
-      const A = st.cards[i].el, B = st.cards[j].el, ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
-      const ph = h('i'); A.replaceWith(ph); B.replaceWith(A); ph.replaceWith(B);           // swap places in the grid
+      const n = st.cards.length;
+      if (n < 2) return res();
+      const i = rnd(n); let j = rnd(n - 1); if (j >= i) j++;
+      const A = st.cards[i].el, B = st.cards[j].el;
+      const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+      const ph = h('i'); A.replaceWith(ph); B.replaceWith(A); ph.replaceWith(B);
       [st.cards[i], st.cards[j]] = [st.cards[j], st.cards[i]];
-      [[A, ra], [B, rb]].forEach(([el, r0]) => {                                          // slide from the old place
+      [[A, ra], [B, rb]].forEach(([el, r0]) => {
         const r1 = el.getBoundingClientRect();
-        el.style.transition = 'none'; el.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)'; el.style.zIndex = 3;
+        el.style.transition = 'none';
+        el.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)';
+        el.style.zIndex = 5;
       });
       void A.offsetWidth; c.sfx('tile');
-      [A, B].forEach(el => { el.style.transition = 'transform ' + ms + 'ms ease-in-out'; el.style.transform = ''; });
-      c.later(() => { [A, B].forEach(el => { el.style.transition = el.style.zIndex = ''; }); res(); }, ms + 60);
+      [A, B].forEach(el => {
+        el.style.transition = 'transform ' + ms + 'ms ease-in-out';
+        el.style.transform = '';
+      });
+      c.later(() => {
+        [A, B].forEach(el => { el.style.transition = el.style.zIndex = ''; });
+        res();
+      }, ms + 55);
     });
   }
-  /** Hint: a tail or an ear pokes out from behind the right card for a moment. */
-  function peek(target) {
-    if (!st || target.done) return clearInterval(st && st.hintIv);
-    // drawn on its own layer in a box that starts at the card's edge (so it is never under the
-    // card next door); the face slides out of the box as if from behind the card
-    const a = st.area.getBoundingClientRect(), r = target.el.getBoundingClientRect();
-    const right = r.left + r.width / 2 < a.left + a.width / 2, hh = r.height * 0.62, ww = hh * 0.78;
-    const img = h('img', { class: 'hs-peek ' + (right ? 'right' : 'left'), src: st.art.peek, alt: '' });
-    const box = h('div', { class: 'hs-peekbox', style: 'top:' + (r.top - a.top + r.height * 0.16) + 'px;height:' + hh + 'px;width:' + ww + 'px;left:' + (right ? r.right - a.left : r.left - a.left - ww) + 'px' }, img);
-    st.area.append(box); c.sfx('place');
-    target.el.classList.remove('jiggle'); void target.el.offsetWidth; target.el.classList.add('jiggle');
-    c.later(() => { box.remove(); target.el.classList.remove('jiggle'); }, 1700);
+
+  function startSearch() {
+    if (!st) return;
+    st.busy = false;
+    setKeeper('look');
+    setMsg('Find ' + JM_NAMES[st.target] + '!');
+    clearInterval(st.hintIv);
+    if (c.g.hints === 'on') {
+      st.hintIv = setInterval(() => {
+        const t = targetCard();
+        if (t && !st.busy && !t.open) peek(t);
+      }, 7200);
+    }
   }
-  function look(card) {
-    if (st.busy || card.done) return;
-    card.done = true; st.tries++;
-    if (card.hide) {
-      st.busy = true; clearInterval(st.hintIv);
-      card.el.classList.add('found'); card.el.append(h('span', { class: 'hs-over' }, h('img', { class: 'hs-pet dance', src: st.art.body, alt: '' }), h('span', { class: 'hs-yay' }, 'You found me!')));
-      c.sfx('correct'); c.later(() => c.sfx('win'), 250); c.record(card.it, true);
-      st.msg.textContent = 'Yes! ' + st.Who + ' was behind the ' + c.word(card.it) + '!';
-      if (T) T.add(T.turn, 1);
-      st.r++;
-      c.later(() => { if (!st) return; if (T) T.nextTurn(); round(); }, 3200);
+
+  /** Friendly hint: the target animal peeks out from behind its card edge for a moment. */
+  function peek(card) {
+    if (!st || card.open || st.busy) return;
+    const a = st.area.getBoundingClientRect(), r = card.el.getBoundingClientRect();
+    const right = r.left + r.width / 2 < a.left + a.width / 2;
+    const hh = r.height * 0.62, ww = hh * 0.85;
+    const img = h('img', { class: 'jm-peek ' + (right ? 'right' : 'left'), src: JM_ART[card.animal], alt: '' });
+    const box = h('div', {
+      class: 'jm-peekbox',
+      style: 'top:' + (r.top - a.top + r.height * 0.16) + 'px;height:' + hh + 'px;width:' + ww + 'px;left:' + (right ? r.right - a.left : r.left - a.left - ww) + 'px'
+    }, img);
+    st.area.append(box); c.sfx('place');
+    card.el.classList.remove('jiggle'); void card.el.offsetWidth; card.el.classList.add('jiggle');
+    c.later(() => { box.remove(); card.el.classList.remove('jiggle'); }, 1700);
+  }
+
+  /** Animate a caught animal hopping from its flipped card into the cage. */
+  async function walkToCage(card, animal, alive) {
+    const [sx, sy] = spotIn(card.el, st.stageEl);
+    const [ex, ey] = spotIn(st.cageWrap, st.stageEl);
+    const sz = Math.max(115, Math.round(st.cs * 0.95));
+    const flip = ex < sx ? -1 : 1;
+    const walker = h('img', {
+      class: 'jm-runner', src: JM_ART[animal], alt: '',
+      style: 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(' + flip + ')'
+    });
+    st.fxLayer.append(walker);
+    walker.animate([
+      { transform: 'translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(1)' },
+      { transform: 'translate(' + (sx + (ex - sx) * 0.25) + 'px,' + (sy + (ey - sy) * 0.25 - 24) + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(.92)' },
+      { transform: 'translate(' + (sx + (ex - sx) * 0.5) + 'px,' + (sy + (ey - sy) * 0.5 - 6) + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(.82)' },
+      { transform: 'translate(' + (sx + (ex - sx) * 0.75) + 'px,' + (sy + (ey - sy) * 0.75 - 20) + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(.7)' },
+      { transform: 'translate(' + ex + 'px,' + ey + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(.56)' }
+    ], { duration: 840, easing: 'cubic-bezier(.25,.7,.35,1)', fill: 'forwards' });
+    await wait(860);
+    walker.remove();
+    if (!alive()) return;
+    st.cageWrap.classList.remove('bounce'); void st.cageWrap.offsetWidth; st.cageWrap.classList.add('bounce');
+  }
+
+  /** Between catches: revealed animals hop back to the centre, all cards stay, fresh kerfuffle re-hides them. */
+  async function nextRound() {
+    const my = st.token, alive = () => st && st.token === my;
+    const [cx, cy] = spotIn(st.area, st.stageEl);
+    const openAnimals = st.cards.filter(x => x.open && x.animal && !st.caught.includes(x.animal));
+    const jumpers = openAnimals.map(card => {
+      const [sx, sy] = spotIn(card.el, st.stageEl);
+      const sz = Math.max(96, Math.round(st.cs * 0.85));
+      const el = h('img', { class: 'jm-runner hop', src: JM_ART[card.animal], alt: '', style: 'width:' + sz + 'px;height:' + sz + 'px;left:' + sx + 'px;top:' + sy + 'px' });
+      st.fxLayer.append(el);
+      return el;
+    });
+    st.cards.forEach(card => card.el.classList.remove('open', 'hit', 'sym-miss', 'other-hit'));
+    if (jumpers.length) {
+      void jumpers[0].offsetWidth;
+      jumpers.forEach(el => {
+        el.style.transition = 'left 420ms ease-in, top 420ms ease-in';
+        el.style.left = cx + 'px'; el.style.top = cy + 'px';
+      });
+      await wait(440);
+      jumpers.forEach(el => el.remove());
+      if (!alive()) return;
     } else {
-      card.el.classList.add('empty'); card.el.append(h('span', { class: 'hs-over' }, h('span', { class: 'hs-no' }, 'No!')));
+      await wait(240);
+      if (!alive()) return;
+    }
+    setMsg('Swap and hide!');
+    await kerfuffle(alive, 1050);
+    if (!alive()) return;
+    assignPool();
+    st.target = st.order[st.ti];
+    c.progress(st.ti + 1, st.n);
+    setSil(st.target);
+    if (c.g.how === 'watch') {
+      await watchShow(alive);
+      if (!alive()) return;
+    }
+    if (T) T.nextTurn();
+    startSearch();
+  }
+
+  /** Finale: every animal bursts out of the open cage while the zookeeper gets tangled in his own net! */
+  async function breakoutEnding() {
+    const my = ++st.token, alive = () => st && st.token === my;
+    st.busy = true; st.ended = true;
+    clearInterval(st.hintIv);
+    c.stopClock();
+    sfxPlay('breakout');
+    c.sfx('win');
+    setMsg('Breakout! All the animals escaped!');
+
+    // Shake and burst open the cage
+    st.cageWrap.classList.remove('shake'); void st.cageWrap.offsetWidth; st.cageWrap.classList.add('shake');
+    await wait(520);
+    if (!alive()) return;
+    st.cageImg.src = JM_ART['cage-open'];
+    setSil(null);
+
+    const W = st.stageEl.clientWidth, H = st.stageEl.clientHeight;
+    const [ox, oy] = spotIn(st.cageWrap, st.stageEl);
+    const [lx, ly] = spotIn(st.area, st.stageEl);
+    const lr = st.area.getBoundingClientRect(), sr = st.stageEl.getBoundingClientRect();
+    const rx = Math.min(lr.width * 0.41, lr.height * 0.56);
+    const ry = Math.min(lr.height * 0.36, 175);
+    if (st.particles) {
+      st.particles.burst({ x: ox, y: oy, n: 55, cols: JM_COLS, sp: Math.min(W, H) * 0.65, size: 12, life: 1.5, g: H * 0.45, shape: 'paper', drag: 1.4 });
+    }
+
+    // All caught animals burst out of the cage in a joyful ring around the tangled zookeeper
+    const party = st.animals.map((a, i) => {
+      const ang = -Math.PI * 0.8 + (i / st.n) * Math.PI * 2;
+      const ring = st.n > 8 && i % 2 ? 0.72 : 1;
+      const tx = lx + Math.cos(ang) * rx * ring;
+      const ty = Math.max(lr.top - sr.top + 54, Math.min(lr.bottom - sr.top - 98, ly - 10 + Math.sin(ang) * ry * ring));
+      const el = h('img', { class: 'jm-break-ani', src: JM_ART[a], alt: '', style: 'left:' + ox + 'px;top:' + oy + 'px;transform:translate(-50%,-50%) scale(.25)' });
+      st.fxLayer.append(el);
+      return { el, tx, ty, i };
+    });
+    st.area.style.opacity = '0.14';
+    st.area.style.transition = 'opacity .5s';
+    void st.fxLayer.offsetWidth;
+    party.forEach(p => {
+      p.el.style.transition = 'left 780ms cubic-bezier(.22,1.25,.5,1) ' + (p.i * 55) + 'ms, top 780ms cubic-bezier(.22,1.25,.5,1) ' + (p.i * 55) + 'ms, transform 650ms cubic-bezier(.22,1.25,.5,1) ' + (p.i * 55) + 'ms';
+      p.el.style.left = p.tx + 'px'; p.el.style.top = p.ty + 'px';
+      p.el.style.transform = 'translate(-50%,-50%) scale(1)';
+    });
+    c.later(() => {
+      if (!alive()) return;
+      party.forEach(p => p.el.classList.add('dance'));
+    }, 850);
+
+    // Zookeeper ends up tangled in his own net (hide sidebar duplicate so he only appears once!)
+    const bigKeeper = h('img', {
+      class: 'jm-tangled-big',
+      src: JM_ART['keeper-tangled'],
+      alt: '',
+      style: 'left:' + lx + 'px;top:' + (ly - 42) + 'px'
+    });
+    st.endBar.style.left = lx + 'px';
+    c.later(() => {
+      if (!alive()) return;
+      st.keeperImg.style.visibility = 'hidden';
+      st.fxLayer.append(bigKeeper);
       c.sfx('wrong');
-      st.msg.textContent = 'No! ' + st.Who + ' is not there. Try again!';
+      if (st.particles) {
+        st.particles.firework(W * 0.22, H * 0.28, JM_COLS);
+        st.particles.firework(W * 0.56, H * 0.26, JM_COLS);
+      }
+      st.endBar.hidden = false;
+    }, 950);
+
+    // Gentle celebratory fireworks loop while end bar is visible
+    const fw = c.later(() => {
+      if (!alive()) return;
+      if (st.particles) st.particles.firework(W * (0.2 + Math.random() * 0.55), H * (0.18 + Math.random() * 0.3), JM_COLS);
+    }, 2600);
+    void fw;
+    st.autoEnd = c.later(() => { if (alive()) c.finish(); }, 14000);
+  }
+
+  function look(card) {
+    if (!st || st.busy || card.open || st.ended) return;
+    card.open = true;
+    card.el.classList.add('open');
+    sfxPlay('flip');
+
+    if (card.animal === st.target) {
+      // Found the target!
+      st.busy = true;
+      clearInterval(st.hintIv);
+      card.el.classList.add('hit');
+      c.record(card.it, true);
+      c.sfx('correct'); sfxPlay('caught');
+      setKeeper('cheer');
+      setMsg('Yes! You found ' + JM_NAMES[st.target] + '!');
+      if (T) T.add(T.turn, 1);
+      const [cx, cy] = spotIn(card.el, st.stageEl);
+      if (st.particles) {
+        st.particles.burst({ x: cx, y: cy, n: 26, cols: JM_COLS, sp: Math.min(st.stageEl.clientWidth, st.stageEl.clientHeight) * 0.45, size: 11, life: 1.0, g: 240, shape: 'star', drag: 1.8 });
+      }
+      const my = st.token, alive = () => st && st.token === my;
+      const caughtAnimal = st.target;
+      st.caught.push(caughtAnimal);
+      fillSlot(st.ti, caughtAnimal);
+      st.ti++;
+      c.later(async () => {
+        if (!alive()) return;
+        await walkToCage(card, caughtAnimal, alive);
+        if (!alive()) return;
+        if (st.ti >= st.n) {
+          breakoutEnding();
+        } else {
+          await nextRound();
+        }
+      }, 950);
+    } else if (card.animal) {
+      // Wrong animal — stays alive on the card!
+      card.el.classList.add('other-hit');
+      c.sfx('wrong'); sfxPlay('wrong-animal');
+      flashKeeper('oops', 'look', 1100);
+      setMsg('That’s ' + JM_NAMES[card.animal] + '! Keep looking for ' + JM_NAMES[st.target] + '!');
+      if (T) T.nextTurn();
+    } else {
+      // Funny left-behind symbol from a previously caught animal
+      card.el.classList.add('sym-miss');
+      c.sfx('wrong'); sfxPlay('wrong-animal');
+      flashKeeper('oops', 'look', 1100);
+      setMsg(JM_SYMS[card.sym] + ' Try another card!');
       if (T) T.nextTurn();
     }
   }
-  const PETS = { monkey: ['🐵', 'the monkey'], bear: ['🧸', 'the teddy bear'], cat: ['🐱', 'the cat'], frog: ['🐸', 'the frog'], ghost: ['👻', 'the ghost'] };
+
+  function resetPlay() {
+    if (!st) return;
+    st.token++;
+    clearInterval(st.hintIv);
+    st.fxLayer.replaceChildren();
+    st.endBar.hidden = true;
+    st.endBar.style.left = '';
+    st.keeperImg.style.visibility = '';
+    st.grid.classList.remove('intro-dim');
+    st.area.style.opacity = '';
+    st.cageImg.src = JM_ART.cage;
+    st.ti = 0; st.caught = []; st.ended = false; st.busy = true;
+    const n = st.n;
+    const chosen = shuffle(c.items.slice()).slice(0, n);
+    st.animals = shuffle(JM_ANIMALS.slice()).slice(0, n);
+    st.order = shuffle(st.animals.slice());
+    st.grid.replaceChildren();
+    st.cards = chosen.map(it => {
+      const front = h('div', { class: 'jm-face jm-front' }, wordCard(it, c.word(it), c.g.labels !== 'off'));
+      const back = h('div', { class: 'jm-face jm-back' });
+      const inner = h('div', { class: 'jm-inner' }, front, back);
+      const card = { it, animal: null, sym: null, open: false, back, el: null };
+      card.el = h('button', { class: 'jm-card', type: 'button', onclick: () => look(card) }, inner);
+      st.grid.append(card.el);
+      return card;
+    });
+    buildSlots();
+    assignPool();
+    layout();
+    openingShow();
+  }
+
   return {
-    id: 'hide', name: 'Hide and seek', icon: '🫣', minItems: 3, allItems: true, noScore: true,
-    blurb: 'The monkey hides behind a picture! “Is it behind the teddy bear?” Tap to look.',
+    id: 'hide',
+    name: 'Jungle Madness',
+    icon: '',
+    minItems: 4,
+    allItems: true,
+    noScore: true,
+    blurb: 'Animals hide behind the pictures! Say the word and flip a card to find who the zookeeper wants.',
     options: [
-      { key: 'how', label: 'Hiding', choices: [['eyes', '💨 Spin and POOF!'], ['watch', '👀 Watch carefully (shuffle)']], def: 'eyes' },
-      { key: 'speed', label: 'Shuffle', choices: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']], def: 'medium' },
-      { key: 'hints', label: 'Hints', choices: [['on', 'Tail peeks out'], ['off', 'No hints']], def: 'on' },
-      { key: 'count', label: 'Pictures', choices: [[4, '4'], [6, '6'], [8, '8'], [9, '9'], [12, '12']], def: 6 },
-      { key: 'pet', label: 'Who hides', choices: [['monkey', '🐵'], ['bear', '🧸'], ['cat', '🐱'], ['frog', '🐸'], ['ghost', '👻']], def: 'monkey' },
+      { key: 'count', label: 'Cards', choices: [[4, '4'], [6, '6'], [8, '8'], [9, '9'], [12, '12']], def: 6 },
+      { key: 'how', label: 'Hiding', choices: [['eyes', 'Kerfuffle'], ['watch', 'Watch carefully']], def: 'eyes' },
       { key: 'labels', label: 'Words', choices: [['on', 'Show words'], ['off', 'Pictures only']], def: 'on' },
-      { key: 'rounds', label: 'Rounds', choices: [[3, '3'], [5, '5'], [8, '8']], def: 5 },
-      { key: 'teams', label: 'Teams', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' }
+      { key: 'teams', label: 'Teams', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
+      { key: 'speed', label: 'Shuffle', choices: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']], def: 'medium', more: true, show: g => g.how === 'watch' },
+      { key: 'hints', label: 'Hints', choices: [['on', 'Peek out'], ['off', 'No hints']], def: 'on', more: true },
+      { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
     ],
     init(ctx) {
-      c = ctx; T = c.g.teams === 'on' ? c.teams() : null;
-      const key = PETS[c.g.pet] ? c.g.pet : 'monkey', pet = PETS[key];
-      st = { r: 0, rounds: +c.g.rounds || 5, cards: [], pet: pet[0], who: pet[1], Who: pet[1][0].toUpperCase() + pet[1].slice(1), token: 0, busy: true, cs: 100,
-        art: { body: PET_ART[key], peek: PET_ART[key + '-peek'] || PET_ART[key] } };
-      st.msg = h('div', { class: 'mm-msg' });
-      st.grid = h('div', { class: 'wc-grid hs-grid' });
-      st.bub = h('div', { class: 'hs-bub', hidden: true });
-      st.run = h('div', { class: 'hs-run', hidden: true }, h('img', { class: 'hs-face', src: st.art.body, alt: '' }), st.bub);
-      st.count = h('div', { class: 'hs-count', hidden: true });
-      st.area = h('div', { class: 'wc-area hs-area' }, st.grid, st.run, st.count);
-      c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, h('div', { class: 'wc-wrap in-tm' }, st.msg, st.area)));
+      c = ctx;
+      T = c.g.teams === 'on' ? c.teams() : null;
+      const n = clamp(+c.g.count || 6, 4, Math.min(12, c.items.length, JM_ANIMALS.length));
+      st = {
+        n, ti: 0, animals: [], order: [], caught: [], target: null, cards: [],
+        token: 0, busy: true, ended: false, cs: 100, hintIv: null, particles: null, autoEnd: null
+      };
+      st.msg = h('div', { class: 'jm-msg' }, 'Get ready!');
+      st.grid = h('div', { class: 'jm-grid' });
+      st.area = h('div', { class: 'jm-area' }, st.grid);
+      st.left = h('div', { class: 'jm-left' }, st.msg, st.area);
+
+      st.cageImg = h('img', { class: 'jm-cage-img', src: JM_ART.cage, alt: '' });
+      st.sil = h('img', { class: 'jm-sil', src: JM_ART.monkey, alt: '', hidden: true });
+      st.cageWrap = h('div', { class: 'jm-cage-wrap' }, st.sil, st.cageImg);
+      st.keeperImg = h('img', { class: 'jm-keeper wave', src: JM_ART['keeper-wave'], alt: '' });
+      st.keeperWrap = h('div', { class: 'jm-keeper-wrap' }, st.keeperImg);
+      st.caughtBox = h('div', { class: 'jm-caught' });
+      st.side = h('div', { class: 'jm-side' },
+        h('div', { class: 'jm-want-tag' }, 'Wanted!'),
+        st.cageWrap,
+        st.keeperWrap,
+        st.caughtBox
+      );
+
+      st.body = h('div', { class: 'jm-body' }, st.side, st.left);
+      st.fxLayer = h('div', { class: 'jm-fx' });
+      st.endBar = h('div', { class: 'jm-end-bar', hidden: true },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => resetPlay() }, 'Play again'),
+        h('button', { class: 'btn', type: 'button', onclick: () => c && c.finish() }, 'Scores')
+      );
+      st.stageEl = h('div', { class: 'jm-stage' },
+        h('div', { class: 'tm-wrap' }, T && T.el, st.body),
+        st.fxLayer,
+        st.endBar
+      );
+      c.stage.append(st.stageEl);
+      st.particles = makeParticles(st.stageEl);
+      c.loop(dt => { if (st && st.particles) st.particles.frame(dt); });
       if (T) T.setTurn(0);
-      c.onResize(() => { layout(); st.cs = parseFloat(getComputedStyle(st.grid).getPropertyValue('--cs')) || 100; st.run.style.setProperty('--rs', st.cs * 0.9 + 'px'); });
+      if (JM_HAS_SOUNDS) {
+        JmAudio.open(c.g.music !== 'off', JM_SOUNDS);
+        if (c.g.music !== 'off') JmAudio.music('jungle');
+      }
+      c.onResize(layout);
     },
-    start() { st.cs = parseFloat(getComputedStyle(st.grid).getPropertyValue('--cs')) || 100; st.run.style.setProperty('--rs', st.cs * 0.9 + 'px'); round(); },
-    destroy() { if (st) clearInterval(st.hintIv); c = null; st = null; T = null; }
+    start() { resetPlay(); },
+    destroy() {
+      if (st) clearInterval(st.hintIv);
+      JmAudio.close();
+      c = null; st = null; T = null;
+    }
   };
 })());
