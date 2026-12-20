@@ -203,7 +203,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/watch-and-memorise.js` | Watch and memorise |
 | `js/games/whats-missing.js` | What's missing? |
 | `js/games/quick-flash.js` | Quick flash |
-| `js/games/presentation-magic.js` | Presentation (character progress bar `PM_BAR_THEMES`, option `bar`: Auto/Monkey/Santa/Hamster/Train/Off + confetti/cheering payoff on All done!), Magic cards |
+| `js/games/presentation-magic.js` | Presentation (scenic character progress bar `PM_BAR_THEMES`, option `bar`: Auto/Monkey/Santa/Hamster/Train/Off; milestone dots, swipe reactions, steam puffs/snow, cheering trio + fireworks celebration scene on All done!), Magic cards |
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |

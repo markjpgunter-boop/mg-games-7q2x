@@ -41,12 +41,50 @@ const svgEl = (s, cls) => { const d = h('div', { class: cls }); d.innerHTML = s;
 /* Gemini pictures for the magic cards (8 Dec 2026); the SVG drawings above are the fallback */
 const MAGIC_PIC = {};
 ['camera', 'bomb', 'boom', 'freeze', 'jump', 'spin', 'clap', 'whisper', 'shout', 'robot'].forEach(k => { MAGIC_PIC[k] = 'pics/magic/' + k + '.webp'; });
-/* Character progress bars for Presentation (20 Dec 2026); reuses existing pics/ art */
+/* Scenic character progress bars for Presentation (20 Dec 2026); reuses existing pics/ art */
 const PM_BAR_THEMES = {
-  monkey: { cls: 't-monkey', move: 'pics/jungle-madness/run-monkey.webp', cheer: 'pics/jungle-madness/monkey.webp', goal: 'pics/jungle-madness/sym-monkey.webp' },
-  santa: { cls: 't-santa', move: 'pics/snowy-village/sleigh.webp', cheer: 'pics/party/s-cheer.webp', goal: 'pics/snowy-village/present.webp' },
-  hamster: { cls: 't-hamster', move: 'pics/hamster/red-run.webp', cheer: 'pics/hamster/red-cup.webp', goal: 'pics/party/star.webp' },
-  train: { cls: 't-train', move: 'pics/balloon/engine.webp', cheer: 'pics/balloon/engine-cheer.webp', goal: 'pics/balloon/bunch.webp' }
+  monkey: {
+    cls: 't-monkey',
+    barBg: 'pics/jungle-madness/bg-jungle.webp',
+    endBg: 'pics/jungle-madness/bg-jungle.webp',
+    move: 'pics/jungle-madness/run-monkey.webp',
+    cheer: 'pics/jungle-madness/monkey.webp',
+    goal: 'pics/jungle-madness/sym-monkey.webp',
+    friends: ['pics/jungle-madness/giraffe.webp', 'pics/jungle-madness/elephant.webp'],
+    cols: ['#4f9d2f', '#8ad83c', '#ffd23f', '#ffffff']
+  },
+  santa: {
+    cls: 't-santa',
+    barBg: 'pics/snowy-village/bg-village.webp',
+    endBg: 'pics/snowy-village/bg-village.webp',
+    move: 'pics/snowy-village/sleigh.webp',
+    cheer: 'pics/party/s-cheer.webp',
+    goal: 'pics/party/pile-full.webp',
+    friends: ['pics/snowy-village/elf.webp', 'pics/party/pile-full.webp'],
+    cols: ['#ffd23f', '#ffffff', '#aee4ff', '#ef476f'],
+    snow: true
+  },
+  hamster: {
+    cls: 't-hamster',
+    barBg: 'pics/marble-race/garden.webp',
+    endBg: 'pics/hamster/podium.webp',
+    move: 'pics/hamster/red-run.webp',
+    cheer: 'pics/hamster/red-cup.webp',
+    goal: 'pics/marble-race/flag.webp',
+    friends: ['pics/hamster/blue-cheer.webp', 'pics/hamster/green-clap.webp'],
+    cols: ['#fff0c2', '#ffd23f', '#2563eb', '#ffffff']
+  },
+  train: {
+    cls: 't-train',
+    barBg: 'pics/balloon/valley.webp',
+    endBg: 'pics/balloon/funfair.webp',
+    move: 'pics/balloon/engine.webp',
+    cheer: 'pics/balloon/engine-cheer.webp',
+    goal: 'pics/balloon/bunch.webp',
+    friends: ['pics/balloon/p-panda.webp', 'pics/balloon/p-monkey.webp'],
+    cols: ['#ffffff', '#ffd23f', '#ef476f', '#38bdf8'],
+    puff: 'pics/balloon/puff.webp'
+  }
 };
 const PM_FX_COLS = ['#ffd23f', '#2563eb', '#15933f', '#ff8c1a', '#ef476f', '#ffffff'];
 const magicPic = (k, cls) => {
@@ -95,9 +133,18 @@ function makeDeckGame(magicMode) {
   }
   function reset() {
     stopFx();
-    st.round = 1; st.bombAt = 0; st.hopNext = false;
+    st.round = 1; st.bombAt = 0; st.hopNext = false; st.wobbleNext = false; st.prevPct = 0;
     st.deck = build(); st.total = st.deck.filter(e => e.it).length;
     st.known = []; st.hist = []; st.again = new Map(); st.voice = null;
+    buildDots();
+  }
+  function buildDots() {
+    if (!st || !st.pDots) return;
+    st.pDots.innerHTML = '';
+    if (st.total < 2 || st.total > 16) return;
+    for (let i = 1; i < st.total; i++) {
+      st.pDots.append(h('span', { class: 'pm-dot', 'data-i': i, style: 'left:' + ((i / st.total) * 100) + '%' }));
+    }
   }
   function pickBarTheme() {
     if (magicMode || c.g.bar === 'off') return null;
@@ -108,60 +155,102 @@ function makeDeckGame(magicMode) {
     if (!st) return;
     if (st.fxTimers) { st.fxTimers.forEach(clearTimeout); st.fxTimers = []; }
     if (st.fxRaf) { cancelAnimationFrame(st.fxRaf); st.fxRaf = 0; }
+    st.fxUntil = 0;
     if (st.fx && st.fx.el) {
       const g2 = st.fx.el.getContext('2d');
       if (g2) { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, st.fx.el.width, st.fx.el.height); }
     }
+    if (st.pTrack) st.pTrack.querySelectorAll('.pm-puff').forEach(el => el.remove());
   }
   function sizeFx() {
     if (!st || !st.fx || !st.wrap) return;
     const r = st.wrap.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) st.fx.size(r.width, r.height);
   }
-  function celebrateBar() {
-    stopFx();
-    if (!st || !st.fx || !st.wrap) return;
-    sizeFx();
-    const fire = (fxX, fxY, count) => {
-      if (!st || !st.fx || !st.wrap) return;
-      const r = st.wrap.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      st.fx.size(r.width, r.height);
-      const x = r.width * fxX, y = r.height * fxY, u = Math.min(r.width, r.height);
-      st.fx.burst({ x, y, n: count, cols: PM_FX_COLS, sp: u * .72, up: u * .34, size: u * .022, life: 1.5, g: u * .8, shape: 'paper', drag: 1.3 });
-      st.fx.burst({ x, y, n: Math.round(count * .45), cols: ['#ffd23f', '#ffffff', '#ff8c1a'], sp: u * .52, up: u * .24, size: u * .028, life: 1.25, g: u * .45, shape: 'star', drag: 1.6 });
-    };
-    fire(.5, .28, 36);
-    st.fxTimers.push(setTimeout(() => fire(.22, .38, 26), 260));
-    st.fxTimers.push(setTimeout(() => fire(.78, .38, 26), 540));
-    const until = performance.now() + 2600;
+  function runFx(ms) {
+    if (!st || !st.fx) return;
+    st.fxUntil = Math.max(st.fxUntil || 0, performance.now() + ms);
+    if (st.fxRaf) return;
     let last = performance.now();
     const step = now => {
       if (!st || !st.fx) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
       st.fx.frame(dt);
-      if (now < until) st.fxRaf = requestAnimationFrame(step);
-      else { st.fx.frame(0.05); st.fxRaf = 0; }
+      if (now < st.fxUntil) st.fxRaf = requestAnimationFrame(step);
+      else { st.fx.frame(0.05); st.fxRaf = 0; st.fxUntil = 0; }
     };
     st.fxRaf = requestAnimationFrame(step);
   }
-  function updateBar(hop) {
+  function burstAtRunner(prevPct) {
+    if (!st || !st.fx || !st.wrap || !st.pRunner || !st.barTheme) return;
+    const wr = st.wrap.getBoundingClientRect();
+    const rr = st.pRunner.getBoundingClientRect();
+    if (wr.width <= 0 || wr.height <= 0) return;
+    sizeFx();
+    const x = rr.left - wr.left + rr.width * .4;
+    const y = rr.top - wr.top + rr.height * .55;
+    const u = Math.min(wr.width, wr.height);
+    st.fx.burst({ x, y, n: 12, cols: st.barTheme.cols || PM_FX_COLS, sp: u * .28, up: u * .14, size: u * .014, life: .75, g: u * .45, shape: 'dot', drag: 2.0 });
+    st.fx.burst({ x, y, n: 6, cols: ['#ffd23f', '#ffffff'], sp: u * .24, up: u * .12, size: u * .018, life: .65, g: u * .22, shape: 'star', drag: 1.9 });
+    runFx(950);
+    if (st.barTheme.puff && st.pTrack) {
+      const pf = h('img', { class: 'pm-puff', src: st.barTheme.puff, alt: '', style: 'left:' + (prevPct != null ? prevPct : 0) + '%', draggable: 'false' });
+      st.pTrack.append(pf);
+      setTimeout(() => pf.remove(), 700);
+    }
+  }
+  function wobbleRunner() {
+    if (!st || !st.pRunner) return;
+    st.pRunner.classList.remove('hop', 'wobble');
+    void st.pRunner.offsetWidth;
+    st.pRunner.classList.add('wobble');
+  }
+  function celebrateBar() {
+    stopFx();
+    if (!st || !st.fx || !st.wrap) return;
+    sizeFx();
+    const cols = (st.barTheme && st.barTheme.cols) || PM_FX_COLS;
+    const fire = (fxX, fxY, count, fw) => {
+      if (!st || !st.fx || !st.wrap) return;
+      const r = st.wrap.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      st.fx.size(r.width, r.height);
+      const x = r.width * fxX, y = r.height * fxY, u = Math.min(r.width, r.height);
+      if (fw) st.fx.firework(x, y, cols);
+      st.fx.burst({ x, y, n: count, cols: PM_FX_COLS, sp: u * .72, up: u * .34, size: u * .022, life: 1.5, g: u * .8, shape: 'paper', drag: 1.3 });
+      runFx(2800);
+    };
+    fire(.24, .28, 28, true);
+    st.fxTimers.push(setTimeout(() => fire(.76, .28, 28, true), 280));
+    st.fxTimers.push(setTimeout(() => fire(.5, .22, 34, true), 580));
+  }
+  function updateBar(hop, wobble) {
     if (!st || !st.prog) return;
     const total = st.total || 1, done = st.known.length;
     const pct = clamp((done / total) * 100, 0, 100);
+    const prevPct = st.prevPct || 0;
+    st.prevPct = pct;
     const isDone = done >= total && total > 0;
+    const isNear = !isDone && total > 1 && total - done <= 1;
     st.pNum.textContent = done + ' / ' + total;
     st.pFill.style.width = pct + '%';
     st.pRunner.style.left = pct + '%';
     st.prog.classList.toggle('done', isDone);
+    st.prog.classList.toggle('near', isNear);
     st.pRunner.classList.toggle('cheer', isDone);
+    if (st.pDots) {
+      st.pDots.querySelectorAll('.pm-dot').forEach(d => { d.classList.toggle('lit', +d.dataset.i <= done); });
+    }
     const pose = isDone ? 'cheer' : 'move';
     if (st.pPose !== pose) { st.pPose = pose; st.pRunnerImg.src = st.barTheme[pose]; }
     if (hop && !isDone) {
-      st.pRunner.classList.remove('hop');
+      st.pRunner.classList.remove('hop', 'wobble');
       void st.pRunner.offsetWidth;
       st.pRunner.classList.add('hop');
+      burstAtRunner(prevPct);
+    } else if (wobble && !isDone) {
+      wobbleRunner();
     }
   }
   /* ----- drawing ----- */
@@ -169,8 +258,9 @@ function makeDeckGame(magicMode) {
   function top() {
     const left = st.deck.filter(e => e.it).length;
     $('#g-progress').textContent = magicMode ? 'Round ' + st.round : left + ' to go · ' + st.known.length + ' known';
-    const hop = !!st.hopNext; st.hopNext = false;
-    updateBar(hop);
+    const hop = !!st.hopNext, wob = !!st.wobbleNext;
+    st.hopNext = false; st.wobbleNext = false;
+    updateBar(hop, wob);
   }
   function wordCard(e) {
     const it = e.it, p = hasPic(it), mode = p ? c.g.show : 'word';
@@ -346,7 +436,7 @@ function makeDeckGame(magicMode) {
     st.hist.push({ k: kind, e, voice: st.voice });
     st.voice = null;
     if (kind === 'again') {
-      st.deck.push(e); st.again.set(e.it.id, (st.again.get(e.it.id) || 0) + 1); c.sfx('swish');
+      st.deck.push(e); st.again.set(e.it.id, (st.again.get(e.it.id) || 0) + 1); st.wobbleNext = true; c.sfx('swish');
       fly(card, 'l', 0, drag);
     } else {
       st.known.push(e); st.hopNext = true; c.sfx(st.deck.some(x => x.it) ? 'place' : 'correct');
@@ -375,15 +465,23 @@ function makeDeckGame(magicMode) {
   function finished() {
     st.card = null; st.btns.replaceChildren();
     const n = st.known.length;
-    updateBar(false);
-    st.area.append(h('div', { class: 'pm-done' },
-      st.barTheme && h('div', { class: 'pm-done-hero' }, h('img', { src: st.barTheme.cheer, alt: '', draggable: 'false' })),
-      h('h2', null, 'All done!'),
-      h('p', null, n ? 'The class knows all ' + plural(n, 'word') + '.' : 'No cards left.'),
-      h('div', { class: 'pm-btns' },
-        h('button', { class: 'g-btn', onclick: () => act('undo') }, 'Undo'),
-        h('button', { class: 'g-btn', onclick: () => { reset(); show(); } }, 'Play again'),
-        h('button', { class: 'g-btn pri', onclick: done } , 'Finish'))));
+    updateBar(false, false);
+    const bt = st.barTheme;
+    const btns = h('div', { class: 'pm-btns' },
+      h('button', { class: 'g-btn', onclick: () => act('undo') }, 'Undo'),
+      h('button', { class: 'g-btn', onclick: () => { reset(); show(); } }, 'Play again'),
+      h('button', { class: 'g-btn pri', onclick: done }, 'Finish'));
+    const msg = n ? 'The class knows all ' + plural(n, 'word') + '.' : 'No cards left.';
+    if (bt) {
+      st.area.append(h('div', { class: 'pm-done scenic', style: 'background-image:url(' + bt.endBg + ')' },
+        h('div', { class: 'pm-done-cast' },
+          h('div', { class: 'pm-done-side' }, h('img', { src: bt.friends[0], alt: '', draggable: 'false' })),
+          h('div', { class: 'pm-done-hero' }, h('img', { src: bt.cheer, alt: '', draggable: 'false' })),
+          h('div', { class: 'pm-done-side' }, h('img', { src: bt.friends[1], alt: '', draggable: 'false' }))),
+        h('div', { class: 'pm-done-card' }, h('h2', null, 'All done!'), h('p', null, msg), btns)));
+    } else {
+      st.area.append(h('div', { class: 'pm-done' }, h('h2', null, 'All done!'), h('p', null, msg), btns));
+    }
     celebrateBar();
     c.sfx('win');
   }
@@ -424,17 +522,25 @@ function makeDeckGame(magicMode) {
   return Object.assign(game, {
     allItems: true, noTimer: true, noScore: true, listAnswered: true,
     init(ctx) {
-      c = ctx; st = { token: 0, busy: false, card: null, barTheme: pickBarTheme(), fx: null, fxRaf: 0, fxTimers: [], hopNext: false, pPose: 'move' };
+      c = ctx; st = { token: 0, busy: false, card: null, barTheme: pickBarTheme(), fx: null, fxRaf: 0, fxUntil: 0, fxTimers: [], hopNext: false, wobbleNext: false, prevPct: 0, pPose: 'move' };
       st.area = h('div', { class: 'pm-area' });
       st.btns = h('div', { class: 'pm-btns' });
       st.wrap = h('div', { class: 'pm-wrap' }, st.area, st.btns);
       if (st.barTheme) {
         st.pNum = h('div', { class: 'pm-pnum' }, '0 / 0');
         st.pFill = h('div', { class: 'pm-fill' });
+        st.pDots = h('div', { class: 'pm-dots' });
         st.pRunnerImg = h('img', { src: st.barTheme.move, alt: '', draggable: 'false' });
         st.pRunner = h('div', { class: 'pm-runner' }, st.pRunnerImg);
+        st.pTrack = h('div', { class: 'pm-track' }, st.pFill, st.pDots, st.pRunner);
         st.pGoal = h('div', { class: 'pm-goal' }, h('img', { src: st.barTheme.goal, alt: '', draggable: 'false' }));
-        st.prog = h('div', { class: 'pm-prog ' + st.barTheme.cls }, st.pNum, h('div', { class: 'pm-track' }, st.pFill, st.pRunner), st.pGoal);
+        st.prog = h('div', { class: 'pm-prog ' + st.barTheme.cls, style: 'background-image:url(' + st.barTheme.barBg + ')' },
+          st.barTheme.snow && h('div', { class: 'pm-snow' },
+            [6, 18, 31, 44, 57, 69, 82, 93].map((lx, i) => {
+              const sz = 4 + (i % 3) * 1.5;
+              return h('span', { class: 'pm-flake', style: 'left:' + lx + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (3.2 + (i % 4) * .65) + 's;animation-delay:-' + (i * .45) + 's' });
+            })),
+          st.pNum, st.pTrack, st.pGoal);
         st.wrap.prepend(st.prog);
         st.fx = makeParticles(st.wrap);
       }
