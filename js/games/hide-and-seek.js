@@ -44,7 +44,7 @@ const JM_ART = {
   'sym-bear': 'pics/jungle-madness/sym-bear.webp',
   'sym-rabbit': 'pics/jungle-madness/sym-rabbit.webp'
 };
-const JmAudio = makeGameAudio('jungle', { jungle: [0, 30] });
+const JmAudio = makeGameAudio('jungle', { jungle: [0, 21.95] });
 
 Games.register((() => {
   let c = null, st = null, T = null;
@@ -62,9 +62,9 @@ Games.register((() => {
   const JM_COLS = ['#facc15', '#22c55e', '#38bdf8', '#fb923c', '#f472b6', '#fef08a'];
   const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
-  const JM_HAS_SOUNDS = false;   // Flip to true once sounds/jungle/*.mp3 are added
-  const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'];
-  const sfxPlay = (name) => { if (JM_HAS_SOUNDS) JmAudio.play(name); };
+  const JM_HAS_SOUNDS = true;
+  const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'].concat(JM_ANIMALS.map(a => 'ani-' + a));
+  const sfxPlay = (name, gain) => { if (JM_HAS_SOUNDS) JmAudio.play(name, gain); };
 
   function layout() {
     if (!st || !st.cards.length) return;
@@ -145,7 +145,7 @@ Games.register((() => {
     const img = h('img', { src: JM_ART['kerfuffle-1'], alt: '' });
     cloud.append(img);
     st.fxLayer.append(cloud);
-    c.sfx('pop'); sfxPlay('kerfuffle');
+    if (JM_HAS_SOUNDS) sfxPlay('kerfuffle'); else c.sfx('pop');
     const dur = ms || 1150;
     let tick = 0;
     const iv = setInterval(() => {
@@ -210,7 +210,14 @@ Games.register((() => {
 
     // Beat 1: animals run left -> right, zookeeper chases right behind them, all exit off-screen right
     setMsg('Whoa! The animals escaped!');
-    sfxPlay('chase'); c.sfx('bounce');
+    sfxPlay('chase'); if (!JM_HAS_SOUNDS) c.sfx('bounce');
+    const stride = Math.max(1, Math.ceil(pack.length / 4));
+    const beat1Idx = [];
+    for (let i = 0; i < pack.length; i += stride) {
+      beat1Idx.push(i);
+      const ani = pack[i];
+      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.85); }, i * step + 240);
+    }
     const b1 = pack.map((a, i) => {
       const y = clampY(midY + ((i % 3) - 1) * laneGap);
       const el = h('img', {
@@ -237,7 +244,12 @@ Games.register((() => {
     await wait(220);
     if (!alive()) return;
     setMsg('Shh! Here they come back!');
-    c.sfx('bounce');
+    if (!JM_HAS_SOUNDS) c.sfx('bounce');
+    const unused = pack.filter((_, i) => !beat1Idx.includes(i));
+    const retCries = (unused.length ? unused : pack).slice(0, 2);
+    retCries.forEach((ani, k) => {
+      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.8); }, 140 + k * 340);
+    });
     const [cx, cy] = spotIn(st.area, st.stageEl);
     const retStep = 65, retMs = 850;
     const b2 = pack.map((a, i) => {
@@ -475,7 +487,7 @@ Games.register((() => {
     clearInterval(st.hintIv);
     c.stopClock();
     sfxPlay('breakout');
-    c.sfx('win');
+    if (!JM_HAS_SOUNDS) c.sfx('win');
     setMsg('Breakout! All the animals escaped!');
 
     // Shake and burst open the cage
@@ -513,6 +525,9 @@ Games.register((() => {
       p.el.style.left = p.tx + 'px'; p.el.style.top = p.ty + 'px';
       p.el.style.transform = 'translate(-50%,-50%) scale(1)';
     });
+    st.animals.slice(0, 3).forEach((ani, k) => {
+      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.85); }, 180 + k * 340);
+    });
     c.later(() => {
       if (!alive()) return;
       party.forEach(p => p.el.classList.add('dance'));
@@ -530,7 +545,7 @@ Games.register((() => {
       if (!alive()) return;
       st.keeperImg.style.visibility = 'hidden';
       st.fxLayer.append(bigKeeper);
-      c.sfx('wrong');
+      if (JM_HAS_SOUNDS) sfxPlay('wrong-animal', 0.85); else c.sfx('wrong');
       if (st.particles) {
         st.particles.firework(W * 0.22, H * 0.28, JM_COLS);
         st.particles.firework(W * 0.56, H * 0.26, JM_COLS);
@@ -551,15 +566,21 @@ Games.register((() => {
     if (!st || st.busy || card.open || st.ended) return;
     card.open = true;
     card.el.classList.add('open');
-    sfxPlay('flip');
+    sfxPlay('flip', 0.65);
 
     if (card.animal === st.target) {
       // Found the target!
       st.busy = true;
       clearInterval(st.hintIv);
       card.el.classList.add('hit');
+      const my = st.token, alive = () => st && st.token === my;
       c.record(card.it, true);
-      c.sfx('correct'); sfxPlay('caught');
+      if (JM_HAS_SOUNDS) {
+        sfxPlay('ani-' + card.animal);
+        c.later(() => { if (alive()) sfxPlay('caught'); }, 320);
+      } else {
+        c.sfx('correct');
+      }
       setKeeper('cheer');
       setMsg('Yes! You found ' + JM_NAMES[st.target] + '!');
       if (T) T.add(T.turn, 1);
@@ -567,7 +588,6 @@ Games.register((() => {
       if (st.particles) {
         st.particles.burst({ x: cx, y: cy, n: 26, cols: JM_COLS, sp: Math.min(st.stageEl.clientWidth, st.stageEl.clientHeight) * 0.45, size: 11, life: 1.0, g: 240, shape: 'star', drag: 1.8 });
       }
-      const my = st.token, alive = () => st && st.token === my;
       const caughtAnimal = st.target;
       st.caught.push(caughtAnimal);
       fillSlot(st.ti, caughtAnimal);
@@ -585,14 +605,14 @@ Games.register((() => {
     } else if (card.animal) {
       // Wrong animal — stays alive on the card!
       card.el.classList.add('other-hit');
-      c.sfx('wrong'); sfxPlay('wrong-animal');
+      if (JM_HAS_SOUNDS) sfxPlay('ani-' + card.animal); else c.sfx('wrong');
       flashKeeper('oops', 'look', 1100);
       setMsg('That’s ' + JM_NAMES[card.animal] + '! Keep looking for ' + JM_NAMES[st.target] + '!');
       if (T) T.nextTurn();
     } else {
       // Funny left-behind symbol from a previously caught animal
       card.el.classList.add('sym-miss');
-      c.sfx('wrong'); sfxPlay('wrong-animal');
+      if (JM_HAS_SOUNDS) sfxPlay('wrong-animal'); else c.sfx('wrong');
       flashKeeper('oops', 'look', 1100);
       setMsg(JM_SYMS[card.sym] + ' Try another card!');
       if (T) T.nextTurn();
