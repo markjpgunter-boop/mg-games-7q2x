@@ -39,7 +39,11 @@ const BOSS_ART = (() => {
     // the heroes and the kind endings (16 Dec 2026): ph- pirate child, nh- New Year child, x- two characters together, w2- Mr Wobble with both eyes painted
     ...'ready throw duck jump cheer fish cheese worried coin wave'.split(' ').map(k => 'ph-' + k), ...'ready throw duck jump cheer mikan mochi worried brush wave'.split(' ').map(k => 'nh-' + k),
     'g-touched', 'g-coin', 'g-share', 'g-pdance', 'g-shy', 'x-gcoin', 'x-highfive', 'i-chestopen', 'x-weye', 'x-whigh', 'therm-0w',
-    ...'amazed happy laugh dance shy bags'.split(' ').map(k => 'w2-' + k)].forEach(k => { o[k] = P + k + '.webp'; });
+    ...'amazed happy laugh dance shy bags'.split(' ').map(k => 'w2-' + k),
+    // weapon combo pictures (20 Dec 2026)
+    'c-g-monkeys', 'c-g-splash', 'c-g-foodfight', 'c-g-tickle',
+    'c-f-tree', 'c-f-mug', 'c-f-melt', 'c-f-dance',
+    'c-w-stack', 'c-w-face', 'c-w-festival', 'c-w-sky'].forEach(k => { o[k] = P + k + '.webp'; });
   ['h-ready', 'h-throw', 'h-duck', 'h-jump', 'h-cheer', 'h-snow', 'h-mud', 'h-worried', 'h-wave', 'h-jumper', 'p-drip', 'p-shy', 'p-jumperopen', 'p-surprised', 'x-pullover',
     'heart-ice', 'heart-crack', 'heart-warm', 'therm-0', 'therm-1', 'therm-2', 'therm-3', 'star'].forEach(k => { o[k] = 'pics/party/' + k + '.webp'; });   // shared with the Christmas party page
   return o;
@@ -56,7 +60,8 @@ const BOSSES = {
       wind: ['g-rwind', .99], throw: ['g-rthrow', .96], cross1: ['g-cross1', 1], cross2: ['g-cross2', 1], red1: ['g-red1', .99], red2: ['g-red2', 1], mad1: ['g-mad1', 1], mad2: ['g-mad2', 1.08], cool: ['g-cool', 1],
       wet: ['g-wet', 1.03], tickle: ['g-tickle', 1.04], jelly: ['g-jelly', 1.14], spaghetti: ['g-spaghetti', 1.12], crabs: ['g-crabs', 1.02], gum: ['g-gum', 1.03], monkeys: ['g-monkeys', 1.08], whale: ['g-whale', .84], sneeze: ['g-sneeze', 1.02],
       slip: ['g-slip', 1.04], pie: ['g-pie', 1], dizzy: ['g-dizzy', 1.06], hide: ['g-hide', 1], run: ['g-run', 1],
-      touched: ['g-touched', 1], coin: ['g-coin', 1], share: ['g-share', .94], pdance: ['g-pdance', 1], shy: ['g-shy', .98]
+      touched: ['g-touched', 1], coin: ['g-coin', 1], share: ['g-share', .94], pdance: ['g-pdance', 1], shy: ['g-shy', .98],
+      c_monkeys: ['c-g-monkeys', 1.06], c_splash: ['c-g-splash', 1.08], c_foodfight: ['c-g-foodfight', 1.06], c_tickle: ['c-g-tickle', 1.06]
     },
     attacks: {
       safe: [
@@ -97,10 +102,10 @@ const BOSSES = {
       kind1: 'Arrr... you\'re sharing with me? Nobody ever shared with me before!', kind2: 'Shiver me timbers! Sharing is better than keeping it all!'
     },
     combos: [
-      { id: 'g-monkeys', pair: ['banana', 'monkeys'], name: 'Monkey slip!', pose: 'monkeys', say: 'Arrr! Slipping on bananas while monkeys steal my hat!', pic: '' },
-      { id: 'g-splash', pair: ['balloon', 'whale'], name: 'Tidal wave!', pose: 'whale', say: 'Glub, glub! A giant pirate splash!', pic: '' },
-      { id: 'g-foodfight', pair: ['pie', 'spaghetti'], name: 'Food fight!', pose: 'spaghetti', say: 'Arrr! Pie AND spaghetti? What a pirate mess!', pic: '' },
-      { id: 'g-tickle', pair: ['feather', 'octopus'], name: 'Eight-arm tickle!', pose: 'tickle', say: 'Har har, hee hee! Eight arms and a feather! Stop!', pic: '' }
+      { id: 'g-monkeys', pair: ['banana', 'monkeys'], name: 'Monkey slip!', pose: 'c_monkeys', say: 'Arrr! Slipping on bananas while monkeys steal my hat!', pic: 'c-g-monkeys' },
+      { id: 'g-splash', pair: ['balloon', 'whale'], name: 'Tidal wave!', pose: 'c_splash', say: 'Glub, glub! A giant pirate splash!', pic: 'c-g-splash' },
+      { id: 'g-foodfight', pair: ['pie', 'spaghetti'], name: 'Food fight!', pose: 'c_foodfight', say: 'Arrr! Pie AND spaghetti? What a pirate mess!', pic: 'c-g-foodfight' },
+      { id: 'g-tickle', pair: ['feather', 'octopus'], name: 'Eight-arm tickle!', pose: 'c_tickle', say: 'Har har, hee hee! Eight arms and a feather! Stop!', pic: 'c-g-tickle' }
     ]
   },
   snow: {
@@ -111,7 +116,8 @@ const BOSSES = {
       wind: ['f-rwind', .99], throw: ['f-rthrow', .98], cross1: ['f-cross1', 1], cross2: ['f-cross2', 1], red1: ['f-red1', 1], red2: ['f-red2', 1.01], mad1: ['f-mad1', 1.01], mad2: ['f-mad2', 1.07], cool: ['f-cool', 1],
       marshmallow: ['f-marshmallow', 1], tinsel: ['f-tinsel', 1], earmuffs: ['f-earmuffs', 1], pudding: ['f-pudding', 1.12], hairdryer: ['f-hairdryer', 1.05], gingerbread: ['f-gingerbread', 1.03], penguins: ['f-penguins', .92], sleigh: ['f-sleigh', .86], bearhug: ['f-bearhug', 1.04],
       cocoa: ['f-cocoa', 1], jumper: ['f-jumper', 1.02], dizzy: ['f-dizzy', 1.04], hide: ['f-hide', .8], run: ['f-run', .98],
-      drip: ['p-drip', 1], shy: ['p-shy', 1], jumperopen: ['p-jumperopen', 1], surprised: ['p-surprised', 1]
+      drip: ['p-drip', 1], shy: ['p-shy', 1], jumperopen: ['p-jumperopen', 1], surprised: ['p-surprised', 1],
+      c_tree: ['c-f-tree', 1.06], c_mug: ['c-f-mug', 1.02], c_melt: ['c-f-melt', 1.04], c_dance: ['c-f-dance', 1.06]
     },
     attacks: {
       safe: [
@@ -149,10 +155,10 @@ const BOSSES = {
       kind1: 'My heart feels... warm. Maybe Christmas is... fun!'   // recorded for the party page (eleven_multilingual_v2)
     },
     combos: [
-      { id: 'f-tree', pair: ['tinsel', 'jumper'], name: 'Christmas tree!', pose: 'tinsel', say: 'Oh no! Now I look like a giant Christmas tree!', pic: '' },
-      { id: 'f-mug', pair: ['cocoa', 'marshmallow'], name: 'Giant cocoa mug!', pose: 'cocoa', say: 'Hot cocoa AND marshmallows? Hey, this is actually cosy!', pic: '' },
-      { id: 'f-melt', pair: ['snowball', 'hairdryer'], name: 'Snow splash!', pose: 'drip', say: 'Hey! You melted my snowball right on my head!', pic: '' },
-      { id: 'f-dance', pair: ['bells', 'reindeer'], name: 'Reindeer dance!', pose: 'squirm', say: 'Too jolly! Stop making me dance, reindeer!', pic: '' }
+      { id: 'f-tree', pair: ['tinsel', 'jumper'], name: 'Christmas tree!', pose: 'c_tree', say: 'Oh no! Now I look like a giant Christmas tree!', pic: 'c-f-tree' },
+      { id: 'f-mug', pair: ['cocoa', 'marshmallow'], name: 'Giant cocoa mug!', pose: 'c_mug', say: 'Hot cocoa AND marshmallows? Hey, this is actually cosy!', pic: 'c-f-mug' },
+      { id: 'f-melt', pair: ['snowball', 'hairdryer'], name: 'Snow splash!', pose: 'c_melt', say: 'Hey! You melted my snowball right on my head!', pic: 'c-f-melt' },
+      { id: 'f-dance', pair: ['bells', 'reindeer'], name: 'Reindeer dance!', pose: 'c_dance', say: 'Too jolly! Stop making me dance, reindeer!', pic: 'c-f-dance' }
     ]
   },
   /* Mr Wobble (15 Dec 2026): a red daruma at a New Year shrine. One eye painted; when the class wins, they paint the other.
@@ -166,7 +172,8 @@ const BOSSES = {
       mochi: ['w-mochi', .87], kite: ['w-kite', .93], fortune: ['w-fortune', .85], brush: ['w-brush', .86], kagami: ['w-kagami', .97], inked: ['w-inked', .87], osechi: ['w-osechi', .94],
       fukuwarai: ['w-fukuwarai', .87], lion: ['w-lion', 1.03], cats: ['w-cats', 1.01], hawk: ['w-hawk', 1.04], drum: ['w-drum', .84], sheep: ['w-sheep', .72],
       dizzy: ['w-dizzy', .92], hide: ['w-hide', .98], run: ['w-run', .84],
-      amazed: ['w2-amazed', .86], happy2: ['w2-happy', .86], laugh2: ['w2-laugh', .86], dance2: ['w2-dance', .86], shy2: ['w2-shy', .86], bags: ['w2-bags', .92]
+      amazed: ['w2-amazed', .86], happy2: ['w2-happy', .86], laugh2: ['w2-laugh', .86], dance2: ['w2-dance', .86], shy2: ['w2-shy', .86], bags: ['w2-bags', .92],
+      c_stack: ['c-w-stack', 1.04], c_face: ['c-w-face', .95], c_festival: ['c-w-festival', 1.04], c_sky: ['c-w-sky', 1.06]
     },
     attacks: {
       safe: [
@@ -205,10 +212,10 @@ const BOSSES = {
       kind1: 'Huh? You\'re painting my other eye?', kind2: 'Wibble wobble! I can see with both eyes! My wish came true! I wished for lots of friends!'
     },
     combos: [
-      { id: 'w-stack', pair: ['mochi', 'kagami'], name: 'Mochi tower!', pose: 'kagami', say: 'Wibble wobble! I\'m a giant New Year mochi stack!', pic: '' },
-      { id: 'w-face', pair: ['brush', 'fukuwarai'], name: 'Silly face!', pose: 'fukuwarai', say: 'Hey! Stop painting a funny face on me!', pic: '' },
-      { id: 'w-festival', pair: ['drum', 'lion'], name: 'Festival dance!', pose: 'lion', say: 'Boom, boom! The lion won\'t stop dancing with me!', pic: '' },
-      { id: 'w-sky', pair: ['kite', 'hawk'], name: 'Kite flight!', pose: 'hawk', say: 'Wibble wobble! Put me down, hawk! I\'m flying!', pic: '' }
+      { id: 'w-stack', pair: ['mochi', 'kagami'], name: 'Mochi tower!', pose: 'c_stack', say: 'Wibble wobble! I\'m a giant New Year mochi stack!', pic: 'c-w-stack' },
+      { id: 'w-face', pair: ['brush', 'fukuwarai'], name: 'Silly face!', pose: 'c_face', say: 'Hey! Stop painting a funny face on me!', pic: 'c-w-face' },
+      { id: 'w-festival', pair: ['drum', 'lion'], name: 'Festival dance!', pose: 'c_festival', say: 'Boom, boom! The lion won\'t stop dancing with me!', pic: 'c-w-festival' },
+      { id: 'w-sky', pair: ['kite', 'hawk'], name: 'Kite flight!', pose: 'c_sky', say: 'Wibble wobble! Put me down, hawk! I\'m flying!', pic: 'c-w-sky' }
     ]
   }
 };
@@ -672,7 +679,7 @@ Games.register((() => {
     const banner = h('div', { class: 'bb-cbanner' }, sparkleSvg(), h('span', null, 'Combo!'), h('b', null, combo.name), h('em', null, '+2'));
     const pop = h('div', { class: 'bb-combo-pop' },
       isNew && h('span', { class: 'bb-cnew' }, 'New sticker!'),
-      combo.pic ? img(combo.pic, 'bb-cpop-full') : h('div', { class: 'bb-cpop-pair' }, wA && img(wA.attack.pic), h('b', null, '+'), wB && img(wB.attack.pic)));
+      h('div', { class: 'bb-cpop-pair' }, wA && img(wA.attack.pic), h('b', null, '+'), wB && img(wB.attack.pic)));
     st.scene.append(banner, pop);
     BossFx.play('sparkle', 1.4); BossAudio.play('super', 1.3);
     burst(BX, BY, 24, ['#ffd23f', '#ffffff', '#ff8c1a', '#4cc9f0']);
