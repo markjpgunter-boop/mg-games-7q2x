@@ -61,8 +61,8 @@ const PM_BAR_THEMES = {
     endBg: 'pics/snowy-village/bg-village.webp',
     move: 'pics/snowy-village/sleigh.webp',
     cheer: 'pics/party/s-cheer.webp',
-    goal: 'pics/party/pile-full.webp',
-    friends: ['pics/snowy-village/elf.webp', 'pics/party/pile-full.webp'],
+    goal: 'pics/snowy-village/present.webp',
+    friends: ['pics/snowy-village/elf.webp', 'pics/snowy-village/stocking.webp'],
     cols: ['#ffd23f', '#ffffff', '#aee4ff', '#ef476f'],
     snow: true,
     sfx: 'sounds/party/kidscheer.mp3'
@@ -316,6 +316,21 @@ function makeDeckGame(magicMode) {
     st.fxTimers.push(setTimeout(() => fire(.76, .28, 28, true), 280));
     st.fxTimers.push(setTimeout(() => fire(.5, .22, 34, true), 580));
   }
+  function halfStarSvg() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('class', 'pm-half-star');
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.2l-5.9 3.1 1.2-6.6-4.8-4.6 6.6-.9z');
+    p.setAttribute('fill', 'var(--hf-star)');
+    p.setAttribute('stroke', 'var(--hf-bdr)');
+    p.setAttribute('stroke-width', '2');
+    p.setAttribute('stroke-linejoin', 'round');
+    s.append(p);
+    return s;
+  }
   function updateBar(hop, wobble) {
     if (!st || !st.prog) return;
     const total = st.total || 1, done = st.known.length;
@@ -344,9 +359,14 @@ function makeDeckGame(magicMode) {
       burstAtRunner(prevPct, true);
       c.sfx('magic');
       st.wrap.querySelectorAll('.pm-half').forEach(el => el.remove());
-      const badge = h('div', { class: 'pm-half' }, 'Halfway!');
+      const badge = h('div', { class: 'pm-half ' + st.barTheme.cls },
+        h('div', { class: 'pm-half-pic' }, h('img', { src: st.barTheme.cheer, alt: '', draggable: 'false' })),
+        h('div', { class: 'pm-half-txt' },
+          h('div', { class: 'pm-half-title' }, 'Halfway there!'),
+          h('div', { class: 'pm-half-sub' }, 'Keep going!')),
+        halfStarSvg());
       st.wrap.append(badge);
-      c.later(() => badge.remove(), 1400);
+      c.later(() => badge.remove(), 1750);
     } else if (hop && !isDone) {
       st.pRunner.classList.remove('hop', 'wobble', 'spin');
       void st.pRunner.offsetWidth;
