@@ -1015,5 +1015,17 @@
   "lily|Order time!": "lily-gate-order",
   "lily|Parrot talk!": "lily-gate-reply",
   "lily|Overheard!": "lily-gate-over",
-  "lily|Which picture?": "lily-gate-pic"
+  "lily|Which picture?": "lily-gate-pic",
+  "pirate|Arrr! Slipping on bananas while monkeys steal my hat!": "bb-pirate-combo-monkeys",
+  "pirate|Glub, glub! A giant pirate splash!": "bb-pirate-combo-splash",
+  "pirate|Arrr! Pie AND spaghetti? What a pirate mess!": "bb-pirate-combo-foodfight",
+  "pirate|Har har, hee hee! Eight arms and a feather! Stop!": "bb-pirate-combo-tickle",
+  "frost|Oh no! Now I look like a giant Christmas tree!": "bb-frost-combo-tree",
+  "frost|Hot cocoa AND marshmallows? Hey, this is actually cosy!": "bb-frost-combo-mug",
+  "frost|Hey! You melted my snowball right on my head!": "bb-frost-combo-melt",
+  "frost|Too jolly! Stop making me dance, reindeer!": "bb-frost-combo-dance",
+  "wobble|Wibble wobble! I'm a giant New Year mochi stack!": "bb-wobble-combo-stack",
+  "wobble|Hey! Stop painting a funny face on me!": "bb-wobble-combo-face",
+  "wobble|Boom, boom! The lion won't stop dancing with me!": "bb-wobble-combo-festival",
+  "wobble|Wibble wobble! Put me down, hawk! I'm flying!": "bb-wobble-combo-sky"
 }
