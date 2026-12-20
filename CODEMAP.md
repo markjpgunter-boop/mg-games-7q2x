@@ -257,7 +257,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` (map, treasures, characters, plus `TH_SNOW` question-skin & clue art: `bg-village.webp`, `mug-hot/warm/cold.webp`, `bauble-red/green/blue/gold.webp`, `holly.webp`, `wood-sign.webp`) · `cafe/` (scenes and customers) ·
 `birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
-`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `jungle-madness/` (35 WebPs: clearing, zookeeper poses, cages, kerfuffle clouds, 12 animals, 12 symbols) · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `jungle-madness/` (47 WebPs: clearing, zookeeper poses, cages, kerfuffle clouds, 12 animals, 12 running poses, 12 symbols) · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
 `PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`, `JM_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
 Add any new picture table to its list.

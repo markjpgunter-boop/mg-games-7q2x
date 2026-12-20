@@ -42,7 +42,19 @@ const JM_ART = {
   'sym-gorilla': 'pics/jungle-madness/sym-gorilla.webp',
   'sym-elephant': 'pics/jungle-madness/sym-elephant.webp',
   'sym-bear': 'pics/jungle-madness/sym-bear.webp',
-  'sym-rabbit': 'pics/jungle-madness/sym-rabbit.webp'
+  'sym-rabbit': 'pics/jungle-madness/sym-rabbit.webp',
+  'run-giraffe': 'pics/jungle-madness/run-giraffe.webp',
+  'run-tiger': 'pics/jungle-madness/run-tiger.webp',
+  'run-lion': 'pics/jungle-madness/run-lion.webp',
+  'run-hippo': 'pics/jungle-madness/run-hippo.webp',
+  'run-monkey': 'pics/jungle-madness/run-monkey.webp',
+  'run-panda': 'pics/jungle-madness/run-panda.webp',
+  'run-alligator': 'pics/jungle-madness/run-alligator.webp',
+  'run-zebra': 'pics/jungle-madness/run-zebra.webp',
+  'run-gorilla': 'pics/jungle-madness/run-gorilla.webp',
+  'run-elephant': 'pics/jungle-madness/run-elephant.webp',
+  'run-bear': 'pics/jungle-madness/run-bear.webp',
+  'run-rabbit': 'pics/jungle-madness/run-rabbit.webp'
 };
 const JmAudio = makeGameAudio('jungle', { jungle: [0, 21.95] });
 
