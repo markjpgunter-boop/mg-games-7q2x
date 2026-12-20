@@ -66,7 +66,23 @@ const JM_ART = {
   'silly-gorilla': 'pics/jungle-madness/silly-gorilla.webp',
   'silly-elephant': 'pics/jungle-madness/silly-elephant.webp',
   'silly-bear': 'pics/jungle-madness/silly-bear.webp',
-  'silly-rabbit': 'pics/jungle-madness/silly-rabbit.webp'
+  'silly-rabbit': 'pics/jungle-madness/silly-rabbit.webp',
+  'silly-giraffe-2': 'pics/jungle-madness/silly-giraffe-2.webp',
+  'silly-giraffe-3': 'pics/jungle-madness/silly-giraffe-3.webp',
+  'silly-tiger-2': 'pics/jungle-madness/silly-tiger-2.webp',
+  'silly-tiger-3': 'pics/jungle-madness/silly-tiger-3.webp',
+  'silly-lion-2': 'pics/jungle-madness/silly-lion-2.webp',
+  'silly-lion-3': 'pics/jungle-madness/silly-lion-3.webp',
+  'silly-hippo-2': 'pics/jungle-madness/silly-hippo-2.webp',
+  'silly-hippo-3': 'pics/jungle-madness/silly-hippo-3.webp',
+  'silly-monkey-2': 'pics/jungle-madness/silly-monkey-2.webp',
+  'silly-panda-2': 'pics/jungle-madness/silly-panda-2.webp',
+  'silly-alligator-2': 'pics/jungle-madness/silly-alligator-2.webp',
+  'silly-zebra-2': 'pics/jungle-madness/silly-zebra-2.webp',
+  'silly-gorilla-2': 'pics/jungle-madness/silly-gorilla-2.webp',
+  'silly-elephant-2': 'pics/jungle-madness/silly-elephant-2.webp',
+  'silly-bear-2': 'pics/jungle-madness/silly-bear-2.webp',
+  'silly-rabbit-2': 'pics/jungle-madness/silly-rabbit-2.webp'
 };
 const JmAudio = makeGameAudio('jungle', { jungle: [0, 21.95] });
 
@@ -99,12 +115,51 @@ Games.register((() => {
     alligator: { hops: 6, hopH: 7,  dur: 0.96, sqX: 1.06, sqY: 0.94, lean: 4, dust: 3 },
     keeper:    { hops: 5, hopH: 24, dur: 0.98, sqX: 1.06, sqY: 0.93, lean: 8, dust: 5 }
   };
+  const JM_SILLY = {
+    giraffe:   [{ key: 'silly-giraffe', act: 'act-shower' },   { key: 'silly-giraffe-2', act: 'act-sleep' },  { key: 'silly-giraffe-3', act: 'act-read' }],
+    tiger:     [{ key: 'silly-tiger', act: 'act-toilet' },     { key: 'silly-tiger-2', act: 'act-cook' },     { key: 'silly-tiger-3', act: 'act-brush' }],
+    lion:      [{ key: 'silly-lion', act: 'act-read' },        { key: 'silly-lion-2', act: 'act-shower' },    { key: 'silly-lion-3', act: 'act-music' }],
+    hippo:     [{ key: 'silly-hippo', act: 'act-ballet' },     { key: 'silly-hippo-2', act: 'act-toilet' },   { key: 'silly-hippo-3', act: 'act-slurp' }],
+    monkey:    [{ key: 'silly-monkey', act: 'act-slurp' },     { key: 'silly-monkey-2', act: 'act-magic' }],
+    panda:     [{ key: 'silly-panda', act: 'act-sleep' },      { key: 'silly-panda-2', act: 'act-ballet' }],
+    alligator: [{ key: 'silly-alligator', act: 'act-brush' },  { key: 'silly-alligator-2', act: 'act-shower' }],
+    zebra:     [{ key: 'silly-zebra', act: 'act-paint' },      { key: 'silly-zebra-2', act: 'act-read' }],
+    gorilla:   [{ key: 'silly-gorilla', act: 'act-music' },    { key: 'silly-gorilla-2', act: 'act-toilet' }],
+    elephant:  [{ key: 'silly-elephant', act: 'act-bike' },    { key: 'silly-elephant-2', act: 'act-sleep' }],
+    bear:      [{ key: 'silly-bear', act: 'act-cook' },        { key: 'silly-bear-2', act: 'act-slurp' }],
+    rabbit:    [{ key: 'silly-rabbit', act: 'act-magic' },     { key: 'silly-rabbit-2', act: 'act-brush' }]
+  };
+  let sillyBag = {}, sillyLast = {};
+  try {
+    sillyBag = JSON.parse(localStorage.getItem('wg.jmSillyBag') || '{}') || {};
+    sillyLast = JSON.parse(localStorage.getItem('wg.jmSillyLast') || '{}') || {};
+  } catch (e) { sillyBag = {}; sillyLast = {}; }
+  /** Return the next funny pose for an animal from a shuffled bag (no back-to-back repeats). */
+  function nextSilly(a) {
+    const list = JM_SILLY[a];
+    if (!list || !list.length) return { key: a, act: null };
+    const valid = list.map(x => x.key);
+    let q = Array.isArray(sillyBag[a]) ? sillyBag[a].filter(k => valid.includes(k)) : [];
+    if (!q.length) {
+      q = shuffle(valid.slice());
+      if (q.length > 1 && q[0] === sillyLast[a]) [q[0], q[1]] = [q[1], q[0]];
+    }
+    const key = q.shift();
+    sillyBag[a] = q;
+    sillyLast[a] = key;
+    try {
+      localStorage.setItem('wg.jmSillyBag', JSON.stringify(sillyBag));
+      localStorage.setItem('wg.jmSillyLast', JSON.stringify(sillyLast));
+    } catch (e) { /* storage unavailable */ }
+    return list.find(x => x.key === key) || list[0];
+  }
   const runPic = a => JM_ART['run-' + a] || JM_ART[a];
-  const sillyPic = a => JM_ART['silly-' + a] || JM_ART[a];
   const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const JM_HAS_SOUNDS = true;
-  const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'].concat(JM_ANIMALS.map(a => 'ani-' + a));
+  const JM_HAS_ACT_SOUNDS = false;
+  const JM_ACT_SOUNDS = ['act-shower', 'act-toilet', 'act-read', 'act-ballet', 'act-slurp', 'act-sleep', 'act-brush', 'act-paint', 'act-music', 'act-bike', 'act-cook', 'act-magic'];
+  const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'].concat(JM_ANIMALS.map(a => 'ani-' + a), JM_HAS_ACT_SOUNDS ? JM_ACT_SOUNDS : []);
   const sfxPlay = (name, gain) => { if (JM_HAS_SOUNDS) JmAudio.play(name, gain); };
 
   function layout() {
@@ -756,11 +811,13 @@ Games.register((() => {
         }
       }, 950);
     } else if (card.animal) {
-      // Wrong animal — show funny pose and stay alive on the card!
+      // Wrong animal — cycle funny pose and stay alive on the card!
+      const pick = nextSilly(card.animal);
       const aniImg = card.back.querySelector('.jm-ani');
-      if (aniImg) aniImg.src = sillyPic(card.animal);
+      if (aniImg) aniImg.src = JM_ART[pick.key] || JM_ART[card.animal];
       card.el.classList.add('other-hit');
-      if (JM_HAS_SOUNDS) sfxPlay('ani-' + card.animal); else c.sfx('wrong');
+      if (JM_HAS_SOUNDS) sfxPlay(JM_HAS_ACT_SOUNDS && pick.act ? pick.act : 'ani-' + card.animal);
+      else c.sfx('wrong');
       flashKeeper('oops', 'look', 1100);
       setMsg('That’s ' + JM_NAMES[card.animal] + '! Keep looking for ' + JM_NAMES[st.target] + '!');
       if (T) T.nextTurn();
