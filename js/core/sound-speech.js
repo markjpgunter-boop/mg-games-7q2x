@@ -109,6 +109,9 @@ const Sfx = {
         }
         case 'ding': T(1568, 0, .7, 'sine', .16); T(3136, 0, .25, 'sine', .04); T(1175, 0, .5, 'triangle', .05); break;
         case 'drop': T(1400 + Math.random() * 900, 0, .05, 'sine', .07, 500); break;
+        /* Classroom countdown timer + stopwatch: warm gentle tick and friendly bell chime */
+        case 'softtick': T(660, 0, .055, 'sine', .11); T(990, 0, .025, 'triangle', .04); break;
+        case 'chime': [523, 659, 784, 1047].forEach((f, i) => { T(f, i * .11, .55, 'sine', .16); T(f * 2, i * .11, .22, 'triangle', .045); }); T(1047, .48, .75, 'sine', .14); T(784, .48, .65, 'triangle', .07); break;
       }
     } catch (e) { /* ignore audio errors */ }
   }

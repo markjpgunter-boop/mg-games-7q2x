@@ -93,6 +93,7 @@ const ClassSets = {
       } catch (e) { /* ignore */ }
     };
   } else $('#g-full').hidden = true;
+  ClassTimer.init();
   // iPad: unlock audio on first touch; no pinch-zoom, double-tap zoom or page bounce during games
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => Sfx.unlock(), { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Sfx.ac && Sfx.ac.state !== 'running') Sfx.ac.resume().catch(() => {}); });

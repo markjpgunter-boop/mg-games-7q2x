@@ -1,0 +1,85 @@
+/* ---------- Classroom Countdown Timer + Stopwatch ----------
+   House style: Lilita One titles/digits, Andika labels, 12px radius (--r),
+   4px hard press shadow (--press), flat theme colours, no gradients or glows. */
+
+.ct-ic{width:1.25em;height:1.25em;flex:none;display:block}
+#g-clock .gb-i{width:1.25em;height:1.25em;display:block;margin:auto}
+#btn-timer.on,#hub-timer.on,#g-clock.on{background:var(--primary);color:var(--on-primary)}
+
+.ct-back{position:fixed;inset:0;z-index:90;background:rgba(10,14,40,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+.ct-box{position:relative;width:min(780px,100%);max-height:calc(100dvh - 2rem);overflow:hidden;background:var(--panel);color:var(--ink);
+  border:4px solid var(--line);border-radius:var(--r);box-shadow:0 6px 0 rgba(0,0,0,.28);padding:1rem 1.25rem 1.2rem;
+  display:flex;flex-direction:column;gap:.75rem}
+.ct-box .fx-canvas{position:absolute;left:0;top:0;z-index:6;pointer-events:none}
+.ct-box>*:not(.fx-canvas){position:relative;z-index:1}
+
+.ct-head{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.ct-head-gap{flex:1}
+.ct-tabs{display:inline-flex}
+.ct-tabs .seg-b{min-width:6.8em}
+
+.ct-panel{display:flex;flex-direction:column;gap:.75rem}
+
+.ct-face{font-family:var(--font-title);font-weight:400;font-variant-numeric:tabular-nums;
+  font-size:clamp(4.2rem,min(16vw,22vh),9rem);line-height:1;text-align:center;
+  padding:.24em .2em;background:var(--panel2);border:3px solid var(--line);border-radius:var(--r);
+  color:var(--ink);overflow:hidden;white-space:nowrap}
+.ct-face.warn{border-color:var(--accent)}
+.ct-face.low{border-color:var(--bad);color:var(--bad)}
+.ct-face.done{border-color:var(--good);background:var(--panel2);color:var(--good)}
+.ct-up{display:inline-block;font-size:.58em;line-height:1.1;animation:ctPulse .9s ease-in-out infinite}
+@keyframes ctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.ct-bar{height:22px;background:var(--panel2);border:3px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ct-fill{height:100%;width:100%;background:var(--good);transition:width .18s linear}
+.ct-fill.warn{background:var(--accent)}
+.ct-fill.low{background:var(--bad)}
+
+.ct-presets,.ct-adj,.ct-acts{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center}
+.ct-presets .btn{min-width:3.6em;font-size:1.15rem;padding:.45em .75em}
+.ct-presets .btn.on{background:var(--primary);color:var(--on-primary);box-shadow:0 var(--press) 0 rgba(0,0,0,.3)}
+.ct-presets .btn.on:active{box-shadow:0 0 0 rgba(0,0,0,.3)}
+.ct-adj .btn{font-size:1rem;padding:.4em .75em}
+.ct-adj .btn.on{background:var(--primary);color:var(--on-primary);box-shadow:0 var(--press) 0 rgba(0,0,0,.3)}
+.ct-adj .btn.on:active{box-shadow:0 0 0 rgba(0,0,0,.3)}
+
+.ct-custom{background:var(--panel2);border:2px solid var(--line);border-radius:var(--r);padding:.55rem .75rem;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem}
+.ct-field{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font-ui);font-weight:700}
+.ct-field .inp{width:4.1em;text-align:center;font-family:var(--font-title);font-size:1.2rem;padding:.3em .25em;font-variant-numeric:tabular-nums}
+.ct-step{min-width:44px;padding:.35em .55em;font-size:1.15rem}
+
+.ct-acts{margin-top:.15rem;gap:.7rem}
+.ct-acts .btn.big{min-width:7.2em}
+.ct-acts .btn.good{background:var(--good);color:var(--on-good);box-shadow:0 var(--press) 0 rgba(0,0,0,.3)}
+.ct-acts .btn.good:active{box-shadow:0 0 0 rgba(0,0,0,.3)}
+
+.ct-laps{max-height:20vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:.35rem;padding-right:.15rem}
+.ct-laps:empty{display:none}
+.ct-lap{display:grid;grid-template-columns:4.2em 1fr 1fr;align-items:center;gap:.5rem;
+  background:var(--panel2);border:2px solid var(--line);border-radius:var(--r);padding:.4rem .8rem;
+  font-family:var(--font-ui);font-variant-numeric:tabular-nums;font-size:1rem}
+.ct-lap-n{font-weight:700;color:var(--muted)}
+.ct-lap-s{text-align:right;font-weight:700}
+.ct-lap-t{text-align:right;color:var(--muted)}
+
+.ct-pill{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:85;display:flex;align-items:center;gap:.4rem;background:var(--panel);color:var(--ink);
+  border:3px solid var(--primary);border-radius:var(--r);box-shadow:0 var(--press) 0 rgba(0,0,0,.28);padding:.35rem .5rem}
+.ct-pill.warn{border-color:var(--accent)}
+.ct-pill.low{background:var(--bad);color:var(--on-bad);border-color:var(--bad)}
+.ct-pill-open{display:inline-flex;align-items:center;gap:.4rem;border:0;background:transparent;color:inherit;
+  font-family:var(--font-title);font-size:1.35rem;font-variant-numeric:tabular-nums;min-height:44px;padding:0 .35rem;white-space:nowrap}
+.ct-pill-b{min-height:44px;min-width:44px;padding:.3em .65em;font-size:.95rem}
+.ct-pill.low .ct-pill-b{background:var(--panel);color:var(--ink)}
+
+body.student #g-clock,body.student .ct-pill,body.student .ct-back{display:none!important}
+
+/* Keep the Library top bar on one row on iPad (1180 px) with the Timer button added */
+@media (max-width:1280px){
+  #scr-library .bar{gap:.32rem;padding:.5rem .65rem}
+  #scr-library .bar h1{font-size:1.4rem;margin-right:.15rem}
+  #scr-library .bar .btn{padding:.42em .65em;font-size:.95rem}
+  #scr-library .bar .btn.link{padding:.35em .35em}
+  #scr-library .bar .sel{padding:.35em .5em;font-size:.95rem}
+}

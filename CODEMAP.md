@@ -147,6 +147,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
 | `css/question-skins.css` | Shared question pop-up & map-surround skins (18 Dec 2026): `.jp-q[data-skin="…"]` hook (`snow` live; `island` and `shrine` to come), styled over `wrapQ(cls, kids)` (`open()`/`openOwn()`); `.th-snowy` Snowy village frosted-birch sign, Gemini baubles, wooden signs, map surround and hot-cocoa clues |
 | `css/jungle-madness.css` | Jungle Madness (20 Dec 2026, replaces Hide and seek: `.jm-…` clearing, dim-and-reveal cards, left cage/zookeeper sidebar, kerfuffle & breakout) |
+| `css/timer-tool.css` | Classroom countdown timer and stopwatch pop-up + corner pill (`.ct-…`) |
 | `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)
@@ -251,6 +252,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/art.js` | `GAME_ART` (menu pictures, sample animals), `PET_ART` (hide-and-seek characters) |
 | `js/core/eiken-section.js` | `EikenSection`: the separate Eiken section (Eiken button, or `index.html#eiken`): the Eiken treasure hunt (game id `eikenhunt`) and a link to the older Eiken Quiz (`eiken.html`). Uses the hub screen with a built-in set (`set.eiken`) |
 | `js/core/homework.js` | homework links (QR) + pupil practice mode; `HOMEWORK_BASE_URL`, "What they do" options (`wg.hwOpts`, short `&o=` param), Eiken homework links `HW.openEiken()` (`wg.hwEikenOpts`, `?hw=e&g=5&k=…`) |
+| `js/core/timer-tool.js` | `ClassTimer`: classroom countdown timer (presets 30s–10m, +/−, custom time, 5s soft ticks, chime + confetti/sparkles at zero) and stopwatch (laps), corner pill, top-bar buttons on Library, Hub and in-game |
 | `js/games/hw-eiken.js` | homework-only pupil games, hidden from the classroom hub (`HUB_HIDDEN`): `hwgap` Missing word, `hwbridge` Rope bridge (lion walker, `pics/snakes/lion.webp`), `hweiken` Eiken practice (all 7 Eiken bank types, Grade 5 listening via `ChunkVoice`) |
 | `js/core/boot.js` | class sets (`ClassSets`: packs), start-up, long labels (`FitLabels`), update check (`Updater`), picture preloader (`PreloadPics`) |
 
