@@ -112,6 +112,7 @@
   width:80%;height:80%;object-fit:contain;pointer-events:none;
   transform-origin:center bottom;
 }
+.jm-card.other-hit .jm-ani{width:88%;height:88%}
 .jm-card.open .jm-ani.jm-alive{
   animation:jmAlive 1.05s ease-in-out infinite alternate;
 }

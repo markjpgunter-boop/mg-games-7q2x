@@ -54,7 +54,19 @@ const JM_ART = {
   'run-gorilla': 'pics/jungle-madness/run-gorilla.webp',
   'run-elephant': 'pics/jungle-madness/run-elephant.webp',
   'run-bear': 'pics/jungle-madness/run-bear.webp',
-  'run-rabbit': 'pics/jungle-madness/run-rabbit.webp'
+  'run-rabbit': 'pics/jungle-madness/run-rabbit.webp',
+  'silly-giraffe': 'pics/jungle-madness/silly-giraffe.webp',
+  'silly-tiger': 'pics/jungle-madness/silly-tiger.webp',
+  'silly-lion': 'pics/jungle-madness/silly-lion.webp',
+  'silly-hippo': 'pics/jungle-madness/silly-hippo.webp',
+  'silly-monkey': 'pics/jungle-madness/silly-monkey.webp',
+  'silly-panda': 'pics/jungle-madness/silly-panda.webp',
+  'silly-alligator': 'pics/jungle-madness/silly-alligator.webp',
+  'silly-zebra': 'pics/jungle-madness/silly-zebra.webp',
+  'silly-gorilla': 'pics/jungle-madness/silly-gorilla.webp',
+  'silly-elephant': 'pics/jungle-madness/silly-elephant.webp',
+  'silly-bear': 'pics/jungle-madness/silly-bear.webp',
+  'silly-rabbit': 'pics/jungle-madness/silly-rabbit.webp'
 };
 const JmAudio = makeGameAudio('jungle', { jungle: [0, 21.95] });
 
@@ -88,6 +100,7 @@ Games.register((() => {
     keeper:    { hops: 5, hopH: 24, dur: 0.98, sqX: 1.06, sqY: 0.93, lean: 8, dust: 5 }
   };
   const runPic = a => JM_ART['run-' + a] || JM_ART[a];
+  const sillyPic = a => JM_ART['silly-' + a] || JM_ART[a];
   const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const JM_HAS_SOUNDS = true;
@@ -743,7 +756,9 @@ Games.register((() => {
         }
       }, 950);
     } else if (card.animal) {
-      // Wrong animal — stays alive on the card!
+      // Wrong animal — show funny pose and stay alive on the card!
+      const aniImg = card.back.querySelector('.jm-ani');
+      if (aniImg) aniImg.src = sillyPic(card.animal);
       card.el.classList.add('other-hit');
       if (JM_HAS_SOUNDS) sfxPlay('ani-' + card.animal); else c.sfx('wrong');
       flashKeeper('oops', 'look', 1100);
