@@ -49,3 +49,33 @@
 /* Gemini pictures on the magic cards (8 Dec 2026) */
 .pm-mi.pic img,.pm-vi.pic img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
 .pm-vi.pic{width:1.6em;height:1.6em}
+
+/* Presentation character progress bar (20 Dec 2026) */
+.pm-wrap .fx-canvas{position:absolute;left:0;top:0;z-index:8;pointer-events:none}
+.pm-prog{flex:none;width:100%;height:calc(var(--su)*1.12);display:flex;align-items:center;gap:calc(var(--su)*.22);
+  padding:0 calc(var(--su)*.24);border-radius:var(--r,12px);border:3px solid var(--pt-bdr,var(--ink));
+  background:var(--pt-bg,var(--panel2));position:relative;overflow:hidden;box-sizing:border-box}
+.pm-prog.t-monkey{--pt-bg:#d9f2b4;--pt-bdr:#2e5a1c;--pt-track:#b6df82;--pt-fill:#4f9d2f;--pt-badge:#fff8dc;--pt-ink:#1f3d14}
+.pm-prog.t-santa{--pt-bg:#1b3564;--pt-bdr:#e7b53c;--pt-track:#2d4d88;--pt-fill:#f4c430;--pt-badge:#fffdf6;--pt-ink:#1b2a4e}
+.pm-prog.t-hamster{--pt-bg:#fff0c2;--pt-bdr:#1b2a4e;--pt-track:#f2d88b;--pt-fill:#2563eb;--pt-badge:#ffffff;--pt-ink:#1b2a4e}
+.pm-prog.t-train{--pt-bg:#cfefff;--pt-bdr:#1b2a4e;--pt-track:#9fd6f5;--pt-fill:#ef476f;--pt-badge:#ffffff;--pt-ink:#1b2a4e}
+.pm-pnum{flex:none;font:400 calc(var(--su)*.38)/1 var(--font-title);font-variant-numeric:tabular-nums;
+  background:var(--pt-badge);color:var(--pt-ink);border:2px solid var(--pt-bdr);border-radius:8px;padding:.22em .48em;white-space:nowrap}
+.pm-track{flex:1;min-width:0;position:relative;height:calc(var(--su)*.36);margin:0 calc(var(--su)*.45);
+  border-radius:999px;background:var(--pt-track);border:2px solid var(--pt-bdr)}
+.pm-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;background:var(--pt-fill);
+  transition:width .32s cubic-bezier(.25,.9,.35,1)}
+.pm-runner{position:absolute;top:50%;left:0%;width:calc(var(--su)*1.02);height:calc(var(--su)*1.02);
+  transform:translate(-50%,-52%);transition:left .32s cubic-bezier(.25,.9,.35,1);pointer-events:none;z-index:2}
+.pm-runner img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+.pm-runner.hop img{animation:pmHop .36s ease-out}
+@keyframes pmHop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-22%) scale(1.12,.92)}100%{transform:translateY(0) scale(1)}}
+.pm-runner.cheer img{animation:pmCheer .65s ease-in-out infinite}
+@keyframes pmCheer{0%,100%{transform:translateY(0) rotate(-4deg) scale(1.06)}50%{transform:translateY(-14%) rotate(4deg) scale(1.12)}}
+.pm-goal{flex:none;width:calc(var(--su)*.92);height:calc(var(--su)*.92);display:flex;align-items:center;justify-content:center;
+  transition:transform .3s ease-out}
+.pm-goal img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+.pm-prog.done .pm-goal{transform:scale(1.14)}
+.pm-done-hero{width:calc(var(--su)*3.2);height:calc(var(--su)*3.2);display:flex;align-items:center;justify-content:center;
+  animation:pmCheer .9s ease-in-out infinite}
+.pm-done-hero img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
