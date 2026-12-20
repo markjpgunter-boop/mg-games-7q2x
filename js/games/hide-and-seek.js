@@ -157,7 +157,7 @@ Games.register((() => {
   const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const JM_HAS_SOUNDS = true;
-  const JM_HAS_ACT_SOUNDS = false;
+  const JM_HAS_ACT_SOUNDS = true;
   const JM_ACT_SOUNDS = ['act-shower', 'act-toilet', 'act-read', 'act-ballet', 'act-slurp', 'act-sleep', 'act-brush', 'act-paint', 'act-music', 'act-bike', 'act-cook', 'act-magic'];
   const JM_SOUNDS = ['music-jungle', 'chase', 'kerfuffle', 'flip', 'wrong-animal', 'caught', 'breakout'].concat(JM_ANIMALS.map(a => 'ani-' + a), JM_HAS_ACT_SOUNDS ? JM_ACT_SOUNDS : []);
   const sfxPlay = (name, gain) => { if (JM_HAS_SOUNDS) JmAudio.play(name, gain); };
