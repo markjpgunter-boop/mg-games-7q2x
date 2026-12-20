@@ -161,22 +161,45 @@ Games.register((() => {
     cloud.remove();
   }
 
-  /** Animate an element smoothly from (x0,y0) to (x1,y1) using WAAPI with bouncy hops and optional horizontal flip. */
+  /** Animate an element smoothly from (x0,y0) to (x1,y1) with parabolic cartoon bounds and squash-and-stretch. */
   function runAcross(el, x0, y0, x1, y1, dur, flip, hops, delay) {
-    const steps = Math.max(2, (hops || 0) * 2);
     const sx = flip ? -1 : 1;
+    const hCount = Math.max(1, hops || 1);
+    const hopH = hCount >= 4 ? 26 : 18;
+    const sub = 4;
+    const total = hCount * sub;
     const frames = [];
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
+    for (let s = 0; s <= total; s++) {
+      const t = s / total;
+      const p = (s % sub) / sub;
+      const onGround = s === total || p === 0;
+      const arc = onGround ? 0 : Math.sin(Math.PI * p);
       const x = x0 + (x1 - x0) * t;
-      const hopY = (hops && i % 2 === 1) ? -18 : 0;
-      const y = y0 + (y1 - y0) * t + hopY;
-      const rot = hops ? (i % 2 === 1 ? -5 * sx : 5 * sx) : 0;
+      const y = y0 + (y1 - y0) * t - arc * hopH;
+      let scX = 1, scY = 1, rot = 0;
+      if (hops) {
+        if (onGround) { scX = 1.07; scY = 0.92; rot = 2; }
+        else if (p === 0.25) { scX = 0.95; scY = 1.06; rot = 7; }
+        else if (p === 0.5) { scX = 0.98; scY = 1.03; rot = 4; }
+        else { scX = 1.02; scY = 0.98; rot = -1; }
+      }
       frames.push({
-        transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) scaleX(' + sx + ') rotate(' + rot + 'deg)'
+        transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%) scaleX(' + (sx * scX).toFixed(3) + ') scaleY(' + scY.toFixed(3) + ') rotate(' + rot + 'deg)'
       });
     }
     return el.animate(frames, { duration: dur, delay: delay || 0, easing: 'linear', fill: 'forwards' });
+  }
+  function runDust(alive, x0, y0, x1, y1, dur, hops, delay, footOff) {
+    if (!st || !st.particles || !hops) return;
+    for (let k = 1; k < hops; k++) {
+      const t = k / hops;
+      const px = x0 + (x1 - x0) * t;
+      const py = y0 + (y1 - y0) * t + footOff;
+      c.later(() => {
+        if (!alive() || !st || !st.particles) return;
+        st.particles.burst({ x: px, y: py, n: 4, cols: ['#fff8dc', '#e7d6b0', '#d6c49a'], sp: 65, up: 28, size: 8, life: 0.45, g: 90, shape: 'dot', drag: 2.8 });
+      }, (delay || 0) + Math.round(dur * t));
+    }
   }
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -200,9 +223,10 @@ Games.register((() => {
     const size = Math.max(150, Math.min(280, Math.round(Math.min(W, H) * 0.34)));
     const kSize = Math.round(size * 1.18);
     const pack = st.animals.slice();
-    const step = Math.max(200, Math.min(340, Math.round(1700 / pack.length)));
-    const runMs = 1750;
-    const laneGap = Math.round(size * 0.26);
+    const step = Math.max(240, Math.min(380, Math.round(1900 / pack.length)));
+    const runMs = 2250;
+    const laneGap = Math.round(size * 0.42);
+    const footOff = Math.round(size * 0.36);
     const clampY = y => Math.max(size * 0.55 + 24, Math.min(H - size * 0.5 - 12, y));
 
     // Beat 1: animals run left -> right, zookeeper chases right behind them, all exit off-screen right
@@ -213,7 +237,7 @@ Games.register((() => {
     for (let i = 0; i < pack.length; i += stride) {
       beat1Idx.push(i);
       const ani = pack[i];
-      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.85); }, i * step + 240);
+      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.85); }, i * step + 320);
     }
     const b1 = pack.map((a, i) => {
       const y = clampY(midY + ((i % 3) - 1) * laneGap);
@@ -222,7 +246,8 @@ Games.register((() => {
         style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (-size) + 'px,' + y + 'px) translate(-50%,-50%)'
       });
       st.fxLayer.append(el);
-      runAcross(el, -size, y, W + size, y, runMs, false, 6, i * step);
+      runAcross(el, -size, y, W + size, y, runMs, false, 4, i * step);
+      runDust(alive, -size, y, W + size, y, runMs, 4, i * step, footOff);
       return el;
     });
     const kChase = h('img', {
@@ -230,8 +255,9 @@ Games.register((() => {
       style: 'width:' + kSize + 'px;height:' + kSize + 'px;transform:translate(' + (-kSize) + 'px,' + midY + 'px) translate(-50%,-50%)'
     });
     st.fxLayer.append(kChase);
-    const chaseDelay = pack.length * step + 100;
-    runAcross(kChase, -kSize, midY, W + kSize, midY, runMs, false, 6, chaseDelay);
+    const chaseDelay = (pack.length - 1) * step + 340;
+    runAcross(kChase, -kSize, midY, W + kSize, midY, runMs, false, 4, chaseDelay);
+    runDust(alive, -kSize, midY, W + kSize, midY, runMs, 4, chaseDelay, Math.round(kSize * 0.38));
     await wait(chaseDelay + runMs + 140);
     b1.forEach(el => el.remove());
     kChase.remove();
@@ -245,10 +271,10 @@ Games.register((() => {
     const unused = pack.filter((_, i) => !beat1Idx.includes(i));
     const retCries = (unused.length ? unused : pack).slice(0, 2);
     retCries.forEach((ani, k) => {
-      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.8); }, 140 + k * 340);
+      c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.8); }, 180 + k * 420);
     });
     const [cx, cy] = spotIn(st.area, st.stageEl);
-    const retStep = 65, retMs = 850;
+    const retStep = Math.max(130, Math.min(200, Math.round(950 / pack.length))), retMs = 1200;
     const b2 = pack.map((a, i) => {
       const sy = clampY(cy + ((i % 3) - 1) * laneGap);
       const el = h('img', {
@@ -256,7 +282,8 @@ Games.register((() => {
         style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (W + size) + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(-1)'
       });
       st.fxLayer.append(el);
-      runAcross(el, W + size, sy, cx, cy, retMs, true, 4, i * retStep);
+      runAcross(el, W + size, sy, cx, cy, retMs, true, 3, i * retStep);
+      runDust(alive, W + size, sy, cx, cy, retMs, 3, i * retStep, footOff);
       return el;
     });
     await wait((pack.length - 1) * retStep + retMs + 40);

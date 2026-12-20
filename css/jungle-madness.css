@@ -46,7 +46,7 @@
   position:relative;z-index:2;
   transition:opacity .35s ease;
 }
-.jm-grid.intro-dim{opacity:.32}
+.jm-grid.intro-dim{opacity:.08}
 
 /* Word cards: dim in place and pop the animal/symbol in front */
 .jm-card{
