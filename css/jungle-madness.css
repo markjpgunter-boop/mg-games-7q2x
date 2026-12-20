@@ -234,6 +234,23 @@
 .jm-runner.hop{animation:jmHop .28s ease-in-out infinite alternate}
 @keyframes jmHop{from{margin-top:0}to{margin-top:-12px}}
 .jm-runner.flip{transform:translate(-50%,-50%) scaleX(-1)}
+.jm-runner-wrap{
+  position:absolute;left:0;top:0;pointer-events:none;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+.jm-runner-shad{
+  position:absolute;left:50%;bottom:4%;width:66%;height:14%;
+  transform:translateX(-50%);border-radius:50%;
+  background:rgba(30,58,25,.24);pointer-events:none;
+  will-change:transform,opacity;
+}
+.jm-runner-pic{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;pointer-events:none;
+  transform-origin:center bottom;
+  will-change:transform;
+}
 
 .jm-cloud{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);

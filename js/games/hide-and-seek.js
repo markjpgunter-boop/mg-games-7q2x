@@ -60,6 +60,22 @@ Games.register((() => {
     gorilla: 'A cracked coconut!', elephant: 'A giant footprint!', bear: 'A honey pot!', rabbit: 'A half-eaten carrot!'
   };
   const JM_COLS = ['#facc15', '#22c55e', '#38bdf8', '#fb923c', '#f472b6', '#fef08a'];
+  const JM_MOVE = {
+    elephant:  { hops: 4, hopH: 12, dur: 1.12, sqX: 1.11, sqY: 0.87, lean: 4, dust: 7 },
+    hippo:     { hops: 4, hopH: 13, dur: 1.10, sqX: 1.10, sqY: 0.88, lean: 4, dust: 7 },
+    bear:      { hops: 4, hopH: 16, dur: 1.08, sqX: 1.09, sqY: 0.89, lean: 5, dust: 6 },
+    gorilla:   { hops: 4, hopH: 18, dur: 1.06, sqX: 1.09, sqY: 0.89, lean: 6, dust: 6 },
+    rabbit:    { hops: 5, hopH: 48, dur: 0.90, sqX: 1.08, sqY: 0.90, lean: 9, dust: 4 },
+    monkey:    { hops: 5, hopH: 44, dur: 0.92, sqX: 1.07, sqY: 0.91, lean: 9, dust: 4 },
+    tiger:     { hops: 4, hopH: 38, dur: 0.94, sqX: 1.07, sqY: 0.91, lean: 9, dust: 5 },
+    lion:      { hops: 4, hopH: 34, dur: 0.96, sqX: 1.07, sqY: 0.91, lean: 8, dust: 5 },
+    zebra:     { hops: 4, hopH: 36, dur: 0.94, sqX: 1.06, sqY: 0.92, lean: 8, dust: 5 },
+    giraffe:   { hops: 4, hopH: 26, dur: 1.04, sqX: 1.05, sqY: 0.94, lean: 6, dust: 4 },
+    panda:     { hops: 4, hopH: 24, dur: 1.05, sqX: 1.08, sqY: 0.90, lean: 6, dust: 5 },
+    alligator: { hops: 6, hopH: 7,  dur: 0.96, sqX: 1.06, sqY: 0.94, lean: 4, dust: 3 },
+    keeper:    { hops: 5, hopH: 24, dur: 0.98, sqX: 1.06, sqY: 0.93, lean: 8, dust: 5 }
+  };
+  const runPic = a => JM_ART['run-' + a] || JM_ART[a];
   const wait = ms => new Promise(r => { if (c) c.later(r, ms); else r(); });
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const JM_HAS_SOUNDS = true;
@@ -191,7 +207,7 @@ Games.register((() => {
     }
     return el.animate(frames, { duration: dur, delay: delay || 0, easing: 'linear', fill: 'forwards' });
   }
-  function runDust(alive, x0, y0, x1, y1, dur, hops, delay, footOff) {
+  function runDust(alive, x0, y0, x1, y1, dur, hops, delay, footOff, count) {
     if (!st || !st.particles || !hops) return;
     for (let k = 1; k < hops; k++) {
       const t = k / hops;
@@ -199,9 +215,89 @@ Games.register((() => {
       const py = y0 + (y1 - y0) * t + footOff;
       c.later(() => {
         if (!alive() || !st || !st.particles) return;
-        st.particles.burst({ x: px, y: py, n: 4, cols: ['#fff8dc', '#e7d6b0', '#d6c49a'], sp: 65, up: 28, size: 8, life: 0.45, g: 90, shape: 'dot', drag: 2.8 });
+        st.particles.burst({ x: px, y: py, n: count || 4, cols: ['#fff8dc', '#e7d6b0', '#d6c49a'], sp: 65, up: 28, size: 8, life: 0.45, g: 90, shape: 'dot', drag: 2.8 });
       }, (delay || 0) + Math.round(dur * t));
     }
+  }
+  function makeRunner(src, sz, x, y, flip, z) {
+    const sx = flip ? -1 : 1;
+    const shad = h('div', { class: 'jm-runner-shad' });
+    const pic = h('img', { class: 'jm-runner-pic', src, alt: '', style: 'transform:scaleX(' + sx + ')' });
+    const wrap = h('div', {
+      class: 'jm-runner-wrap',
+      style: 'width:' + sz + 'px;height:' + sz + 'px;z-index:' + (z || 2) + ';transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)'
+    }, shad, pic);
+    st.fxLayer.append(wrap);
+    return { wrap, shad, pic };
+  }
+  /** Grounded cartoon bound: wrapper glides on a gentle wave, shadow shrinks on leap, picture squashes & bounds. */
+  function boundRunner(r, x0, y0, x1, y1, dur, flip, prof, delay) {
+    const sx = flip ? -1 : 1;
+    const hCount = prof.hops || 4, hopH = prof.hopH || 24, sqX = prof.sqX || 1.07, sqY = prof.sqY || 0.92, lean = prof.lean || 6;
+    const sub = 4, total = hCount * sub;
+    const wFrames = [], pFrames = [], sFrames = [];
+    for (let s = 0; s <= total; s++) {
+      const t = s / total;
+      const p = (s % sub) / sub;
+      const onGround = s === total || p === 0;
+      const arc = onGround ? 0 : Math.sin(Math.PI * p);
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI * 2) * 8;
+      wFrames.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)' });
+      let scX = 1, scY = 1, rot = 0;
+      if (onGround) { scX = sqX; scY = sqY; rot = 2; }
+      else if (p === 0.25) { scX = 0.95; scY = 1.06; rot = lean; }
+      else if (p === 0.5) { scX = 0.98; scY = 1.03; rot = Math.round(lean * 0.55); }
+      else { scX = 1.02; scY = 0.98; rot = -1; }
+      pFrames.push({
+        transform: 'translateY(' + (-arc * hopH).toFixed(1) + 'px) scaleX(' + (sx * scX).toFixed(3) + ') scaleY(' + scY.toFixed(3) + ') rotate(' + rot + 'deg)'
+      });
+      sFrames.push({
+        transform: 'translateX(-50%) scaleX(' + (1 - arc * 0.34).toFixed(2) + ') scaleY(' + (1 - arc * 0.28).toFixed(2) + ')',
+        opacity: (1 - arc * 0.45).toFixed(2)
+      });
+    }
+    const opts = { duration: dur, delay: delay || 0, easing: 'linear', fill: 'forwards' };
+    r.wrap.animate(wFrames, opts);
+    r.pic.animate(pFrames, opts);
+    r.shad.animate(sFrames, opts);
+  }
+  /** Cheeky cartoon tiptoe sneak: 3 stop-start creeping steps with brief freezes before piling into the scuffle. */
+  function sneakRunner(r, x0, y0, x1, y1, dur, flip, delay) {
+    const sx = flip ? -1 : 1;
+    const steps = 3;
+    const wFrames = [], pFrames = [], sFrames = [];
+    for (let k = 0; k < steps; k++) {
+      const t0 = k / steps, t1 = (k + 1) / steps;
+      const tm = (t0 + t1) / 2;
+      const xA = x0 + (x1 - x0) * t0, yA = y0 + (y1 - y0) * t0;
+      const xM = x0 + (x1 - x0) * tm, yM = y0 + (y1 - y0) * tm;
+      const xB = x0 + (x1 - x0) * t1, yB = y0 + (y1 - y0) * t1;
+      const o0 = k / steps, oMid = (k + 0.36) / steps, oLand = (k + 0.72) / steps, oHold = (k + 0.96) / steps;
+      // Start of step (planted)
+      wFrames.push({ transform: 'translate(' + xA.toFixed(1) + 'px,' + yA.toFixed(1) + 'px) translate(-50%,-50%)', offset: o0 });
+      pFrames.push({ transform: 'translateY(0px) scaleX(' + sx + ') scaleY(1) rotate(0deg)', offset: o0 });
+      sFrames.push({ transform: 'translateX(-50%) scale(1)', opacity: '1', offset: o0 });
+      // Mid tiptoe (lifted & leaning forward)
+      wFrames.push({ transform: 'translate(' + xM.toFixed(1) + 'px,' + yM.toFixed(1) + 'px) translate(-50%,-50%)', offset: oMid });
+      pFrames.push({ transform: 'translateY(-11px) scaleX(' + (sx * 0.96).toFixed(3) + ') scaleY(1.04) rotate(8deg)', offset: oMid });
+      sFrames.push({ transform: 'translateX(-50%) scale(.84)', opacity: '.72', offset: oMid });
+      // Land quietly
+      wFrames.push({ transform: 'translate(' + xB.toFixed(1) + 'px,' + yB.toFixed(1) + 'px) translate(-50%,-50%)', offset: oLand });
+      pFrames.push({ transform: 'translateY(0px) scaleX(' + (sx * 1.04).toFixed(3) + ') scaleY(0.95) rotate(1deg)', offset: oLand });
+      sFrames.push({ transform: 'translateX(-50%) scale(1.04)', opacity: '1', offset: oLand });
+      // Brief freeze checking if coast is clear
+      wFrames.push({ transform: 'translate(' + xB.toFixed(1) + 'px,' + yB.toFixed(1) + 'px) translate(-50%,-50%)', offset: oHold });
+      pFrames.push({ transform: 'translateY(0px) scaleX(' + sx + ') scaleY(1) rotate(-2deg)', offset: oHold });
+      sFrames.push({ transform: 'translateX(-50%) scale(1)', opacity: '1', offset: oHold });
+    }
+    wFrames.push({ transform: 'translate(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px) translate(-50%,-50%)', offset: 1 });
+    pFrames.push({ transform: 'translateY(0px) scaleX(' + sx + ') scaleY(1) rotate(0deg)', offset: 1 });
+    sFrames.push({ transform: 'translateX(-50%) scale(1)', opacity: '1', offset: 1 });
+    const opts = { duration: dur, delay: delay || 0, easing: 'ease-in-out', fill: 'forwards' };
+    r.wrap.animate(wFrames, opts);
+    r.pic.animate(pFrames, opts);
+    r.shad.animate(sFrames, opts);
   }
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -228,8 +324,8 @@ Games.register((() => {
     const step = Math.max(240, Math.min(380, Math.round(1900 / pack.length)));
     const runMs = 2250;
     const laneGap = Math.round(size * 0.42);
-    const footOff = Math.round(size * 0.36);
-    const clampY = y => Math.max(size * 0.55 + 24, Math.min(H - size * 0.5 - 12, y));
+    const laneScales = [0.84, 0.98, 1.10];
+    const clampY = (y, s) => Math.max(s * 0.56 + 64, Math.min(H - s * 0.52 - 14, y));
 
     // Beat 1: animals run left -> right, zookeeper chases right behind them, all exit off-screen right
     setMsg('Whoa! The animals escaped!');
@@ -241,34 +337,35 @@ Games.register((() => {
       const ani = pack[i];
       c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.85); }, i * step + 320);
     }
+    let maxEnd = 0;
     const b1 = pack.map((a, i) => {
-      const y = clampY(midY + ((i % 3) - 1) * laneGap);
-      const el = h('img', {
-        class: 'jm-runner', src: JM_ART[a], alt: '',
-        style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (-size) + 'px,' + y + 'px) translate(-50%,-50%)'
-      });
-      st.fxLayer.append(el);
-      runAcross(el, -size, y, W + size, y, runMs, false, 4, i * step);
-      runDust(alive, -size, y, W + size, y, runMs, 4, i * step, footOff);
-      return el;
+      const prof = JM_MOVE[a] || JM_MOVE.panda;
+      const lane = i % 3;
+      const sz = Math.round(size * laneScales[lane]);
+      const y = clampY(midY + (lane - 1) * laneGap, sz);
+      const dur = Math.round(runMs * prof.dur);
+      const r = makeRunner(runPic(a), sz, -sz, y, false, lane + 1);
+      boundRunner(r, -sz, y, W + sz, y, dur, false, prof, i * step);
+      runDust(alive, -sz, y, W + sz, y, dur, prof.hops, i * step, Math.round(sz * 0.42), prof.dust);
+      maxEnd = Math.max(maxEnd, i * step + dur);
+      return r;
     });
-    const kChase = h('img', {
-      class: 'jm-runner', src: JM_ART['keeper-chase'], alt: '',
-      style: 'width:' + kSize + 'px;height:' + kSize + 'px;transform:translate(' + (-kSize) + 'px,' + midY + 'px) translate(-50%,-50%)'
-    });
-    st.fxLayer.append(kChase);
+    const kProf = JM_MOVE.keeper;
+    const kDur = Math.round(runMs * kProf.dur);
     const chaseDelay = (pack.length - 1) * step + 340;
-    runAcross(kChase, -kSize, midY, W + kSize, midY, runMs, false, 4, chaseDelay);
-    runDust(alive, -kSize, midY, W + kSize, midY, runMs, 4, chaseDelay, Math.round(kSize * 0.38));
-    await wait(chaseDelay + runMs + 140);
-    b1.forEach(el => el.remove());
-    kChase.remove();
+    const kChase = makeRunner(JM_ART['keeper-chase'], kSize, -kSize, midY, false, 4);
+    boundRunner(kChase, -kSize, midY, W + kSize, midY, kDur, false, kProf, chaseDelay);
+    runDust(alive, -kSize, midY, W + kSize, midY, kDur, kProf.hops, chaseDelay, Math.round(kSize * 0.40), kProf.dust);
+    maxEnd = Math.max(maxEnd, chaseDelay + kDur);
+    await wait(maxEnd + 140);
+    b1.forEach(r => r.wrap.remove());
+    kChase.wrap.remove();
     if (!alive()) return;
 
-    // Beat 2: brief comedic beat, then ONLY the animals rush back from off-screen right to the middle
+    // Beat 2: brief comedic beat, then ONLY the animals tiptoe back from off-screen right to the middle
     await wait(220);
     if (!alive()) return;
-    setMsg('Shh! Here they come back!');
+    setMsg('Shh! Here they sneak back!');
     if (!JM_HAS_SOUNDS) c.sfx('bounce');
     const unused = pack.filter((_, i) => !beat1Idx.includes(i));
     const retCries = (unused.length ? unused : pack).slice(0, 2);
@@ -276,20 +373,17 @@ Games.register((() => {
       c.later(() => { if (alive()) sfxPlay('ani-' + ani, 0.8); }, 180 + k * 420);
     });
     const [cx, cy] = spotIn(st.area, st.stageEl);
-    const retStep = Math.max(130, Math.min(200, Math.round(950 / pack.length))), retMs = 1200;
+    const retStep = Math.max(120, Math.min(180, Math.round(900 / pack.length))), retMs = 1550;
     const b2 = pack.map((a, i) => {
-      const sy = clampY(cy + ((i % 3) - 1) * laneGap);
-      const el = h('img', {
-        class: 'jm-runner', src: JM_ART[a], alt: '',
-        style: 'width:' + size + 'px;height:' + size + 'px;transform:translate(' + (W + size) + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(-1)'
-      });
-      st.fxLayer.append(el);
-      runAcross(el, W + size, sy, cx, cy, retMs, true, 3, i * retStep);
-      runDust(alive, W + size, sy, cx, cy, retMs, 3, i * retStep, footOff);
-      return el;
+      const lane = i % 3;
+      const sz = Math.round(size * laneScales[lane]);
+      const sy = clampY(cy + (lane - 1) * laneGap, sz);
+      const r = makeRunner(JM_ART[a], sz, W + sz, sy, true, lane + 1);
+      sneakRunner(r, W + sz, sy, cx, cy, retMs, true, i * retStep);
+      return r;
     });
     await wait((pack.length - 1) * retStep + retMs + 40);
-    b2.forEach(el => el.remove());
+    b2.forEach(r => r.wrap.remove());
     if (!alive()) return;
 
     // Beat 3: cartoon scuffle & hide behind the cards
