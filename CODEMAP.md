@@ -146,7 +146,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/th-breaks.css` | Treasure hunt's game squares and breaks (`gm-…` classes), the gold token on the map, karaoke song list |
 | `css/boss-battle.css` | Boss battle (`bb-…` classes; `bb-tm` = team games, less height) |
 | `css/question-skins.css` | Shared question pop-up & map-surround skins (18 Dec 2026): `.jp-q[data-skin="…"]` hook (`snow` live; `island` and `shrine` to come), styled over `wrapQ(cls, kids)` (`open()`/`openOwn()`); `.th-snowy` Snowy village frosted-birch sign, Gemini baubles, wooden signs, map surround and hot-cocoa clues |
-| `css/jungle-madness.css` | Jungle Madness (20 Dec 2026, replaces Hide and seek: `.jm-…` clearing, 3D flip cards, left cage/zookeeper sidebar, kerfuffle & breakout) |
+| `css/jungle-madness.css` | Jungle Madness (20 Dec 2026, replaces Hide and seek: `.jm-…` clearing, dim-and-reveal cards, left cage/zookeeper sidebar, kerfuffle & breakout) |
 | `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)

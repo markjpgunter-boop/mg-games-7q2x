@@ -114,12 +114,9 @@ Games.register((() => {
     const kids = [];
     if (card.animal) {
       kids.push(h('img', { class: 'jm-ani jm-alive', src: JM_ART[card.animal], alt: '' }));
-      kids.push(h('span', { class: 'jm-back-tag' }, cap(card.animal)));
     } else if (card.sym) {
       kids.push(h('img', { class: 'jm-sym jm-wobble', src: JM_ART['sym-' + card.sym], alt: '' }));
-      kids.push(h('span', { class: 'jm-back-tag' }, JM_SYMS[card.sym]));
     }
-    if (c.g.labels !== 'off') kids.push(h('span', { class: 'jm-back-word' }, c.word(card.it)));
     card.back.replaceChildren(...kids);
   }
   function assignPool() {
