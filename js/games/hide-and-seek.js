@@ -82,7 +82,33 @@ const JM_ART = {
   'silly-gorilla-2': 'pics/jungle-madness/silly-gorilla-2.webp',
   'silly-elephant-2': 'pics/jungle-madness/silly-elephant-2.webp',
   'silly-bear-2': 'pics/jungle-madness/silly-bear-2.webp',
-  'silly-rabbit-2': 'pics/jungle-madness/silly-rabbit-2.webp'
+  'silly-rabbit-2': 'pics/jungle-madness/silly-rabbit-2.webp',
+  'silly-monkey-3': 'pics/jungle-madness/silly-monkey-3.webp',
+  'silly-panda-3': 'pics/jungle-madness/silly-panda-3.webp',
+  'silly-alligator-3': 'pics/jungle-madness/silly-alligator-3.webp',
+  'silly-zebra-3': 'pics/jungle-madness/silly-zebra-3.webp',
+  'silly-gorilla-3': 'pics/jungle-madness/silly-gorilla-3.webp',
+  'silly-elephant-3': 'pics/jungle-madness/silly-elephant-3.webp',
+  'silly-bear-3': 'pics/jungle-madness/silly-bear-3.webp',
+  'silly-rabbit-3': 'pics/jungle-madness/silly-rabbit-3.webp',
+  'silly-giraffe-toilet': 'pics/jungle-madness/silly-giraffe-toilet.webp',
+  'silly-lion-toilet': 'pics/jungle-madness/silly-lion-toilet.webp',
+  'silly-monkey-toilet': 'pics/jungle-madness/silly-monkey-toilet.webp',
+  'silly-panda-toilet': 'pics/jungle-madness/silly-panda-toilet.webp',
+  'silly-alligator-toilet': 'pics/jungle-madness/silly-alligator-toilet.webp',
+  'silly-zebra-toilet': 'pics/jungle-madness/silly-zebra-toilet.webp',
+  'silly-elephant-toilet': 'pics/jungle-madness/silly-elephant-toilet.webp',
+  'silly-bear-toilet': 'pics/jungle-madness/silly-bear-toilet.webp',
+  'silly-rabbit-toilet': 'pics/jungle-madness/silly-rabbit-toilet.webp',
+  'silly-giraffe-paint': 'pics/jungle-madness/silly-giraffe-paint.webp',
+  'silly-tiger-paint': 'pics/jungle-madness/silly-tiger-paint.webp',
+  'silly-lion-paint': 'pics/jungle-madness/silly-lion-paint.webp',
+  'silly-hippo-paint': 'pics/jungle-madness/silly-hippo-paint.webp',
+  'silly-monkey-paint': 'pics/jungle-madness/silly-monkey-paint.webp',
+  'silly-panda-paint': 'pics/jungle-madness/silly-panda-paint.webp',
+  'silly-alligator-paint': 'pics/jungle-madness/silly-alligator-paint.webp',
+  'silly-elephant-paint': 'pics/jungle-madness/silly-elephant-paint.webp',
+  'silly-bear-paint': 'pics/jungle-madness/silly-bear-paint.webp'
 };
 const JmAudio = makeGameAudio('jungle', { jungle: [0, 21.95] });
 
@@ -116,18 +142,18 @@ Games.register((() => {
     keeper:    { hops: 5, hopH: 24, dur: 0.98, sqX: 1.06, sqY: 0.93, lean: 8, dust: 5 }
   };
   const JM_SILLY = {
-    giraffe:   [{ key: 'silly-giraffe', act: 'act-shower' },   { key: 'silly-giraffe-2', act: 'act-sleep' },  { key: 'silly-giraffe-3', act: 'act-read' }],
-    tiger:     [{ key: 'silly-tiger', act: 'act-toilet' },     { key: 'silly-tiger-2', act: 'act-cook' },     { key: 'silly-tiger-3', act: 'act-brush' }],
-    lion:      [{ key: 'silly-lion', act: 'act-read' },        { key: 'silly-lion-2', act: 'act-shower' },    { key: 'silly-lion-3', act: 'act-music' }],
-    hippo:     [{ key: 'silly-hippo', act: 'act-ballet' },     { key: 'silly-hippo-2', act: 'act-toilet' },   { key: 'silly-hippo-3', act: 'act-slurp' }],
-    monkey:    [{ key: 'silly-monkey', act: 'act-slurp' },     { key: 'silly-monkey-2', act: 'act-magic' }],
-    panda:     [{ key: 'silly-panda', act: 'act-sleep' },      { key: 'silly-panda-2', act: 'act-ballet' }],
-    alligator: [{ key: 'silly-alligator', act: 'act-brush' },  { key: 'silly-alligator-2', act: 'act-shower' }],
-    zebra:     [{ key: 'silly-zebra', act: 'act-paint' },      { key: 'silly-zebra-2', act: 'act-read' }],
-    gorilla:   [{ key: 'silly-gorilla', act: 'act-music' },    { key: 'silly-gorilla-2', act: 'act-toilet' }],
-    elephant:  [{ key: 'silly-elephant', act: 'act-bike' },    { key: 'silly-elephant-2', act: 'act-sleep' }],
-    bear:      [{ key: 'silly-bear', act: 'act-cook' },        { key: 'silly-bear-2', act: 'act-slurp' }],
-    rabbit:    [{ key: 'silly-rabbit', act: 'act-magic' },     { key: 'silly-rabbit-2', act: 'act-brush' }]
+    giraffe:   [{ key: 'silly-giraffe', act: 'act-shower' },   { key: 'silly-giraffe-2', act: 'act-sleep' },  { key: 'silly-giraffe-3', act: 'act-read' },     { key: 'silly-giraffe-toilet', act: 'act-toilet' },   { key: 'silly-giraffe-paint', act: 'act-paint' }],
+    tiger:     [{ key: 'silly-tiger', act: 'act-toilet' },     { key: 'silly-tiger-2', act: 'act-cook' },     { key: 'silly-tiger-3', act: 'act-brush' },      { key: 'silly-tiger-paint', act: 'act-paint' }],
+    lion:      [{ key: 'silly-lion', act: 'act-read' },        { key: 'silly-lion-2', act: 'act-shower' },    { key: 'silly-lion-3', act: 'act-music' },       { key: 'silly-lion-toilet', act: 'act-toilet' },      { key: 'silly-lion-paint', act: 'act-paint' }],
+    hippo:     [{ key: 'silly-hippo', act: 'act-ballet' },     { key: 'silly-hippo-2', act: 'act-toilet' },   { key: 'silly-hippo-3', act: 'act-slurp' },      { key: 'silly-hippo-paint', act: 'act-paint' }],
+    monkey:    [{ key: 'silly-monkey', act: 'act-slurp' },     { key: 'silly-monkey-2', act: 'act-magic' },   { key: 'silly-monkey-3', act: 'act-bike' },      { key: 'silly-monkey-toilet', act: 'act-toilet' },    { key: 'silly-monkey-paint', act: 'act-paint' }],
+    panda:     [{ key: 'silly-panda', act: 'act-sleep' },      { key: 'silly-panda-2', act: 'act-ballet' },   { key: 'silly-panda-3', act: 'act-cook' },       { key: 'silly-panda-toilet', act: 'act-toilet' },     { key: 'silly-panda-paint', act: 'act-paint' }],
+    alligator: [{ key: 'silly-alligator', act: 'act-brush' },  { key: 'silly-alligator-2', act: 'act-shower' }, { key: 'silly-alligator-3', act: 'act-ballet' }, { key: 'silly-alligator-toilet', act: 'act-toilet' }, { key: 'silly-alligator-paint', act: 'act-paint' }],
+    zebra:     [{ key: 'silly-zebra', act: 'act-paint' },      { key: 'silly-zebra-2', act: 'act-read' },     { key: 'silly-zebra-3', act: 'act-bike' },       { key: 'silly-zebra-toilet', act: 'act-toilet' }],
+    gorilla:   [{ key: 'silly-gorilla', act: 'act-music' },    { key: 'silly-gorilla-2', act: 'act-toilet' }, { key: 'silly-gorilla-3', act: 'act-paint' }],
+    elephant:  [{ key: 'silly-elephant', act: 'act-bike' },    { key: 'silly-elephant-2', act: 'act-sleep' }, { key: 'silly-elephant-3', act: 'act-magic' },   { key: 'silly-elephant-toilet', act: 'act-toilet' },  { key: 'silly-elephant-paint', act: 'act-paint' }],
+    bear:      [{ key: 'silly-bear', act: 'act-cook' },        { key: 'silly-bear-2', act: 'act-slurp' },     { key: 'silly-bear-3', act: 'act-music' },       { key: 'silly-bear-toilet', act: 'act-toilet' },      { key: 'silly-bear-paint', act: 'act-paint' }],
+    rabbit:    [{ key: 'silly-rabbit', act: 'act-magic' },     { key: 'silly-rabbit-2', act: 'act-brush' },   { key: 'silly-rabbit-3', act: 'act-paint' },     { key: 'silly-rabbit-toilet', act: 'act-toilet' }]
   };
   let sillyBag = {}, sillyLast = {};
   try {
