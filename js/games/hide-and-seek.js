@@ -89,10 +89,12 @@ Games.register((() => {
   }
   function setSil(animal) {
     if (!st) return;
+    st.sil.classList.remove('in', 'caught');
     if (!animal) { st.sil.hidden = true; return; }
     st.sil.src = JM_ART[animal];
     st.sil.hidden = false;
-    st.sil.classList.remove('in'); void st.sil.offsetWidth; st.sil.classList.add('in');
+    void st.sil.offsetWidth;
+    st.sil.classList.add('in');
   }
   function spotIn(el, ref) {
     const a = ref.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -449,6 +451,7 @@ Games.register((() => {
       class: 'jm-runner', src: JM_ART[animal], alt: '',
       style: 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(' + flip + ')'
     });
+    card.back.replaceChildren();
     st.fxLayer.append(walker);
     walker.animate([
       { transform: 'translate(' + sx + 'px,' + sy + 'px) translate(-50%,-50%) scaleX(' + flip + ') scale(1)' },
@@ -613,12 +616,19 @@ Games.register((() => {
         st.particles.burst({ x: cx, y: cy, n: 26, cols: JM_COLS, sp: Math.min(st.stageEl.clientWidth, st.stageEl.clientHeight) * 0.45, size: 11, life: 1.0, g: 240, shape: 'star', drag: 1.8 });
       }
       const caughtAnimal = st.target;
+      const slotIdx = st.ti;
       st.caught.push(caughtAnimal);
-      fillSlot(st.ti, caughtAnimal);
       st.ti++;
       c.later(async () => {
         if (!alive()) return;
         await walkToCage(card, caughtAnimal, alive);
+        if (!alive()) return;
+        st.sil.src = JM_ART[caughtAnimal];
+        st.sil.hidden = false;
+        st.sil.classList.remove('in');
+        st.sil.classList.add('caught');
+        fillSlot(slotIdx, caughtAnimal);
+        await wait(1500);
         if (!alive()) return;
         if (st.ti >= st.n) {
           breakoutEnding();
