@@ -452,16 +452,18 @@ const makeTreasureHunt = EK => {
     if (ch.run) ch.run(q); else { ch.build(q); openOwn(x, q, true); }
     return true;
   }
-  /** Wrap a question overlay in the active map's skin (Snowy village, etc.), or leave the default card. */
+  /** Wrap a question overlay in the active map's skin (Snowy village, Pirate island, New Year hill). */
   function wrapQ(cls, kids) {
-    const skin = snow() ? 'snow' : '';
-    if (!skin) return h('div', { class: 'jp-q th-q' + (cls ? ' ' + cls : '') }, kids);
+    const skin = snow() ? 'snow' : hill() ? 'shrine' : 'island';
+    const decor = skin === 'snow'
+      ? [
+          h('div', { class: 'qskin-snow', 'aria-hidden': 'true' }),
+          h('img', { class: 'qskin-holly l', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
+          h('img', { class: 'qskin-holly r', src: TH_SNOW.holly, alt: '', draggable: 'false' })
+        ]
+      : [h('div', { class: 'qskin-trim', 'aria-hidden': 'true' })];
     return h('div', { class: 'jp-q th-q' + (cls ? ' ' + cls : ''), 'data-skin': skin },
-      h('div', { class: 'qskin-board' },
-        h('div', { class: 'qskin-snow', 'aria-hidden': 'true' }),
-        h('img', { class: 'qskin-holly l', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
-        h('img', { class: 'qskin-holly r', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
-        h('div', { class: 'qskin-inner' }, kids)));
+      h('div', { class: 'qskin-board' }, decor, h('div', { class: 'qskin-inner' }, kids)));
   }
   /** The card for a game square or a break: its own buttons, no Show / Wrong / Right. */
   function openOwn(x, q, brk) {
@@ -1403,7 +1405,7 @@ const makeTreasureHunt = EK => {
         c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el,
         h('button', { class: 'g-btn th-undo', onclick: undo }, '↶ Undo'));
       st.board = h('div', { class: 'th-board ' + map0.cls }, h('div', { class: 'th-mapwrap' }, st.colHead, h('div', { class: 'th-maprow' }, st.rowHead, st.map)), st.side);
-      st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : '') + (hill() ? ' th-hilly' : '') }, st.board);
+      st.area = h('div', { class: 'tm-area' + (snow() ? ' th-snowy' : hill() ? ' th-hilly' : ' th-islandy') }, st.board);
       c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
       if (T) T.setTurn(0);
       if (T && EK) levelBadges();
