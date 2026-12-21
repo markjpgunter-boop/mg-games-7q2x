@@ -1,8 +1,8 @@
 /* Snakes and ladders (js/games/snakes-ladders.js; new look 15 Dec 2026: the Temple of Snakes) */
 .stage.g-snakes{background:#c9b48a url(../pics/snakes/temple.webp) center/cover no-repeat}
-.g-snakes .tm-bar{position:relative;z-index:9}
-.g-snakes .tm-chip{border-radius:var(--r)}
-.g-snakes .tm-name,.g-snakes .tm-score{font-family:var(--font-title);font-weight:400}
+.g-snakes .tm-bar{display:none}
+.sl-wrap{padding:calc(var(--su)*.14) calc(var(--su)*.25);gap:calc(var(--su)*.1)}
+.sl-wrap>.wc-btns:empty{display:none;min-height:0}
 .sl-msg{position:relative;z-index:8;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:.35em;font-family:var(--font-title);font-weight:400;
   background:#5b4026;color:#fff4d6;border:calc(var(--su)*.06) solid #f1d48a;border-radius:var(--r);padding:.1em .7em .14em;min-height:1.1em}
 .sl-wrap.side>.sl-msg{position:absolute;left:calc(var(--su)*.4);top:45%;width:calc((100% - var(--bw) - var(--dw)) / 2 - var(--su)*.9);box-sizing:border-box;flex-wrap:wrap;text-align:center;font-size:calc(var(--su)*.5);padding:.3em .4em}

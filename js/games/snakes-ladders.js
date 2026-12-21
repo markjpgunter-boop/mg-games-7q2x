@@ -95,13 +95,14 @@ Games.register((() => {
   function spine(l, sq, clock) {
     const A = centre(l.from), B = centre(l.to), dx = (B.x - A.x) * st.sx, dy = (B.y - A.y) * st.sy;
     const rot = clamp1(Math.atan2(-dx, dy), -.55, .55), hw = HEAD_W * sq, hh = hw * 361 / 340, ux = -Math.sin(rot), uy = Math.cos(rot);
-    const P0 = { x: A.x * st.sx + ux * hh * (1 - FACE - .04), y: A.y * st.sy + uy * hh * (1 - FACE - .04) }, P2 = { x: B.x * st.sx, y: B.y * st.sy };
+    const P0 = { x: A.x * st.sx + ux * hh * (1 - FACE - .12), y: A.y * st.sy + uy * hh * (1 - FACE - .12) }, P2 = { x: B.x * st.sx, y: B.y * st.sy };
     const L = Math.hypot(P2.x - P0.x, P2.y - P0.y), P1 = { x: P0.x + ux * L * .45, y: P0.y + uy * L * .45 };
     const pts = [], M = 44, amp = Math.min(.3, .1 + L / sq * .05) * sq, waves = Math.max(1.5, L / sq * .9);
     for (let i = 0; i <= M; i++) {
       const t = i / M, q = 1 - t, x = q * q * P0.x + 2 * q * t * P1.x + t * t * P2.x, y = q * q * P0.y + 2 * q * t * P1.y + t * t * P2.y;
       const tx = 2 * q * (P1.x - P0.x) + 2 * t * (P2.x - P1.x), ty = 2 * q * (P1.y - P0.y) + 2 * t * (P2.y - P1.y), tl = Math.hypot(tx, ty) || 1;
-      const w = Math.sin(t * Math.PI * waves - clock * 2.2 + l.ph) * amp * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), .8);
+      const nt = clamp1(t / .2, 0, 1), neck = nt * nt * (3 - 2 * nt);
+      const w = Math.sin(t * Math.PI * waves - clock * 2.2 + l.ph) * amp * neck * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.1)), .8);
       pts.push({ x: x - ty / tl * w, y: y + tx / tl * w, t });
     }
     return { pts, rot, hw, hh, head: { x: A.x * st.sx, y: A.y * st.sy } };
@@ -110,7 +111,7 @@ Games.register((() => {
     if (l.a <= 0) return;
     const pal = SL_SNAKES[l.col], sp = spine(l, sq, clock), grow = clamp1(l.a < 1 ? ease(l.a) : 1 - l.gone, 0, 1), s0 = 1 - grow;
     if (grow <= .01) return;
-    const P = sp.pts, M = P.length - 1, i0 = Math.min(M - 1, Math.floor(s0 * M)), Wn = sp.hw * .5, lw = Math.max(1.5, sq * .03);
+    const P = sp.pts, M = P.length - 1, i0 = Math.min(M - 1, Math.floor(s0 * M)), Wn = sp.hw * .43, lw = Math.max(1.5, sq * .03);
     const pts = P.slice(i0), wid = p => { let w = Wn * (1 - .82 * Math.pow(p.t, 1.4)); if (l.bulge >= 0) w += Wn * .75 * Math.exp(-Math.pow((p.t - l.bulge) / .07, 2)); return w / 2; };
     const side = (s, f) => pts.map((p, j) => { const q = pts[Math.min(pts.length - 1, j + 1)], o = pts[Math.max(0, j - 1)], tx = q.x - o.x, ty = q.y - o.y, tl = Math.hypot(tx, ty) || 1, w = wid(p) * f; return [p.x - ty / tl * w * s, p.y + tx / tl * w * s]; });
     const path = (f) => { const L = side(1, f), Rr = side(-1, f).reverse(); g.beginPath(); L.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); Rr.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); };
@@ -141,7 +142,8 @@ Games.register((() => {
     st.lay.list.forEach(l => { if (l.a < 1) l.a = Math.min(1, l.a + dt / (l.kind === 'ladder' ? .55 : 1.1)); l.pop = Math.max(0, l.pop - dt * 3); l.wig = Math.max(0, (l.wig || 0) - dt * .8); });
     (st.old || []).forEach(l => { l.gone = Math.min(1, l.gone + dt / (l.kind === 'ladder' ? .7 : .9)); });
     if (st.bulge) { const b = st.bulge; b.t += dt / b.dur; b.l.bulge = Math.min(1, b.t); if (b.t >= 1) { b.l.bulge = -1; b.l.eaten = null; st.bulge = null; b.done(); } }
-    g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, st.bw, st.bh);
+    g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, st.bw + st.pad * 2, st.bh + st.pad * 2);
+    g.translate(st.pad, st.pad);
     const all = (st.old || []).concat(st.lay.list);
     all.filter(l => l.kind === 'ladder').forEach(l => ladder(g, l, sq));
     all.filter(l => l.kind === 'snake').sort((p, q) => centre(p.from).y - centre(q.from).y).forEach(l => snake(g, l, sq, st.clock));
@@ -164,17 +166,19 @@ Games.register((() => {
     const a = st.area, aw = a.clientWidth, ah0 = a.clientHeight; if (!aw || !ah0) return;
     // a wide screen (TV): the message goes beside the board, so the board gets its height; only when there is room for it there
     const side = st.wrap.classList.contains('side'); if (!side) st.msgH = st.msg.offsetHeight + 8;
-    const ahS = side ? ah0 : ah0 + (st.msgH || 60), syS = ahS / st.rows, sxS = Math.min(aw * .84 / COLS, syS * 1.35), room = (aw - sxS * COLS - Math.min(syS * 1.25, aw * .15)) / 2;
+    const ahS = side ? ah0 : ah0 + (st.msgH || 60), syS = ahS * .94 / st.rows, sxS = Math.min(aw * .86 / COLS, syS * 1.42), room = (aw - sxS * COLS - Math.min(syS * 1.25, aw * .14)) / 2;
     const su = parseFloat(getComputedStyle(st.wrap).getPropertyValue('--su')) || 40, wide = room > Math.max(200, su * 3.2);
     if (wide !== side) { st.wrap.classList.toggle('side', wide); return requestAnimationFrame(layout); }
-    const ah = ah0;
-    let sy = Math.floor((ah - 4) / st.rows), sx = Math.floor(Math.min(aw * .84 / COLS, sy * 1.35)); if (sx < sy) sy = sx;   // squares may be up to a third wider than tall
-    const sq = sy, w = sx * COLS, hh = sy * st.rows;
+    const ah = ah0 * .94;
+    let sy = Math.floor(ah / st.rows), sx = Math.floor(Math.min(aw * .85 / COLS, sy * 1.42)); if (sx < sy) sy = sx;   // squares may be wider than tall
+    const sq = sy, w = sx * COLS, hh = sy * st.rows, pad = Math.ceil(sq * .6);
     st.board.style.width = w + 'px'; st.board.style.height = hh + 'px';
     st.board.style.setProperty('--sq', sq + 'px'); st.wrap.style.setProperty('--bw', w + 'px');
-    const dw = Math.max(56, Math.min(sq * 1.25, (aw - w) * .7, aw * .15)); st.die.style.width = st.die.style.height = dw + 'px'; st.wrap.style.setProperty('--dw', dw + 'px');
-    st.sq = sq; st.sx = sx; st.sy = sy; st.bw = w; st.bh = hh; st.dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-    st.cv.width = Math.round(w * st.dpr); st.cv.height = Math.round(hh * st.dpr); st.cv.style.width = w + 'px'; st.cv.style.height = hh + 'px';
+    const dw = Math.max(56, Math.min(sq * 1.25, (aw - w) * .72, aw * .14)); st.die.style.width = st.die.style.height = dw + 'px'; st.wrap.style.setProperty('--dw', dw + 'px');
+    st.sq = sq; st.sx = sx; st.sy = sy; st.bw = w; st.bh = hh; st.pad = pad; st.dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    st.cv.width = Math.round((w + pad * 2) * st.dpr); st.cv.height = Math.round((hh + pad * 2) * st.dpr);
+    st.cv.style.width = (w + pad * 2) + 'px'; st.cv.style.height = (hh + pad * 2) + 'px';
+    st.cv.style.left = -pad + 'px'; st.cv.style.top = -pad + 'px';
     st.fx.size(w, hh);
   }
   const px = n => { const p = centre(n); return { x: p.x * st.sx, y: p.y * st.sy }; };
