@@ -631,7 +631,16 @@ Games.register((() => {
       q.head = h('div', { class: 'jp-head' }, o.noBack ? '' : btn('Back', () => shut(null), 'sm'), a && a.pic ? h('div', { class: 'bb-qa' }, img(a.pic), h('span', null, a.name)) : h('div', { class: 'bb-qa' }, h('span', null, o.title || '')),
         h('div', { class: 'jp-task' }, q.task), T && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, T.names[T.turn]));
       q.foot = h('div', { class: 'jp-foot bb-qfoot' }, btn('Wrong', () => shut(false), 'bb-no'), h('div', { class: 'bb-qmid' }, q.extra, q.revealed ? null : q.showBtn), btn(o.yes || 'Right!', () => shut(true), 'bb-yes'));
-      const over = h('div', { class: 'jp-q th-q bb-q ' + (q.cls || '') }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot);
+      const skin = S.key === 'snow' || S.key === 'shrine' || S.key === 'island' ? S.key : 'island';
+      const decor = skin === 'snow'
+        ? [
+            h('div', { class: 'qskin-snow', 'aria-hidden': 'true' }),
+            h('img', { class: 'qskin-holly l', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
+            h('img', { class: 'qskin-holly r', src: TH_SNOW.holly, alt: '', draggable: 'false' })
+          ]
+        : [h('div', { class: 'qskin-trim', 'aria-hidden': 'true' })];
+      const over = h('div', { class: 'jp-q th-q bb-q ' + (q.cls || ''), 'data-skin': skin },
+        h('div', { class: 'qskin-board' }, decor, h('div', { class: 'qskin-inner' }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot)));
       S.area.append(over); if (q.shown) q.shown();
     });
   }

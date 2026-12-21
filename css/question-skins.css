@@ -1257,3 +1257,126 @@
   min-width: 0;
   padding: calc(var(--su) * .2) calc(var(--su) * .34);
 }
+
+/* ===== BOSS BATTLE QUESTION SKIN HOOKS (shares island / snow / shrine skins) ===== */
+.jp-q.bb-q[data-skin] .bb-qa {
+  background: #ffffff;
+  color: var(--qs-ink, #19355c);
+  border: 3px solid var(--qs-wood-edge, #6d441f);
+  border-radius: 10px;
+  padding: 2px 10px 2px 4px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .2);
+}
+.jp-q.bb-q[data-skin="shrine"] .bb-qa {
+  border-color: var(--qs-accent, #c24136);
+  color: #5c1919;
+}
+.jp-q.bb-q[data-skin] .bb-qfoot {
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: calc(var(--su) * .18);
+}
+.jp-q.bb-q[data-skin] .bb-qmid {
+  order: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--su) * .16);
+}
+.jp-q.bb-q[data-skin] .bb-qmid > button {
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: calc(var(--su) * .42);
+  min-height: calc(var(--su) * 1.15);
+  border-radius: var(--r, 12px);
+}
+.jp-q.bb-q[data-skin] .bb-no {
+  order: 1;
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: calc(var(--su) * .46);
+  min-width: calc(var(--su) * 3.1);
+  min-height: calc(var(--su) * 1.15);
+  border-radius: var(--r, 12px);
+  border-width: 4px;
+  border-style: solid;
+  color: #ffffff;
+}
+.jp-q.bb-q[data-skin] .bb-yes {
+  order: 3;
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: calc(var(--su) * .46);
+  min-width: calc(var(--su) * 3.1);
+  min-height: calc(var(--su) * 1.15);
+  border-radius: var(--r, 12px);
+  border-width: 4px;
+  border-style: solid;
+  color: #ffffff;
+}
+/* Pirate island Boss buttons */
+.jp-q.bb-q[data-skin="island"] .bb-qmid > button {
+  background: url(../pics/treasure-island/plank-sign.webp) center / 100% 100% no-repeat;
+  color: #fffaf0;
+  text-shadow: 0 2px 0 #3b2313, 0 -1px 0 #3b2313, 1px 0 0 #3b2313, -1px 0 0 #3b2313;
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 3.6);
+  padding: calc(var(--su) * .26) calc(var(--su) * .64) calc(var(--su) * .22);
+  filter: drop-shadow(0 4px 0 rgba(59, 35, 19, .45));
+}
+.jp-q.bb-q[data-skin="island"] .bb-no {
+  background-color: #c2272d;
+  border-color: #691418;
+  box-shadow: 0 var(--press, 4px) 0 #4f0e11;
+}
+.jp-q.bb-q[data-skin="island"] .bb-yes {
+  background-color: #15803d;
+  border-color: #0d4f27;
+  box-shadow: 0 var(--press, 4px) 0 #093b1c;
+}
+/* Snowy village Boss buttons */
+.jp-q.bb-q[data-skin="snow"] .bb-qmid > button {
+  background: url(../pics/snowy-village/wood-sign.webp) center / 100% 100% no-repeat;
+  color: var(--qs-ink);
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 3.6);
+  padding: calc(var(--su) * .36) calc(var(--su) * .52) calc(var(--su) * .18);
+  filter: drop-shadow(0 4px 0 rgba(76, 44, 18, .45));
+}
+.jp-q.bb-q[data-skin="snow"] .bb-no {
+  background-color: #c81e32;
+  border-color: #6b111c;
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff, 0 var(--press, 4px) 0 #590d16;
+}
+.jp-q.bb-q[data-skin="snow"] .bb-yes {
+  background-color: #198744;
+  border-color: #0d4f27;
+  box-shadow: inset 0 calc(var(--su) * .13) 0 #ffffff, 0 var(--press, 4px) 0 #093b1c;
+}
+/* New Year hill Boss buttons */
+.jp-q.bb-q[data-skin="shrine"] .bb-qmid > button {
+  background: url(../pics/new-year-hill/ema-sign.webp) center bottom / 100% 100% no-repeat;
+  color: #3b2313;
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 3.6);
+  padding: calc(var(--su) * .54) calc(var(--su) * .54) calc(var(--su) * .2);
+  filter: drop-shadow(0 4px 0 rgba(92, 25, 25, .4));
+}
+.jp-q.bb-q[data-skin="shrine"] .bb-no {
+  background-color: #b91c1c;
+  border-color: #691010;
+  box-shadow: 0 var(--press, 4px) 0 #4d0a0a;
+}
+.jp-q.bb-q[data-skin="shrine"] .bb-yes {
+  background-color: #166534;
+  border-color: #0f4422;
+  box-shadow: 0 var(--press, 4px) 0 #0b331a;
+}
