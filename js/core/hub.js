@@ -32,7 +32,7 @@ const HUB_GROUPS = [
   ['★ GrapeSEED grammar', 'Say the sentence! Each unit\'s game unlocks at that unit and stays for later units.', ['robot', 'ant', 'colour', 'carrot', 'owl', 'beehive', 'soundclue', 'bday', 'weather', 'lost', 'race', 'guesswho', 'why', 'secret']],
   ['★ Youngest (4–6)', 'Look, listen, shout it out.', ['flash', 'speed', 'peek', 'spotlight', 'blurry', 'mystery', 'shadow', 'missing', 'magiceyes', 'hide', 'listen', 'pairs', 'boxes', 'wheel', 'snap', 'spotit', 'bingo', 'claw']],
   ['★★ Next step', 'Sort, order, remember and choose.', ['sort', 'odd', 'memory', 'imagequiz', 'balloon', 'tug', 'noughts', 'kingdoms', 'pegdrop', 'marblerace', 'fourrow', 'dotboxes', 'penalty', 'hoops', 'baseball', 'snakes', 'lava', 'tower', 'storydice']],
-  ['★★ Phonics', 'Listen to the sounds and sort the words.', ['chsh']],
+  ['★★ Phonics', 'Sound out, blend and listen to the sounds.', ['soundtrain', 'chsh']],
   ['★★★ Older (reading & quizzes)', 'Spelling, reading and team quizzes.', ['anagram', 'spell', 'croc', 'teamletters', 'pyramid', 'secretcard', 'gameshow', 'jeopardy', 'treasure', 'boss']],
   ['★★★ Grammar', 'Build sentences, ask politely, this or that. Use a grammar set for Sentence builder (a sentence in each line).', ['sentence', 'cafe', 'thisthat']]
 ];
