@@ -351,9 +351,7 @@ const makeTreasureHunt = EK => {
         const mark = sp && sp.shown && sp.type ? (sp.type === 'trap' ? sp.v.e : M().bonus[sp.type][0]) : (sp && sp.frostHere ? '🎤' : (st.wclue[x.id] || ''));
         el.append(h('span', { class: 'th-lab' }, x.id), mark && h('span', { class: 'th-mark' }, mark),
           k && h('div', { class: 'th-clue' },
-            snow()
-              ? h('img', { class: 'th-clue-img', src: TH_SNOW[k === 'hot' ? 'mugHot' : k === 'warm' ? 'mugWarm' : 'mugCold'], alt: '', draggable: 'false' })
-              : h('i', null, k === 'hot' ? '🔥' : k === 'warm' ? '☀️' : '❄️'),
+            h('img', { class: 'th-clue-img', src: snow() ? TH_SNOW[k === 'hot' ? 'mugHot' : k === 'warm' ? 'mugWarm' : 'mugCold'] : hill() ? 'pics/new-year-hill/mochi-' + k + '.webp' : 'pics/treasure-island/compass-' + k + '.webp', alt: '', draggable: 'false' }),
             k === 'hot' ? 'Hot' : k === 'warm' ? 'Warm' : 'Cold'));
       }
       else {
@@ -1397,10 +1395,10 @@ const makeTreasureHunt = EK => {
         h('div', { class: 'th-box' }, h('b', null, map0.danger.head), map0.danger.bell && (st.bellNum = h('div', { class: 'th-bellnum' })), h('div', { class: 'th-tide' }, st.water), st.tideTxt),
         st.clueBox, st.freeBtn,
         h('div', { class: 'th-key' },
-          [['hot', 'Hot', '1 away', '🔥', 'mugHot'], ['warm', 'Warm', '2 away', '☀️', 'mugWarm'], ['cold', 'Cold', 'far', '❄️', 'mugCold']].map(([k, lbl, sub, em, img]) =>
+          [['hot', 'Hot', '1 away', 'mugHot'], ['warm', 'Warm', '2 away', 'mugWarm'], ['cold', 'Cold', 'far', 'mugCold']].map(([k, lbl, sub, img]) =>
             h('span', { class: k },
-              snow() ? h('img', { class: 'th-key-img', src: TH_SNOW[img], alt: '', draggable: 'false' }) : null,
-              snow() ? h('b', null, lbl) : (em + ' ' + lbl),
+              h('img', { class: 'th-key-img', src: snow() ? TH_SNOW[img] : hill() ? 'pics/new-year-hill/mochi-' + k + '.webp' : 'pics/treasure-island/compass-' + k + '.webp', alt: '', draggable: 'false' }),
+              h('b', null, lbl),
               h('small', null, sub)))),
         c.g.picker !== 'off' && NamePicker.make({ c, mode: c.g.picker === 'big' ? 'big' : 'small', skin: snow() ? 'santa' : hill() ? 'omikuji' : (c.g.pickSkin === 'map' ? 'map' : 'chest') }).el,
         h('button', { class: 'g-btn th-undo', onclick: undo }, '↶ Undo'));

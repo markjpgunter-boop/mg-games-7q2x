@@ -521,7 +521,32 @@
 .th-islandy .th-key span {
   border: 2px solid #59361a;
   border-radius: 10px;
+  gap: calc(var(--su) * .08);
+  padding: calc(var(--su) * .05) calc(var(--su) * .1);
   box-shadow: 0 3px 0 #3b2313;
+}
+.th-islandy .th-key span b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  flex: 1;
+  text-align: left;
+}
+.th-islandy .th-clue {
+  gap: calc(var(--su) * .03);
+}
+.th-islandy .th-clue-img {
+  width: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  height: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.th-islandy .th-key-img {
+  width: calc(var(--su) * .55);
+  height: calc(var(--su) * .55);
+  object-fit: contain;
+  flex: none;
+  display: block;
 }
 .th-islandy .th-side > .th-undo {
   background: rgba(251, 243, 223, .82);
@@ -682,21 +707,25 @@
   box-shadow: none;
 }
 .jp-q[data-skin="island"] .jp-opt .jp-l {
-  width: 1.75em;
-  height: 1.75em;
-  border-radius: 50%;
-  border: 3px solid #3b2313;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: .86em;
+  font-size: .88em;
   color: #ffffff;
-  text-shadow: 0 2px 0 #3b2313;
+  text-shadow: 0 2px 0 #2b180a, 0 -1px 0 #2b180a, 1.5px 0 0 #2b180a, -1.5px 0 0 #2b180a;
 }
-.jp-q[data-skin="island"] .jp-opt:nth-child(1) .jp-l { background: #dc2626; }
-.jp-q[data-skin="island"] .jp-opt:nth-child(2) .jp-l { background: #16a34a; }
-.jp-q[data-skin="island"] .jp-opt:nth-child(3) .jp-l { background: #2563eb; }
-.jp-q[data-skin="island"] .jp-opt:nth-child(4) .jp-l { background: #eab308; }
+.jp-q[data-skin="island"] .jp-opt:nth-child(1) .jp-l { background-image: url(../pics/treasure-island/coin-red.webp); }
+.jp-q[data-skin="island"] .jp-opt:nth-child(2) .jp-l { background-image: url(../pics/treasure-island/coin-green.webp); }
+.jp-q[data-skin="island"] .jp-opt:nth-child(3) .jp-l { background-image: url(../pics/treasure-island/coin-blue.webp); }
+.jp-q[data-skin="island"] .jp-opt:nth-child(4) .jp-l { background-image: url(../pics/treasure-island/coin-gold.webp); }
 .jp-q[data-skin="island"] .jp-opt.good {
   background: #15803d;
   color: #ffffff;
@@ -814,11 +843,18 @@
   transition: transform 80ms ease, box-shadow 80ms ease;
 }
 .jp-q[data-skin="island"] .jp-foot > button:not(.th-no):not(.th-yes) {
-  background-color: #d4a359;
-  color: #3b2313;
-  border-color: #6b401e;
-  box-shadow: 0 var(--press, 4px) 0 #4a2a12;
-  min-width: calc(var(--su) * 3.4);
+  background: url(../pics/treasure-island/plank-sign.webp) center / 100% 100% no-repeat;
+  color: #fffaf0;
+  text-shadow: 0 2px 0 #3b2313, 0 -1px 0 #3b2313, 1px 0 0 #3b2313, -1px 0 0 #3b2313;
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 3.8);
+  padding: calc(var(--su) * .26) calc(var(--su) * .68) calc(var(--su) * .22);
+  filter: drop-shadow(0 4px 0 rgba(59, 35, 19, .45));
+}
+.jp-q[data-skin="island"] .jp-foot > button:not(.th-no):not(.th-yes):active {
+  transform: translateY(4px);
+  filter: none;
 }
 .jp-q[data-skin="island"] .jp-foot .th-no {
   order: 1;
@@ -853,15 +889,7 @@
 
 /* ===== NEW YEAR HILL: MAP SURROUND ===== */
 .tm-area.th-hilly {
-  background-color: #efe2c6;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 44px,
-      rgba(185, 28, 28, .06) 44px,
-      rgba(185, 28, 28, .06) 46px
-    );
+  background: #f5ebd4 url(../pics/new-year-hill/bg-hill.webp) center bottom / cover no-repeat;
 }
 .th-hilly .th-colhead div,
 .th-hilly .th-colhead b,
@@ -891,7 +919,32 @@
 .th-hilly .th-key span {
   border: 2px solid #5c1919;
   border-radius: 10px;
+  gap: calc(var(--su) * .08);
+  padding: calc(var(--su) * .05) calc(var(--su) * .1);
   box-shadow: 0 3px 0 #3b1010;
+}
+.th-hilly .th-key span b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  flex: 1;
+  text-align: left;
+}
+.th-hilly .th-clue {
+  gap: calc(var(--su) * .03);
+}
+.th-hilly .th-clue-img {
+  width: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  height: calc(min(var(--su) * .95, var(--cw, 99px) * .56));
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.th-hilly .th-key-img {
+  width: calc(var(--su) * .55);
+  height: calc(var(--su) * .55);
+  object-fit: contain;
+  flex: none;
+  display: block;
 }
 .th-hilly .th-side > .th-undo {
   background: rgba(255, 250, 240, .82);
@@ -911,15 +964,7 @@
   --qs-accent: #c24136;
   --qs-accent-edge: #8a231c;
   --qs-ink: #2b1e16;
-  background-color: #efe2c6;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 44px,
-      rgba(185, 28, 28, .06) 44px,
-      rgba(185, 28, 28, .06) 46px
-    );
+  background: #f5ebd4 url(../pics/new-year-hill/bg-hill.webp) center bottom / cover no-repeat;
   padding: calc(var(--su) * .26) calc(var(--su) * .36);
   color: var(--qs-ink);
 }
@@ -1052,20 +1097,25 @@
   box-shadow: none;
 }
 .jp-q[data-skin="shrine"] .jp-opt .jp-l {
-  width: 1.75em;
-  height: 1.75em;
-  border-radius: 10px;
-  border: 3px solid #5c1919;
+  width: 1.9em;
+  height: 2.1em;
+  border-radius: 0;
+  border: 0;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
   font-family: var(--font-title);
   font-weight: 400;
   font-size: .86em;
+  padding-top: .45em;
   color: #ffffff;
-  text-shadow: 0 2px 0 #3b1010;
+  text-shadow: 0 2px 0 #3b1010, 0 -1px 0 #3b1010, 1.5px 0 0 #3b1010, -1.5px 0 0 #3b1010;
 }
-.jp-q[data-skin="shrine"] .jp-opt:nth-child(1) .jp-l { background: #dc2626; }
-.jp-q[data-skin="shrine"] .jp-opt:nth-child(2) .jp-l { background: #166534; }
-.jp-q[data-skin="shrine"] .jp-opt:nth-child(3) .jp-l { background: #1d4ed8; }
-.jp-q[data-skin="shrine"] .jp-opt:nth-child(4) .jp-l { background: #ca8a04; }
+.jp-q[data-skin="shrine"] .jp-opt:nth-child(1) .jp-l { background-image: url(../pics/new-year-hill/charm-red.webp); }
+.jp-q[data-skin="shrine"] .jp-opt:nth-child(2) .jp-l { background-image: url(../pics/new-year-hill/charm-green.webp); }
+.jp-q[data-skin="shrine"] .jp-opt:nth-child(3) .jp-l { background-image: url(../pics/new-year-hill/charm-blue.webp); }
+.jp-q[data-skin="shrine"] .jp-opt:nth-child(4) .jp-l { background-image: url(../pics/new-year-hill/charm-gold.webp); }
 .jp-q[data-skin="shrine"] .jp-opt.good {
   background: #166534;
   color: #ffffff;
@@ -1181,11 +1231,17 @@
   transition: transform 80ms ease, box-shadow 80ms ease;
 }
 .jp-q[data-skin="shrine"] .jp-foot > button:not(.th-no):not(.th-yes) {
-  background-color: #e2b87e;
+  background: url(../pics/new-year-hill/ema-sign.webp) center bottom / 100% 100% no-repeat;
   color: #3b2313;
-  border-color: #8f5c24;
-  box-shadow: 0 var(--press, 4px) 0 #664017;
-  min-width: calc(var(--su) * 3.4);
+  border: 0;
+  box-shadow: none;
+  min-width: calc(var(--su) * 3.8);
+  padding: calc(var(--su) * .56) calc(var(--su) * .58) calc(var(--su) * .2);
+  filter: drop-shadow(0 4px 0 rgba(92, 25, 25, .4));
+}
+.jp-q[data-skin="shrine"] .jp-foot > button:not(.th-no):not(.th-yes):active {
+  transform: translateY(4px);
+  filter: none;
 }
 .jp-q[data-skin="shrine"] .jp-foot .th-no {
   order: 1;
