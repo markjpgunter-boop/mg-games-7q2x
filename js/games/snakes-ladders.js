@@ -27,13 +27,14 @@ const SL_ART = (() => {
 const SnakeAudio = makeGameAudio('snakes', { temple: [13.96, 61.95] });
 Games.register((() => {
   let c = null, st = null, T = null;
-  const COLS = 6, pics = canvasPics(SL_ART), SNAKE_KEYS = Object.keys(SL_SNAKES);
+  const pics = canvasPics(SL_ART), SNAKE_KEYS = Object.keys(SL_SNAKES);
+  const BOARDS = { 30: [6, 5, 4], 40: [8, 5, 5], 50: [10, 5, 5] };   // [cols, rows, ladders/snakes count]
   const POWERS = [{ k: 'again', name: 'Roll again!' }, { k: 'jump', name: 'Jump 3!' }, { k: 'shield', name: 'Snake shield!' }];
   const HEAD_W = .92, FACE = .4;   // head picture width in squares; the face's middle, as a share of the head's height
   const ease = t => 1 - Math.pow(1 - t, 3), clamp1 = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ----- board geometry: square n (1-based) → column/row (row 0 = bottom), zig-zag ----- */
-  const cell = n => { const r = Math.floor((n - 1) / COLS), k = (n - 1) % COLS; return { r, col: r % 2 ? COLS - 1 - k : k }; };
+  const cell = n => { const r = Math.floor((n - 1) / st.cols), k = (n - 1) % st.cols; return { r, col: r % 2 ? st.cols - 1 - k : k }; };
   const centre = n => { const p = cell(n); return { x: p.col + 0.5, y: st.rows - p.r - 0.5 }; };   // board units (1 = a square), y down
   function makeLayout(avoid) {
     const N = st.N, used = new Set([1, N, ...(avoid || [])]), links = {}, out = [];
@@ -44,15 +45,16 @@ Games.register((() => {
         const from = kind === 'ladder' ? Math.min(a, b) : Math.max(a, b), to = kind === 'ladder' ? Math.max(a, b) : Math.min(a, b);
         if (!free(from) || !free(to) || cell(from).r === cell(to).r) continue;
         const dr = Math.abs(cell(from).r - cell(to).r), dc = Math.abs(cell(from).col - cell(to).col);
-        if (dr > 3 || dc > (kind === 'ladder' ? 2 : 3)) continue;
-        if (kind === 'snake' && (Math.hypot(dr, dc) < 1.9 || cell(from).r === st.rows - 1 && dr < 2)) continue;   // room for the head and a body
+        const span = Math.abs(from - to);
+        if (kind === 'ladder' && (dr > 2 || dc > 2 || span > Math.round(N * .34))) continue;
+        if (kind === 'snake' && (dr > 3 || dc > 3 || span > Math.round(N * .4) || Math.hypot(dr, dc) < 1.9 || cell(from).r === st.rows - 1 && dr < 2)) continue;   // room for the head and a body
         if (out.some(l => l.kind === kind && crosses(l, from, to))) continue;   // two ladders (or two snakes) never cross
         used.add(from); used.add(to); links[from] = to;
         out.push(kind === 'ladder' ? { kind, from, to, a: 0, gone: 0 } : { kind, from, to, a: 0, gone: 0, col: SNAKE_KEYS[k % 4], ph: Math.random() * 6, open: false, bulge: -1, pop: 0, wig: 0 });
         return;
       }
     };
-    const n = st.rows <= 4 ? 3 : 4;
+    const n = st.count || 5;
     for (let i = 0; i < n; i++) { tryAdd('ladder'); tryAdd('snake', i); }
     const stars = shuffle(Array.from({ length: N - 2 }, (_, i) => i + 2).filter(free)).slice(0, 3);
     return { links, list: out, stars: new Set(stars) };
@@ -64,10 +66,10 @@ Games.register((() => {
   }
   /* ----- the board: stone tiles (DOM), ladders and snakes (canvas), animals (DOM) ----- */
   function drawBoard() {
-    const R = st.rows, N = st.N;
-    st.grid.innerHTML = ''; st.grid.style.gridTemplateRows = 'repeat(' + R + ',1fr)';
-    for (let r = R - 1; r >= 0; r--) for (let k = 0; k < COLS; k++) {
-      const n = r * COLS + (r % 2 ? COLS - 1 - k : k) + 1, alt = (r + k) % 2;
+    const R = st.rows, C = st.cols, N = st.N;
+    st.grid.innerHTML = ''; st.grid.style.gridTemplateColumns = 'repeat(' + C + ',1fr)'; st.grid.style.gridTemplateRows = 'repeat(' + R + ',1fr)';
+    for (let r = R - 1; r >= 0; r--) for (let k = 0; k < C; k++) {
+      const n = r * C + (r % 2 ? C - 1 - k : k) + 1, alt = (r + k) % 2;
       const tile = n === N ? 'tile-gold' : alt ? 'tile' + (5 + (n * 7) % 2) : 'tile' + (1 + (n * 5) % 4);
       const sq = h('div', { class: 'sl-sq' + (n === N ? ' end' : '') + (n === 1 ? ' start' : ''), style: 'background-image:url(' + SL_ART[tile] + ')' }, h('span', null, n === N ? '' : n === 1 ? 'Start' : String(n)));
       if (n === N) sq.append(h('img', { class: 'sl-idol', src: SL_ART.idol, alt: '', draggable: 'false' }));
@@ -157,7 +159,7 @@ Games.register((() => {
       const p = st.pos[i], group = byPos[p], j = group.indexOf(i), m = group.length, c0 = centre(p);
       const off = m > 1 ? [(j % 2 - 0.5) * 0.4, (Math.floor(j / 2) - (m > 2 ? 0.5 : 0)) * 0.3] : [0, 0];
       tk.style.transition = anim === false ? 'none' : '';
-      tk.style.left = ((c0.x + off[0]) / COLS * 100) + '%'; tk.style.top = ((c0.y + off[1]) / st.rows * 100) + '%';
+      tk.style.left = ((c0.x + off[0]) / st.cols * 100) + '%'; tk.style.top = ((c0.y + off[1]) / st.rows * 100) + '%';
       tk.classList.toggle('turn', i === st.team);
     });
   }
@@ -166,12 +168,12 @@ Games.register((() => {
     const a = st.area, aw = a.clientWidth, ah0 = a.clientHeight; if (!aw || !ah0) return;
     // a wide screen (TV): the message goes beside the board, so the board gets its height; only when there is room for it there
     const side = st.wrap.classList.contains('side'); if (!side) st.msgH = st.msg.offsetHeight + 8;
-    const ahS = side ? ah0 : ah0 + (st.msgH || 60), syS = ahS * .94 / st.rows, sxS = Math.min(aw * .86 / COLS, syS * 1.42), room = (aw - sxS * COLS - Math.min(syS * 1.25, aw * .14)) / 2;
+    const ahS = side ? ah0 : ah0 + (st.msgH || 60), syS = ahS * .94 / st.rows, sxS = Math.min(aw * .86 / st.cols, syS * 1.42), room = (aw - sxS * st.cols - Math.min(syS * 1.25, aw * .14)) / 2;
     const su = parseFloat(getComputedStyle(st.wrap).getPropertyValue('--su')) || 40, wide = room > Math.max(200, su * 3.2);
     if (wide !== side) { st.wrap.classList.toggle('side', wide); return requestAnimationFrame(layout); }
     const ah = ah0 * .94;
-    let sy = Math.floor(ah / st.rows), sx = Math.floor(Math.min(aw * .85 / COLS, sy * 1.42)); if (sx < sy) sy = sx;   // squares may be wider than tall
-    const sq = sy, w = sx * COLS, hh = sy * st.rows, pad = Math.ceil(sq * .6);
+    let sy = Math.floor(ah / st.rows), sx = Math.floor(Math.min(aw * .85 / st.cols, sy * 1.42)); if (sx < sy) sy = sx;   // squares may be wider than tall
+    const sq = sy, w = sx * st.cols, hh = sy * st.rows, pad = Math.ceil(sq * .6);
     st.board.style.width = w + 'px'; st.board.style.height = hh + 'px';
     st.board.style.setProperty('--sq', sq + 'px'); st.wrap.style.setProperty('--bw', w + 'px');
     const dw = Math.max(56, Math.min(sq * 1.25, (aw - w) * .72, aw * .14)); st.die.style.width = st.die.style.height = dw + 'px'; st.wrap.style.setProperty('--dw', dw + 'px');
@@ -306,7 +308,7 @@ Games.register((() => {
     c.later(nextTurn, 1500);
   }
   function squareEl(n) {
-    const p = cell(n), idx = (st.rows - 1 - p.r) * COLS + p.col;
+    const p = cell(n), idx = (st.rows - 1 - p.r) * st.cols + p.col;
     return st.grid.children[idx];
   }
   function respawnStars() {
@@ -367,13 +369,14 @@ Games.register((() => {
     blurb: 'Say the word, roll the die. Reach the golden idol for a point, then an earthquake moves everything!',
     options: [
       { key: 'turns', label: 'Turns', choices: [['6', '6 each'], ['10', '10 each'], ['15', '15 each']], def: '10' },
-      { key: 'size', label: 'Board', choices: [['4', 'Small (24)'], ['5', 'Medium (30)'], ['6', 'Big (36)']], def: '4' },
+      { key: 'size', label: 'Board', choices: [['30', 'Small (30)'], ['40', 'Medium (40)'], ['50', 'Big (50)']], def: '50' },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
     ],
     init(ctx) {
       c = ctx; T = c.teams(0);
-      st = { turn: 0, qi: 0, deck: shuffle(c.items.slice()), rows: clamp(+c.g.size || 4, 4, 6), clock: 0 };
-      st.N = st.rows * COLS; st.total = T.n * (+c.g.turns || 10);
+      const bcfg = BOARDS[+c.g.size] || BOARDS[50];
+      st = { turn: 0, qi: 0, deck: shuffle(c.items.slice()), cols: bcfg[0], rows: bcfg[1], count: bcfg[2], clock: 0 };
+      st.N = st.cols * st.rows; st.total = T.n * (+c.g.turns || 10);
       st.quakeEvery = Math.max(2, Math.ceil(st.total / 3)); st.turnsSinceQuake = 0;
       st.pos = Array(T.n).fill(1); st.shield = Array(T.n).fill(false); st.hidden = Array(T.n).fill(false);
       st.msg = h('div', { class: 'mm-msg sl-msg' });
