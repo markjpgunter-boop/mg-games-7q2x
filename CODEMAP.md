@@ -149,6 +149,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `css/jungle-madness.css` | Jungle Madness (20 Dec 2026, replaces Hide and seek: `.jm-…` clearing, dim-and-reveal cards, left cage/zookeeper sidebar, kerfuffle & breakout) |
 | `css/timer-tool.css` | Classroom countdown timer and stopwatch pop-up + corner pill (`.ct-…`) |
 | `css/sound-train.css` | Sound Train (21 Dec 2026: `.st-…` countryside railway station, clickable phonics letter carriages with UK sound buttons, shunt-to-blend animation, sky reveal flashcard, station parade ending) |
+| `css/stop-the-squares.css` | Stop the squares (22 Dec 2026: `.stage.g-peek` Magic Theatre stage, brass marquee frame, magician presenter, theatre buttons, Curtain Call gallery finale) |
 | `css/frost-party.css` | Christmas party: Mr Frost (`xp-…`, on top of Boss battle's `bb-…`); loads last |
 
 ### Scripts (`js/`, in load order)
@@ -208,7 +209,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |
-| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door): a light jumps between the squares, Stop! = that square dissolves; also the shared `bigCard`, `shell`, `gbtn` |
+| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, magician presenter (`SQ_ART`, `SQ_HAS_BG`/`SQ_HAS_MAG` hooks ready for Gemini `pics/peek/*.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn` |
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
