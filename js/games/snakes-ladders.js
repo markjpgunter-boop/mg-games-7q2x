@@ -13,6 +13,8 @@
    Pictures pics/snakes/ (SL_ART, SL_TOKENS); sounds and music sounds/snakes/ (SnakeAudio). Snakes and ladders: one canvas. */
 /* Gemini animal tokens (9 Dec 2026), one per team, standing on a disc in the team colour */
 const SL_TOKENS = ['pics/snakes/lion.webp', 'pics/snakes/frog.webp', 'pics/snakes/monkey.webp', 'pics/snakes/pig.webp'];
+const SL_ANIMALS = ['lion', 'frog', 'monkey', 'pig'];
+const slPoseUrl = (i, pose) => pose ? 'pics/snakes/' + SL_ANIMALS[i % SL_ANIMALS.length] + '-' + pose + '.webp' : SL_TOKENS[i % SL_TOKENS.length];
 const SL_SNAKES = {   // colours sampled from the Gemini necks, so the drawn body meets the head without a seam
   green: { line: '#37532b', main: '#a8c85d', shade: '#819f49', belly: '#e5ea8e' },
   purple: { line: '#422b55', main: '#aa77af', shade: '#845897', belly: '#dbbad9' },
@@ -233,11 +235,21 @@ Games.register((() => {
     say(chip(st.team), 'What is it?');
     st.set(gbtn('Wrong', wrong), gbtn('Right', right, true));
   }
+  function setPose(t, pose) {
+    if (!st) return;
+    const im = st.tokens[t] && st.tokens[t].querySelector('img');
+    if (im) im.src = slPoseUrl(t, pose);
+  }
+  function stopWave() { if (st && st.waveT) { clearInterval(st.waveT); st.waveT = null; } }
+  function startWave(t) {
+    stopWave(); let k = 0; setPose(t, 'happy1');
+    st.waveT = setInterval(() => { if (!st) return stopWave(); setPose(t, (k++ % 2) ? 'happy1' : 'happy2'); }, 220);
+  }
   function wrong() {
     c.record(st.it, false); c.sfx('aww'); st.q.classList.remove('on'); st.set(); SnakeAudio.mix('full');
-    const tk = st.tokens[st.team]; tk.classList.remove('sad'); void tk.offsetWidth; tk.classList.add('sad');
+    const tk = st.tokens[st.team]; tk.classList.remove('sad'); void tk.offsetWidth; tk.classList.add('sad'); setPose(st.team, 'upset');
     say(chip(st.team), 'Stay there!');
-    c.later(() => { if (st) tk.classList.remove('sad'); nextTurn(); }, 1400);
+    c.later(() => { if (st) { tk.classList.remove('sad'); setPose(st.team, ''); } nextTurn(); }, 1400);
   }
   function right() {
     c.record(st.it, true); c.say(st.it); c.sfx('correct'); st.q.classList.remove('on'); st.set(); SnakeAudio.mix('full');
@@ -275,18 +287,18 @@ Games.register((() => {
   }
   function climb(t, p, to) {
     const tk = st.tokens[t];
-    say(chip(t), 'Up the ladder!'); SnakeAudio.play('climb', .55);
+    say(chip(t), 'Up the ladder!'); SnakeAudio.play('climb', .55); startWave(t);
     const steps = Math.max(1, Math.round(Math.hypot((centre(to).x - centre(p).x) * st.sx, (centre(to).y - centre(p).y) * st.sy) / st.sq * 2.5)), dur = 260 * steps + 200;
     tk.style.transition = 'left ' + dur + 'ms linear,top ' + dur + 'ms linear'; tk.classList.add('climb');
     st.pos[t] = to; placeTokens(); tk.style.transition = 'left ' + dur + 'ms linear,top ' + dur + 'ms linear';
     c.later(() => {
       if (!st) return; tk.classList.remove('climb'); tk.style.transition = ''; tk.classList.add('cheer'); SnakeAudio.play('cheer', .4);
-      c.later(() => { if (st) tk.classList.remove('cheer'); landed(); }, 900);
+      c.later(() => { if (!st) return; stopWave(); setPose(t, ''); tk.classList.remove('cheer'); landed(); }, 900);
     }, dur + 60);
   }
   function gulp(t, p, to) {
     const tk = st.tokens[t], l = st.lay.list.find(k => k.from === p);
-    say(chip(t), 'Oh no, a snake!'); SnakeAudio.play('hiss', .5);
+    say(chip(t), 'Oh no, a snake!'); SnakeAudio.play('hiss', .5); setPose(t, 'upset');
     l.open = true; l.pop = 1; l.wig = .8;
     c.later(() => {   // into the mouth
       if (!st) return; tk.classList.add('eaten'); SnakeAudio.play('gulp', .6);
@@ -298,12 +310,12 @@ Games.register((() => {
   }
   function spit(t, to) {
     const tk = st.tokens[t];
-    st.pos[t] = to; st.hidden[t] = false; placeTokens(false); void tk.offsetWidth;
+    st.pos[t] = to; st.hidden[t] = false; setPose(t, 'dizzy'); placeTokens(false); void tk.offsetWidth;
     tk.classList.remove('eaten'); tk.classList.add('spat'); SnakeAudio.play('spit', .55);
     const p = px(to), u = st.sq; st.fx.burst({ x: p.x, y: p.y - u * .3, n: 9, cols: ['#ffd23f', '#ffffff'], sp: u * 1.4, up: u * .8, size: u * .1, life: .9, g: u * 1.6, shape: 'star' });
     say(chip(t), 'Ptooey!');
     c.later(() => { if (!st) return; tk.style.transition = ''; tk.classList.remove('spat'); tk.classList.add('dizzy'); }, 450);
-    c.later(() => { if (!st) return; tk.classList.remove('dizzy'); nextTurn(); }, 1900);
+    c.later(() => { if (!st) return; tk.classList.remove('dizzy'); setPose(t, ''); nextTurn(); }, 1900);
   }
   function star(p) {
     const t = st.team;
@@ -332,7 +344,7 @@ Games.register((() => {
   function finished() {
     const t = st.team, tk = st.tokens[t];
     T.add(t, 1); SnakeAudio.play('fanfare', .55); c.later(() => SnakeAudio.play('cheer', .45), 500);
-    tk.classList.add('cheer'); st.board.classList.add('won');
+    startWave(t); tk.classList.add('cheer'); st.board.classList.add('won');
     const p = px(st.N), u = st.sq; st.fx.firework(p.x, p.y, ['#ffd23f', T.cols[t], '#ffffff']);
     say(chip(t), T.names[t] + ' made it! +1');
     c.later(() => quake(t, true), 2100);
@@ -340,6 +352,7 @@ Games.register((() => {
   /** The earthquake: dust, the ladders topple and the snakes slither off, then new ones come in. */
   function quake(t, resetPos) {
     if (!st) return; const tk = st.tokens[t];
+    stopWave(); setPose(t, '');
     st.turnsSinceQuake = 0;
     tk.classList.remove('cheer'); st.board.classList.remove('won');
     say('Earthquake!'); SnakeAudio.play('rumble', .7); SnakeAudio.mix('low');
@@ -366,7 +379,7 @@ Games.register((() => {
     say(top.length > 1 ? 'It\'s a draw!' : h('span', null, chip(top[0]), ' ' + T.names[top[0]] + ' wins!'));
     SnakeAudio.music('win');
     const show = h('div', { class: 'sl-end' }, h('img', { class: 'sl-end-idol', src: SL_ART.idol, alt: '' }),
-      h('div', { class: 'sl-end-row' }, top.map(i => h('div', { class: 'sl-end-ani', style: '--tc:' + T.cols[i] }, h('img', { src: SL_TOKENS[i % SL_TOKENS.length], alt: '' })))));
+      h('div', { class: 'sl-end-row' }, top.map(i => h('div', { class: 'sl-end-ani', style: '--tc:' + T.cols[i] }, h('img', { src: slPoseUrl(i, 'happy1'), alt: '' })))));
     st.board.append(show);
     const u = st.sq;
     for (let k = 0; k < 4; k++) c.later(() => { if (st) st.fx.firework(st.bw * (.2 + Math.random() * .6), st.bh * (.15 + Math.random() * .35), ['#ffd23f', '#ff6f86', '#5fe0d6', '#ffffff']); }, 300 + k * 650);
@@ -393,7 +406,7 @@ Games.register((() => {
       st.msg = h('div', { class: 'mm-msg sl-msg' });
       st.grid = h('div', { class: 'sl-grid' });
       st.cv = h('canvas', { class: 'sl-cv' }); st.g = st.cv.getContext('2d');
-      st.tokImg = T.cols.map((_, i) => { const im = new Image(); im.src = SL_TOKENS[i % SL_TOKENS.length]; return im; });
+      st.tokImg = T.cols.map((_, i) => { const im = new Image(); im.src = SL_TOKENS[i % SL_TOKENS.length]; ['happy1', 'happy2', 'upset', 'dizzy'].forEach(p => { const q = new Image(); q.src = slPoseUrl(i, p); }); return im; });
       st.tokens = T.cols.map((col, i) => h('div', { class: 'sl-tok', style: '--tc:' + col }, h('img', { src: SL_TOKENS[i % SL_TOKENS.length], alt: '', draggable: 'false' })));
       st.board = h('div', { class: 'sl-board' }, st.grid, st.cv, st.tokens);
       st.fx = makeParticles(st.board); st.fx.el.classList.add('sl-fx');
@@ -419,6 +432,6 @@ Games.register((() => {
       SnakeAudio.music('temple'); c.later(() => { if (st) SnakeAudio.play('hiss', .35); }, 900);
       c.later(() => { if (st) nextTurn(); }, 900);
     },
-    destroy() { if (st && st.ro) st.ro.disconnect(); SnakeAudio.close(); c = null; st = null; T = null; }
+    destroy() { stopWave(); if (st && st.ro) st.ro.disconnect(); SnakeAudio.close(); c = null; st = null; T = null; }
   };
 })());
