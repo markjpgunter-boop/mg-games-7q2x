@@ -18,6 +18,7 @@ const CW_ART = (() => {
     arcade: 'pics/claw/arcade-bg.webp',
     stage: 'pics/claw/prize-stage.webp',
     shelf: 'pics/claw/shelf-wood.webp',
+    sign: 'pics/claw/arcade-sign.webp',
     open: 'pics/claw/claw-open.webp',
     shut: 'pics/claw/claw-shut.webp'
   };
@@ -225,7 +226,7 @@ Games.register((() => {
       c.later(ask, 1200);
     };
     const wrongBtn = gbtn('Wrong', () => answer(false)); wrongBtn.classList.add('cw-no');
-    const wordBtn = gbtn('Word', () => { c.say(it); word(); });
+    const wordBtn = gbtn('Word', () => { c.say(it); word(); }); wordBtn.classList.add('cw-word');
     const rightBtn = gbtn('Right', () => answer(true), true); rightBtn.classList.add('cw-yes');
     st.set(wrongBtn, wordBtn, rightBtn);
   }
@@ -238,7 +239,7 @@ Games.register((() => {
     st.cx = MIN_X + Math.random() * (MAX_X - MIN_X); st.dir = Math.random() < .5 ? -1 : 1; st.mode = 'swing'; st.hand.classList.remove('off');
     st.toys.forEach(p => p.el.classList.toggle('ok', p.size <= st.grip));
     st.msg.replaceChildren(...[T ? chip(st.team) : null, 'Grip ' + st.grip + '! Shout “Stop! Drop!”'].filter(Boolean));
-    const b = gbtn('Drop!', tapDrop, true); b.classList.add('sq-big'); st.set(b);
+    const b = gbtn('Drop!', tapDrop, true); b.classList.add('sq-big', 'cw-act', 'cw-drop'); st.set(b);
   }
   function step(dt) {
     if (!st) return; st.fx.frame(dt); const m = st.mode;
@@ -438,7 +439,7 @@ Games.register((() => {
 
     c.later(() => {
       if (!st) return;
-      const b = gbtn('Scores', () => c.finish(), true); b.classList.add('sq-big');
+      const b = gbtn('Scores', () => c.finish(), true); b.classList.add('sq-big', 'cw-act', 'cw-scores');
       st.set(b);
     }, 1500);
     c.later(() => { if (st) c.finish(); }, 14000);

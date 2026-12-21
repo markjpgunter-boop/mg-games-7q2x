@@ -41,7 +41,7 @@
 /* Power-up flashcard inside the cabinet view */
 .cw-q{position:absolute;inset:0;margin:auto;width:min(74%,calc(var(--su)*7.6));height:88%;transform:translateY(-115%);visibility:hidden;transition:transform .38s cubic-bezier(.3,1.22,.5,1),visibility .38s;z-index:6;display:flex}
 .cw-q.on{transform:none;visibility:visible}
-.cw-card{flex:1;border:4px solid #16213f;box-shadow:0 4px 0 #16213f}
+.cw-card{flex:1;border:5px solid #ffd23f;outline:3px solid #16213f;box-shadow:0 5px 0 #16213f}
 
 /* Compact arcade Grip meter card on the right of the cabinet (matched cleanly to cabinet height) */
 .cw-side{flex:0 0 calc(var(--su)*2.45);min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--su)*.08);background:#16213f;color:#fff;border:3px solid var(--tc,#ffd23f);border-radius:var(--r);box-shadow:0 4px 0 #0e152b;padding:calc(var(--su)*.12);box-sizing:border-box;overflow:hidden}
@@ -122,7 +122,26 @@
 .cw-show-badge{position:absolute;bottom:-2%;right:-6%;font:400 calc(var(--su)*.32)/1 var(--font-title);background:#ffd23f;color:#16213f;border:3px solid #16213f;border-radius:10px;padding:.12em .32em}
 .cw-show-badge.tm{background:var(--tc);color:#fff;border-color:#fff}
 
-/* Big Wrong / Word / Right buttons well apart */
-.cw-btns{gap:calc(var(--su)*.34);justify-content:center}
-.cw-btns .cw-no,.cw-btns .cw-yes{min-width:calc(var(--su)*2.6)}
-.cw-btns .cw-no{background:#e23d4f;color:#fff;border-color:#16213f}
+/* Arcade themed footer buttons (matching Boss battle & question skins: Wrong far left, Gemini plaque Word middle, green Right far right) */
+.cw-btns{width:min(90%,calc(var(--su)*13.8));align-self:center;flex-wrap:nowrap;justify-content:space-between;align-items:flex-end;gap:calc(var(--su)*.24);padding-top:calc(var(--su)*.03)}
+.cw-btns:not(:has(>:nth-child(2))){justify-content:center}
+.cw-btns>button{position:relative;flex:0 1 auto;font-family:var(--font-title);font-weight:400;letter-spacing:.01em;transition:transform 80ms ease,box-shadow 80ms ease,filter 80ms ease}
+
+/* Wrong (far left, red) & Right (far right, emerald green) arcade plates with brass corner rivets */
+.cw-btns .cw-no,.cw-btns .cw-yes{min-width:calc(var(--su)*3.35);min-height:calc(var(--su)*1.18);font-size:calc(var(--su)*.52);color:#ffffff;border-width:4px;border-style:solid;border-radius:var(--r);padding:calc(var(--su)*.2) calc(var(--su)*.56) calc(var(--su)*.16);paint-order:stroke fill}
+.cw-btns .cw-no::before,.cw-btns .cw-no::after,.cw-btns .cw-yes::before,.cw-btns .cw-yes::after,.cw-btns .cw-act::before,.cw-btns .cw-act::after{content:"";position:absolute;top:50%;width:calc(var(--su)*.13);height:calc(var(--su)*.13);margin-top:calc(var(--su)*-.065);border-radius:50%;background:#ffd23f;border:2px solid #4a2a0e;pointer-events:none}
+.cw-btns .cw-no::before,.cw-btns .cw-yes::before,.cw-btns .cw-act::before{left:calc(var(--su)*.15)}
+.cw-btns .cw-no::after,.cw-btns .cw-yes::after,.cw-btns .cw-act::after{right:calc(var(--su)*.15)}
+.cw-btns .cw-no{order:1;margin-right:auto;background:#d62839;border-color:#6b111c;-webkit-text-stroke:calc(var(--su)*.04) #6b111c;box-shadow:inset 0 calc(var(--su)*.1) 0 rgba(255,255,255,.26),0 var(--press,4px) 0 #4f0c14}
+.cw-btns .cw-yes{order:3;margin-left:auto;background:#198744;border-color:#0d4f27;-webkit-text-stroke:calc(var(--su)*.04) #0d4f27;box-shadow:inset 0 calc(var(--su)*.1) 0 rgba(255,255,255,.26),0 var(--press,4px) 0 #093b1c}
+.cw-btns .cw-no:active,.cw-btns .cw-yes:active{transform:translateY(var(--press,4px));box-shadow:inset 0 calc(var(--su)*.1) 0 rgba(255,255,255,.26)}
+
+/* Centre Word button: Gemini brass-and-cream carnival plaque */
+.cw-btns .cw-word{order:2;background:transparent url(../pics/claw/arcade-sign.webp) center/100% 100% no-repeat!important;color:#3b2313!important;text-shadow:0 1px 0 #fffdf5;border:0!important;border-radius:0;box-shadow:none!important;min-width:calc(var(--su)*3.85);min-height:calc(var(--su)*1.22);font-size:calc(var(--su)*.48);padding:calc(var(--su)*.22) calc(var(--su)*.74) calc(var(--su)*.18);filter:drop-shadow(0 4px 0 rgba(14,21,43,.55))}
+.cw-btns .cw-word:active{transform:translateY(4px);filter:none}
+
+/* Festive red-and-gold arcade Drop! & Scores buttons (like Boss battle's Fight! button) */
+.cw-btns .cw-act{background:#e02d3c!important;color:#fff8e7!important;-webkit-text-stroke:calc(var(--su)*.055) #6b111c;paint-order:stroke fill;font-size:calc(var(--su)*.72)!important;min-width:calc(var(--su)*4.6);min-height:calc(var(--su)*1.22);padding:calc(var(--su)*.18) calc(var(--su)*.95) calc(var(--su)*.14);border:4px solid #ffd23f!important;border-radius:var(--r);box-shadow:0 0 0 3px #6b111c,0 5px 0 3px #4a0a11,inset 0 calc(var(--su)*.1) 0 rgba(255,255,255,.28)!important}
+.cw-btns .cw-drop{animation:cwPulse 1.5s ease-in-out infinite}
+@keyframes cwPulse{50%{transform:scale(1.05)}}
+.cw-btns .cw-act:active{animation:none;transform:translateY(4px);box-shadow:0 0 0 3px #6b111c,0 1px 0 3px #4a0a11,inset 0 calc(var(--su)*.1) 0 rgba(255,255,255,.28)!important}
