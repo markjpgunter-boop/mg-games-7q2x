@@ -27,11 +27,29 @@ Games.register((() => {
   const LIFE = [['fifty', '50:50'], ['friend', 'Ask a friend'], ['double', '×2 points']], STEP = 1000, COLS = ['#ffd23f', '#ffffff', '#ff8fab', '#70d6ff', '#c8b6ff'];
   const same = (a, b) => c.word(a).toLowerCase() === c.word(b).toLowerCase(), fmt = n => Math.round(n).toLocaleString('en-GB');
   const who = () => T ? T.turn : 0;
-  const line = t => { if (!O.sound) return Promise.resolve(); QuizAudio.mix('low'); return ChunkVoice.say('quizhost', t).then(() => { if (st) QuizAudio.mix(st.cur && st.cur.phase === 'ask' ? 'soft' : 'low'); }); };
+  const line = t => {
+    if (!O.sound) return Promise.resolve();
+    QuizAudio.mix('low');
+    if (st && st.host) st.host.classList.add('talking');
+    return ChunkVoice.say('quizhost', t).then(() => {
+      if (st && st.host) st.host.classList.remove('talking');
+      if (st) QuizAudio.mix(st.cur && st.cur.phase === 'ask' ? 'soft' : 'low');
+    });
+  };
+  function bubble(text, ms) {
+    if (!st || !st.bub) return;
+    st.bubN = (st.bubN || 0) + 1; const my = st.bubN;
+    st.bub.textContent = text; st.bub.classList.remove('on'); void st.bub.offsetWidth; st.bub.classList.add('on');
+    c.later(() => { if (st && st.bub && st.bubN === my) st.bub.classList.remove('on'); }, ms || 1900);
+  }
   function host(pose) {
-    if (!st || !st.hostImg || st.hostPose === pose) return;
-    st.hostPose = pose; st.hostImg.src = QUIZ_ART[pose] || QUIZ_ART.welcome;
+    if (!st || !st.hostImg || !st.host) return;
+    const same = st.hostPose === pose;
+    st.hostPose = pose; st.host.dataset.pose = pose;
+    if (!same) st.hostImg.src = QUIZ_ART[pose] || QUIZ_ART.welcome;
+    st.hostN = (st.hostN || 0) + 1; const my = st.hostN;
     st.hostImg.classList.remove('hop'); void st.hostImg.offsetWidth; st.hostImg.classList.add('hop');
+    c.later(() => { if (st && st.hostImg && st.hostN === my) st.hostImg.classList.remove('hop'); }, 290);
   }
   function fit() { if (!st) return; const { W, H } = c.size(), q = st.cur; st.fx.size(W, H); if (q && q.promptPic) fitBox(q.promptPic, q.promptPic._box || q.mid, 4 / 3); }
 
@@ -70,11 +88,11 @@ Games.register((() => {
     cur.final = h('button', { class: 'gs-final', onclick: lock }, 'Final', h('br'), 'answer!');
     cur.wrap = h('div', { class: 'gs-wrap' + (pics ? ' pics' : '') },
       h('div', { class: 'gs-top' }, cur.ring, cur.prize, h('div', { class: 'gs-lives' }, lifeBtns)), h('div', { class: 'gs-screen' }, cur.mid, cur.final), opts);
-    st.body.replaceChildren(cur.wrap); st.root.classList.remove('dark', 'win'); ladder(); fit();
+    st.body.replaceChildren(cur.wrap); st.root.classList.remove('dark', 'win'); if (st.host) st.host.classList.remove('tense'); ladder(); fit();
     QuizAudio.music('think'); QuizAudio.mix('soft');
     const isLast = st.i === st.items.length - 1 && st.items.length > 1;
     host(isLast ? 'last' : 'asking');
-    if (isLast) line('This is the last question!');
+    if (isLast) { bubble('Last question!', 2200); line('This is the last question!'); }
   }
   function useLife(k, b) {
     const cur = st.cur, L = st.lives[who()]; if (!cur || cur.phase !== 'ask' || !L[k]) return;
@@ -91,12 +109,14 @@ Games.register((() => {
   function choose(b) {
     const cur = st.cur; if (!cur || cur.phase !== 'ask') return;
     if (cur.pick === b) return lock();
-    const first = !cur.pick && !cur.asked; unpick(); cur.pick = b; b.classList.add('lock'); cur.wrap.classList.add('picked'); c.sfx('select'); host('final');
+    const first = !cur.pick && !cur.asked; unpick(); cur.pick = b; b.classList.add('lock'); cur.wrap.classList.add('picked'); c.sfx('select');
+    if (st.host) st.host.classList.remove('tense'); host('final'); bubble('Final answer?', 2600);
     if (first) { cur.asked = true; if (st.i < 2 || st.i % 3 === 0) line('Is that your final answer?'); }   // not every time: the class says it too
   }
   function lock() {
     const cur = st.cur; if (!cur || cur.phase !== 'ask' || !cur.pick) return;
-    cur.phase = 'locked'; ChunkVoice.stop(); c.sfx('lock'); cur.wrap.classList.remove('picked'); st.root.classList.add('dark'); host('waiting');
+    cur.phase = 'locked'; ChunkVoice.stop(); c.sfx('lock'); cur.wrap.classList.remove('picked'); st.root.classList.add('dark');
+    if (st.host) st.host.classList.remove('tense'); host('waiting');
     QuizAudio.stopMusic(.4); QuizAudio.play('roll', .5);
     c.later(() => reveal(cur.pick), 2250);
   }
@@ -110,10 +130,15 @@ Games.register((() => {
       const pts = cur.worth * (cur.double ? 2 : 1); st.won[st.step] = true; st.right++;
       if (T) T.add(w, pts); else { st.total += pts; c.addScore(pts); }
       QuizAudio.play('cheer', .34); c.sfx('correct'); host('right'); if (st.right % 3 === 1) talk = line('That\'s the right answer!');
-      cur.mid.append(h('div', { class: 'gs-banner' }, '+' + fmt(pts)));
+      st.streak[w] = (st.streak[w] || 0) + 1;
+      const run = st.streak[w];
+      bubble(run >= 3 ? run + ' in a row!' : 'Correct!', 2100);
+      cur.mid.append(h('div', { class: 'gs-banner' }, run >= 3 ? '+' + fmt(pts) + ' · ' + run + ' in a row!' : '+' + fmt(pts)));
       [.2, .8].forEach(x => st.fx.burst({ x: W * x, y: H * .5, n: 34, cols: COLS, sp: H * .9, up: H * .45, size: H * .02, life: 2, g: H * .9 }));
+      if (st.host) st.fx.burst({ x: W * .9, y: H * .78, n: 18, cols: ['#ffd23f', '#fff6c9', '#7ae582'], sp: H * .65, up: H * .5, size: H * .018, life: 1.5, g: H * .8, shape: 'star' });
     } else {
-      st.won[st.step] = false; QuizAudio.play('aww', .3); host(o ? 'wrong' : 'timeup'); talk = line(o ? 'Oh no! Not this time!' : 'Time\'s up!');
+      st.streak[w] = 0;
+      st.won[st.step] = false; QuizAudio.play('aww', .3); host(o ? 'wrong' : 'timeup'); bubble(o ? 'Oh no!' : 'Time’s up!', 2000); talk = line(o ? 'Oh no! Not this time!' : 'Time\'s up!');
       if (!o) cur.mid.append(h('div', { class: 'gs-banner bad' }, 'Time’s up!'));
     }
     c.record(cur.q.item, ok, ok ? '' : o ? 'answered “' + c.word(o) + '”' : 'ran out of time');
@@ -125,14 +150,18 @@ Games.register((() => {
     const cur = st.cur; if (!cur || cur.phase !== 'ask' || cur.hold || cur.pick) return;
     cur.left -= dt; const s = Math.max(0, Math.ceil(cur.left));
     cur.ring.style.setProperty('--p', clamp(cur.left / cur.total, 0, 1) * 360 + 'deg');
-    if (s !== cur.lastSec) { cur.lastSec = s; cur.ring.firstChild.textContent = s; cur.ring.classList.toggle('low', s <= 5); if (s <= 5 && s > 0) c.sfx('tick'); }
+    if (s !== cur.lastSec) {
+      cur.lastSec = s; cur.ring.firstChild.textContent = s; cur.ring.classList.toggle('low', s <= 5);
+      if (s === 5 && st.host) { host('waiting'); st.host.classList.add('tense'); bubble('Hurry!', 1300); }
+      if (s <= 5 && s > 0) c.sfx('tick');
+    }
     if (cur.left <= 0) { cur.phase = 'locked'; QuizAudio.stopMusic(.3); reveal(null); }
   }
 
   /* ----- the start and the end of the show ----- */
   function intro() {
     let gone = false; const go = () => { if (gone || !st) return; gone = true; card.remove(); round(); };
-    const card = h('div', { class: 'gs-title', onclick: go }, h('small', null, 'Welcome to'), h('b', null, 'The Big Quiz Show')); st.body.replaceChildren(card); ladder(); host('welcome');
+    const card = h('div', { class: 'gs-title', onclick: go }, h('small', null, 'Welcome to'), h('b', null, 'The Big Quiz Show')); st.body.replaceChildren(card); ladder(); host('welcome'); bubble('Welcome!', 2400);
     QuizAudio.play('cheer', .3); line('Welcome to the Big Quiz Show!'); c.later(go, 3300);
   }
   function finale() {
@@ -140,8 +169,9 @@ Games.register((() => {
     const max = T ? Math.max(...T.scores) : 0, top = T ? T.names.filter((_, i) => T.scores[i] === max) : [];
     st.body.replaceChildren(h('div', { class: 'gs-title end' }, h('small', null, T ? (top.length > 1 ? 'It’s a draw!' : 'Winner') : 'Your prize'), h('b', null, T && top.length === 1 ? top[0] : fmt(T ? max : st.total)), T && top.length === 1 ? h('small', null, fmt(max)) : null,
       h('button', { class: 'gs-final on', onclick: () => c.finish() }, 'Scores')));
-    QuizAudio.play('cheer', .4); host('ending'); line('What a show! Give them a big hand!');
+    QuizAudio.play('cheer', .4); host('ending'); bubble('What a show!', 3200); line('What a show! Give them a big hand!');
     const { W, H } = c.size(), bang = n => { if (!st || n > 9) return; st.fx.firework(W * (.1 + Math.random() * .7), H * (.12 + Math.random() * .35), [COLS[n % 5], '#fff6c9']); c.later(() => bang(n + 1), 600); }; bang(0);
+    if (st.host) st.fx.burst({ x: W * .9, y: H * .74, n: 32, cols: COLS, sp: H * .85, up: H * .55, size: H * .022, life: 2.2, g: H * .75 });
     c.later(() => c.finish(), 9000);
   }
   return {
@@ -159,12 +189,14 @@ Games.register((() => {
     init(ctx) {
       c = ctx; T = c.g.players === 'teams' ? c.teams(0, { step: STEP }) : null;
       const n = T ? T.n : 1; let items = c.items; if (T && items.length >= n) items = items.slice(0, items.length - items.length % n);   // the same number of questions for every team
-      st = { i: 0, step: 0, items, steps: Math.ceil(items.length / n), total: 0, right: 0, won: [], cur: null, lives: Array.from({ length: n }, () => ({ fifty: true, friend: true, double: true })) };
+      st = { i: 0, step: 0, items, steps: Math.ceil(items.length / n), total: 0, right: 0, won: [], cur: null, streak: Array(n).fill(0), bubN: 0, lives: Array.from({ length: n }, () => ({ fifty: true, friend: true, double: true })) };
       st.body = h('div', { class: 'gs-body' }); st.ladder = h('div', { class: 'gs-ladder' });
       const showHost = c.g.host !== 'off';
       st.hostImg = showHost ? h('img', { src: QUIZ_ART.welcome, alt: '', draggable: 'false' }) : null;
+      st.bub = showHost ? h('div', { class: 'gs-bub' }) : null;
+      st.host = showHost ? h('div', { class: 'gs-host', 'data-pose': 'welcome' }, st.bub, st.hostImg) : null;
       st.hostPose = 'welcome';
-      st.side = h('div', { class: 'gs-side' + (showHost ? '' : ' no-host') }, st.ladder, showHost ? h('div', { class: 'gs-host' }, st.hostImg) : null);
+      st.side = h('div', { class: 'gs-side' + (showHost ? '' : ' no-host') }, st.ladder, st.host);
       let bar;
       if (T) {
         bar = T.el; const els = [...T.el.querySelectorAll('.tm-score')]; st.nums = els.map(el => ({ el, v: 0 }));
