@@ -189,7 +189,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/todays-lesson.js` | Today's lesson (mix several sets) |
 | `js/core/team-quiz-helpers.js` | teams (`makeTeams`), `makeQuestion`, `pickItems`, `fitBox`, `art()` |
 | `js/games/spin-the-wheel.js` | Spin the wheel |
-| `js/games/game-show.js` | Game show quiz, id `gameshow` (TV studio `QUIZ_ART`; prize ladder in steps of 1,000; tap = pick, Final answer! = lock, drum roll, reveal; lifelines 50:50, Ask a friend, ×2; `scores()` runs the numbers up; no team tricks) |
+| `js/games/game-show.js` | Game show quiz, id `gameshow` (TV studio `QUIZ_ART` + 9 cartoon host poses `host-*.webp` in `pics/quiz/`, option `host` behind More options; prize ladder in steps of 1,000; tap = pick, Final answer! = lock, drum roll, reveal; lifelines 50:50, Ask a friend, ×2; `scores()` runs the numbers up; no team tricks) |
 | `js/games/open-the-box.js` | Open the box |
 | `js/games/tug-of-war.js` | Tug of war = the Muddy Pull (new look 10 Dec 2026; plays as before): `TUG_TEAMS` (animals front to back, size), `TUG_POSE` (size, feet and fist positions of every pose), `TUG_ART` (`pics/tug/<animal>-<pose>.webp`), one canvas for mud, rope and animals; `rope()` = score → pull, `win()` = the mud ending. Voices `tug-…` |
 | `js/games/jeopardy.js` | Jeopardy board |
