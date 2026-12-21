@@ -11,11 +11,16 @@
    Grand Prize Show ending (~14 s + Scores button), bouncy arcade music + recorded SFX.
    Pictures: Gemini (pics/claw/: machine inside, claw open and shut, nine soft toys; optional arcade-bg.webp). */
 const CW_TOYS = ['dragon', 'octopus', 'whale', 'unicorn', 'dinosaur', 'teddy', 'fox', 'duck', 'koala'];
-const CW_HAS_BG = false;       // flip to true once Mark drops pics/claw/arcade-bg.webp in
 const CW_HAS_SOUNDS = false;   // flip to true if custom sounds/claw/*.mp3 files are added
 const CW_ART = (() => {
-  const o = { bg: 'pics/claw/machine.webp', open: 'pics/claw/claw-open.webp', shut: 'pics/claw/claw-shut.webp' };
-  if (CW_HAS_BG) o.arcade = 'pics/claw/arcade-bg.webp';
+  const o = {
+    bg: 'pics/claw/machine.webp',
+    arcade: 'pics/claw/arcade-bg.webp',
+    stage: 'pics/claw/prize-stage.webp',
+    shelf: 'pics/claw/shelf-wood.webp',
+    open: 'pics/claw/claw-open.webp',
+    shut: 'pics/claw/claw-shut.webp'
+  };
   CW_TOYS.forEach(t => { o[t] = 'pics/claw/toy-' + t + '.webp'; });
   return o;
 })();
@@ -149,36 +154,6 @@ const CwAudio = (() => {
 })();
 
 const CW_BURST_SVG = '<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="#ffd23f" stroke="#16213f" stroke-width="4" stroke-linejoin="round"><polygon points="100,6 116,66 168,26 136,78 194,96 136,118 172,170 116,134 100,194 84,134 28,170 64,118 6,96 64,78 32,26 84,66"/></g><circle cx="100" cy="100" r="46" fill="#fff6c9" stroke="#16213f" stroke-width="4"/></svg>';
-const CW_ARCADE_SVG = '<svg class="cw-bg-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-  '<rect width="1600" height="900" fill="#232c5c"/>' +
-  '<rect y="0" width="1600" height="132" fill="#182042"/>' +
-  '<rect y="128" width="1600" height="10" fill="#ffd23f" stroke="#16213f" stroke-width="4"/>' +
-  // Arcade ceiling bunting flags at the far left and right edges (clear of team chips & centre cabinet)
-  '<g stroke="#16213f" stroke-width="4" stroke-linejoin="round">' +
-    '<polygon points="24,134 88,134 56,186" fill="#e23d4f"/><polygon points="104,134 168,134 136,186" fill="#ffd23f"/>' +
-    '<polygon points="184,134 248,134 216,186" fill="#3fae49"/>' +
-    '<polygon points="1352,134 1416,134 1384,186" fill="#38bdf8"/><polygon points="1432,134 1496,134 1464,186" fill="#ffd23f"/>' +
-    '<polygon points="1512,134 1576,134 1544,186" fill="#e23d4f"/>' +
-  '</g>' +
-  // Calm cartoon arcade cabinets tucked at far left and right edges
-  '<g stroke="#16213f" stroke-width="5" stroke-linejoin="round">' +
-    '<rect x="-24" y="250" width="170" height="430" rx="16" fill="#303d7a"/>' +
-    '<rect x="6" y="282" width="116" height="92" rx="10" fill="#4662ad"/>' +
-    '<rect x="6" y="392" width="116" height="24" rx="8" fill="#e23d4f"/>' +
-    '<circle cx="44" cy="462" r="22" fill="#ffd23f"/><circle cx="94" cy="462" r="22" fill="#3fae49"/>' +
-    '<rect x="1454" y="250" width="170" height="430" rx="16" fill="#303d7a"/>' +
-    '<rect x="1478" y="282" width="116" height="92" rx="10" fill="#4662ad"/>' +
-    '<rect x="1478" y="392" width="116" height="24" rx="8" fill="#ff9f1c"/>' +
-    '<circle cx="1508" cy="462" r="22" fill="#38bdf8"/><circle cx="1558" cy="462" r="22" fill="#e23d4f"/>' +
-  '</g>' +
-  // Wainscoting & arcade floor
-  '<rect y="648" width="1600" height="14" fill="#ffd23f" stroke="#16213f" stroke-width="4"/>' +
-  '<rect y="662" width="1600" height="238" fill="#182042"/>' +
-  '<g fill="#202a56">' +
-    '<rect x="0" y="680" width="160" height="110"/><rect x="320" y="680" width="160" height="110"/><rect x="640" y="680" width="160" height="110"/><rect x="960" y="680" width="160" height="110"/><rect x="1280" y="680" width="160" height="110"/>' +
-    '<rect x="160" y="790" width="160" height="110"/><rect x="480" y="790" width="160" height="110"/><rect x="800" y="790" width="160" height="110"/><rect x="1120" y="790" width="160" height="110"/><rect x="1440" y="790" width="160" height="110"/>' +
-  '</g>' +
-'</svg>';
 
 Games.register((() => {
   let c = null, st = null, T = null;
@@ -442,12 +417,11 @@ Games.register((() => {
       });
     }
 
-    const shelfBoard = h('div', { class: 'cw-show-board' }, stage, h('div', { class: 'cw-show-ledge' }));
     st.wrap.classList.add('fin');
     st.show.replaceChildren(
-      h('div', { class: 'cw-show-card' },
+      h('div', { class: 'cw-show-card', style: 'background-image:url(' + CW_ART.stage + ')' },
         h('div', { class: 'cw-show-head' }, h('h2', null, headTxt), subEl),
-        shelfBoard));
+        stage));
     st.show.classList.add('on');
     layout();
 
@@ -548,15 +522,14 @@ Games.register((() => {
           h('span', null, teams ? T.names[i] : 'Prize shelf'),
           cnt);
         return h('div', { class: 'cw-bay' + (teams ? ' tm' : ' cls'), style: '--sc:' + col },
-          head, h('div', { class: 'cw-bay-well' }, hint, items), h('div', { class: 'cw-ledge' }));
+          head,
+          h('div', { class: 'cw-bay-well', style: 'background-image:url(' + CW_ART.shelf + ')' }, hint, items));
       });
       st.rack = h('div', { class: 'cw-rack' + (teams ? ' tm n' + T.n : ' cls') }, ...st.bays);
 
       st.win = h('div', { class: 'cw-win' });
       st.show = h('div', { class: 'cw-show' });
-      const bgLayer = CW_HAS_BG
-        ? h('div', { class: 'cw-bg-pic', style: 'background-image:url(' + CW_ART.arcade + ')' })
-        : svgWrap('cw-bg-wrap', CW_ARCADE_SVG);
+      const bgLayer = h('div', { class: 'cw-bg-pic', style: 'background-image:url(' + CW_ART.arcade + ')' });
 
       st.area = h('div', { class: 'bc-area cw-area' }, st.top, st.rack, st.win, st.show);
       st.fx = makeParticles(st.area);
