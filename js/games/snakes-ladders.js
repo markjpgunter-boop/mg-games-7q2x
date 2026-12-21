@@ -35,8 +35,8 @@ Games.register((() => {
   /* ----- board geometry: square n (1-based) → column/row (row 0 = bottom), zig-zag ----- */
   const cell = n => { const r = Math.floor((n - 1) / COLS), k = (n - 1) % COLS; return { r, col: r % 2 ? COLS - 1 - k : k }; };
   const centre = n => { const p = cell(n); return { x: p.col + 0.5, y: st.rows - p.r - 0.5 }; };   // board units (1 = a square), y down
-  function makeLayout() {
-    const N = st.N, used = new Set([1, N]), links = {}, out = [];
+  function makeLayout(avoid) {
+    const N = st.N, used = new Set([1, N, ...(avoid || [])]), links = {}, out = [];
     const free = n => !used.has(n);
     const tryAdd = (kind, k) => {
       for (let t = 0; t < 300; t++) {
@@ -204,10 +204,11 @@ Games.register((() => {
   const say = (...a) => st.msg.replaceChildren(...a);
   function nextTurn() {
     if (st.turn >= st.total) return over();
-    st.turn++; c.progress(st.turn, st.total);
+    if (st.turn > 0 && st.turnsSinceQuake >= st.quakeEvery) return quake(st.team, false);
+    st.turn++; st.turnsSinceQuake++; c.progress(st.turn, st.total);
     st.team = (st.turn - 1) % T.n; T.setTurn(st.team); placeTokens();
     st.die.style.setProperty('--tc', T.cols[st.team]); st.die.classList.add('ready');
-    say(chip(st.team), T.names[st.team] + ': tap the die!');
+    say('Temple of Snakes');
     st.set(); SnakeAudio.mix('full');
   }
   function tapDie() {
@@ -321,14 +322,16 @@ Games.register((() => {
     tk.classList.add('cheer'); st.board.classList.add('won');
     const p = px(st.N), u = st.sq; st.fx.firework(p.x, p.y, ['#ffd23f', T.cols[t], '#ffffff']);
     say(chip(t), T.names[t] + ' made it! +1');
-    c.later(() => quake(t), 2100);
+    c.later(() => quake(t, true), 2100);
   }
-  /** The earthquake: the animal goes home, dust, the ladders topple and the snakes slither off, then new ones come in. */
-  function quake(t) {
+  /** The earthquake: dust, the ladders topple and the snakes slither off, then new ones come in. */
+  function quake(t, resetPos) {
     if (!st) return; const tk = st.tokens[t];
+    st.turnsSinceQuake = 0;
     tk.classList.remove('cheer'); st.board.classList.remove('won');
-    say(chip(t), 'Earthquake!'); SnakeAudio.play('rumble', .7); SnakeAudio.mix('low');
-    st.board.classList.add('shake'); st.pos[t] = 1; placeTokens();
+    say('Earthquake!'); SnakeAudio.play('rumble', .7); SnakeAudio.mix('low');
+    st.board.classList.add('shake');
+    if (resetPos) { st.pos[t] = 1; placeTokens(); }
     for (let i = 0; i < 6; i++) c.later(() => { if (st) dust(2 + Math.floor(Math.random() * (st.N - 2)), true); }, i * 160);
     c.later(() => {
       if (!st) return; st.old = st.lay.list; st.old.forEach(l => { l.gone = 0; }); SnakeAudio.play('clatter', .5);
@@ -336,10 +339,10 @@ Games.register((() => {
     }, 350);
     c.later(() => {
       if (!st) return; st.board.classList.remove('shake');
-      st.lay = makeLayout(); st.shield = st.shield.map(() => false); st.tokens.forEach(k => k.classList.remove('shield')); drawBoard(); placeTokens(false);
+      st.lay = makeLayout(resetPos ? null : st.pos); st.shield = st.shield.map(() => false); st.tokens.forEach(k => k.classList.remove('shield')); drawBoard(); placeTokens(false);
       st.lay.list.forEach((l, i) => { l.a = l.kind === 'ladder' ? -i * .25 : -.6 - i * .15; });
       c.later(() => { if (st) SnakeAudio.play('thunk', .5); }, 500); c.later(() => { if (st) SnakeAudio.play('hiss', .4); }, 1000);
-      say(chip(t), 'New board!'); SnakeAudio.mix('full');
+      say('New board!'); SnakeAudio.mix('full');
       c.later(nextTurn, 2300);
     }, 1350);
   }
@@ -371,6 +374,7 @@ Games.register((() => {
       c = ctx; T = c.teams(0);
       st = { turn: 0, qi: 0, deck: shuffle(c.items.slice()), rows: clamp(+c.g.size || 4, 4, 6), clock: 0 };
       st.N = st.rows * COLS; st.total = T.n * (+c.g.turns || 10);
+      st.quakeEvery = Math.max(2, Math.ceil(st.total / 3)); st.turnsSinceQuake = 0;
       st.pos = Array(T.n).fill(1); st.shield = Array(T.n).fill(false); st.hidden = Array(T.n).fill(false);
       st.msg = h('div', { class: 'mm-msg sl-msg' });
       st.grid = h('div', { class: 'sl-grid' });
@@ -394,7 +398,7 @@ Games.register((() => {
     },
     start() {
       st.lay = makeLayout(); st.lay.list.forEach((l, i) => { l.a = -.3 - i * .18; });
-      drawBoard(); layout(); face(6); placeTokens(false);
+      drawBoard(); layout(); face(6); placeTokens(false); say('Temple of Snakes');
       SnakeAudio.music('temple'); c.later(() => { if (st) SnakeAudio.play('hiss', .35); }, 900);
       c.later(() => { if (st) nextTurn(); }, 900);
     },
