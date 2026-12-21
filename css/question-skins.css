@@ -483,15 +483,7 @@
 
 /* ===== PIRATE ISLAND: MAP SURROUND ===== */
 .tm-area.th-islandy {
-  background-color: #2f9eb8;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 38px,
-      rgba(255, 255, 255, .14) 38px,
-      rgba(255, 255, 255, .14) 42px
-    );
+  background: #2f9eb8 url(../pics/treasure-island/bg-island.webp) center bottom / cover no-repeat;
 }
 .th-islandy .th-colhead div,
 .th-islandy .th-colhead b,
@@ -566,15 +558,7 @@
   --qs-accent: #c98a36;
   --qs-accent-edge: #8a5a1b;
   --qs-ink: #3b2313;
-  background-color: #2f9eb8;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 38px,
-      rgba(255, 255, 255, .14) 38px,
-      rgba(255, 255, 255, .14) 42px
-    );
+  background: #2f9eb8 url(../pics/treasure-island/bg-island.webp) center bottom / cover no-repeat;
   padding: calc(var(--su) * .26) calc(var(--su) * .36);
   color: var(--qs-ink);
 }
