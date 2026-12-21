@@ -10,9 +10,10 @@
    - Huge scores that count up; an ending with fireworks.
    Picture: Gemini (pics/quiz/studio.webp). Sounds, music: sounds/quiz/ (ElevenLabs). Host: 'quizhost' lines, voices/qs-….mp3. */
 const HOST_POSES = ['welcome', 'asking', 'final', 'waiting', 'right', 'wrong', 'timeup', 'last', 'ending'];
+const HOST_THEMES = [['on', 'Classic'], ['xmas', 'Christmas'], ['newyear', 'New Year'], ['spring', 'Spring'], ['easter', 'Easter'], ['summer', 'Summer'], ['sports', 'Sports day'], ['halloween', 'Halloween'], ['off', 'Off']];
 const QUIZ_ART = (() => {
   const o = { bg: 'pics/quiz/studio.webp' };
-  HOST_POSES.forEach(p => { o[p] = 'pics/quiz/host-' + p + '.webp'; o['xmas-' + p] = 'pics/quiz/host-xmas-' + p + '.webp'; });
+  HOST_POSES.forEach(p => { o[p] = 'pics/quiz/host-' + p + '.webp'; });
   return o;
 })();
 const QuizAudio = makeGameAudio('quiz', { think: [2.4, 26.4055] });
@@ -36,7 +37,7 @@ Games.register((() => {
     st.bub.textContent = text; st.bub.classList.remove('on'); void st.bub.offsetWidth; st.bub.classList.add('on');
     c.later(() => { if (st && st.bub && st.bubN === my) st.bub.classList.remove('on'); }, ms || 1900);
   }
-  const hostSrc = pose => { const k = st && st.hostTheme && st.hostTheme !== 'on' ? st.hostTheme + '-' + pose : pose; return QUIZ_ART[k] || QUIZ_ART[pose] || QUIZ_ART.welcome; };
+  const hostSrc = pose => 'pics/quiz/' + (st && st.hostTheme && st.hostTheme !== 'on' && st.hostTheme !== 'off' ? 'host-' + st.hostTheme + '-' : 'host-') + pose + '.webp';
   function host(pose) {
     if (!st || !st.hostImg || !st.host) return;
     const same = st.hostPose === pose;
@@ -179,7 +180,7 @@ Games.register((() => {
       { key: 'time', label: 'Time each', choices: [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']], def: 15 },
       { key: 'lifelines', label: 'Lifelines', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true },
-      { key: 'host', label: 'Host', choices: [['on', 'Classic'], ['xmas', 'Christmas'], ['off', 'Off']], def: 'on', more: true }
+      { key: 'host', label: 'Host', choices: HOST_THEMES, def: 'on', more: true }
     ],
     init(ctx) {
       c = ctx; T = c.g.players === 'teams' ? c.teams(0, { step: STEP }) : null;
@@ -188,6 +189,7 @@ Games.register((() => {
       st.body = h('div', { class: 'gs-body' }); st.ladder = h('div', { class: 'gs-ladder' });
       const showHost = c.g.host !== 'off';
       st.hostTheme = c.g.host || 'on';
+      if (showHost) HOST_POSES.forEach(p => { const im = new Image(); im.src = hostSrc(p); });
       st.hostImg = showHost ? h('img', { src: hostSrc('welcome'), alt: '', draggable: 'false' }) : null;
       st.bub = showHost ? h('div', { class: 'gs-bub' }) : null;
       st.host = showHost ? h('div', { class: 'gs-host', 'data-pose': 'welcome' }, st.bub, st.hostImg) : null;
