@@ -176,7 +176,8 @@ Games.register((() => {
     const sq = sy, w = sx * st.cols, hh = sy * st.rows, pad = Math.ceil(sq * .6);
     st.board.style.width = w + 'px'; st.board.style.height = hh + 'px';
     st.board.style.setProperty('--sq', sq + 'px'); st.wrap.style.setProperty('--bw', w + 'px');
-    const dw = Math.max(56, Math.min(sq * 1.25, (aw - w) * .72, aw * .14)); st.die.style.width = st.die.style.height = dw + 'px'; st.wrap.style.setProperty('--dw', dw + 'px');
+    const dw = Math.max(72, Math.min(sq * 1.25, (aw - w) * .72, aw * .14)); st.qbtn.style.width = dw + 'px'; st.qbtn.style.height = Math.round(dw * 1.25) + 'px'; st.wrap.style.setProperty('--dw', dw + 'px');
+    const popSize = Math.max(132, Math.min(sq * 2.1, hh * .42, 220)); st.die.style.width = st.die.style.height = popSize + 'px';
     st.sq = sq; st.sx = sx; st.sy = sy; st.bw = w; st.bh = hh; st.pad = pad; st.dpr = Math.min(window.devicePixelRatio || 1, 1.6);
     st.cv.width = Math.round((w + pad * 2) * st.dpr); st.cv.height = Math.round((hh + pad * 2) * st.dpr);
     st.cv.style.width = (w + pad * 2) + 'px'; st.cv.style.height = (hh + pad * 2) + 'px';
@@ -190,14 +191,23 @@ Games.register((() => {
   }
   /* ----- die ----- */
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const NUM_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'];
   function face(n) { st.pips.replaceChildren(...Array.from({ length: 9 }, (_, i) => h('i', { class: PIPS[n].includes(i) ? 'on' : '' }))); }
   function rollDie(done) {
     let k = 0; const n = 1 + Math.floor(Math.random() * 6);
+    st.dieNum.textContent = ''; st.dieNum.classList.remove('on');
+    st.die.style.setProperty('--tc', T.cols[st.team]);
+    st.diePop.classList.add('on');
     st.die.classList.add('rolling'); SnakeAudio.play('dice', .7);
     const spin = () => {
       if (!st) return;
       if (k++ < 9) { face(1 + Math.floor(Math.random() * 6)); return c.later(spin, 70 + k * 12); }
-      face(n); st.die.classList.remove('rolling'); st.die.classList.add('landed'); c.later(() => { if (st) st.die.classList.remove('landed'); }, 500); c.later(() => done(n), 450);
+      face(n); st.die.classList.remove('rolling'); st.die.classList.add('landed');
+      st.dieNum.textContent = n + '!'; st.dieNum.classList.add('on');
+      say(chip(st.team), String(n) + '!');
+      Speech.say(NUM_WORDS[n - 1]);
+      c.later(() => { if (st) st.die.classList.remove('landed'); }, 500);
+      c.later(() => { if (!st) return; st.diePop.classList.remove('on'); st.dieNum.classList.remove('on'); done(n); }, 950);
     };
     spin();
   }
@@ -209,13 +219,14 @@ Games.register((() => {
     if (st.turn > 0 && st.turnsSinceQuake >= st.quakeEvery) return quake(st.team, false);
     st.turn++; st.turnsSinceQuake++; c.progress(st.turn, st.total);
     st.team = (st.turn - 1) % T.n; T.setTurn(st.team); placeTokens();
-    st.die.style.setProperty('--tc', T.cols[st.team]); st.die.classList.add('ready');
+    st.qbtn.style.setProperty('--tc', T.cols[st.team]); st.qbtn.classList.add('ready');
+    st.die.style.setProperty('--tc', T.cols[st.team]);
     say('Temple of Snakes');
     st.set(); SnakeAudio.mix('full');
   }
   function tapDie() {
-    if (!st.die.classList.contains('ready')) return;
-    st.die.classList.remove('ready'); c.sfx('select');
+    if (!st.qbtn.classList.contains('ready')) return;
+    st.qbtn.classList.remove('ready'); c.sfx('select');
     st.it = st.deck[st.qi++ % st.deck.length];
     st.card.replaceChildren(hasPic(st.it) ? pic(st.it, 'pfill bc-pic') : h('div', { class: 'bc-word solo' }, clueText(st.it) || c.word(st.it)));
     st.q.classList.add('on'); SnakeAudio.mix('soft');
@@ -230,7 +241,7 @@ Games.register((() => {
   }
   function right() {
     c.record(st.it, true); c.say(st.it); c.sfx('correct'); st.q.classList.remove('on'); st.set(); SnakeAudio.mix('full');
-    c.later(() => rollDie(n => move(n)), 450);
+    c.later(() => rollDie(n => move(n)), 600);
   }
   /** Walk n squares one at a time, then ladders/snakes/stars/finish. */
   function move(n) {
@@ -350,7 +361,7 @@ Games.register((() => {
   }
   /** Game over: the winner's animal holds up the golden idol. */
   function over() {
-    T.setTurn(-1); st.set(); c.stopClock(); st.die.classList.remove('ready');
+    T.setTurn(-1); st.set(); c.stopClock(); st.qbtn.classList.remove('ready'); st.diePop.classList.remove('on');
     const best = Math.max(...T.scores), top = T.scores.map((s, i) => s === best ? i : -1).filter(i => i >= 0);
     say(top.length > 1 ? 'It\'s a draw!' : h('span', null, chip(top[0]), ' ' + T.names[top[0]] + ' wins!'));
     SnakeAudio.music('win');
@@ -386,11 +397,14 @@ Games.register((() => {
       st.tokens = T.cols.map((col, i) => h('div', { class: 'sl-tok', style: '--tc:' + col }, h('img', { src: SL_TOKENS[i % SL_TOKENS.length], alt: '', draggable: 'false' })));
       st.board = h('div', { class: 'sl-board' }, st.grid, st.cv, st.tokens);
       st.fx = makeParticles(st.board); st.fx.el.classList.add('sl-fx');
+      st.qbtn = h('button', { class: 'sl-qbtn', 'aria-label': 'Ask question', onclick: tapDie }, h('span', { class: 'sl-qmark' }, '?'), h('span', { class: 'sl-qlabel' }, 'Ask!'));
       st.pips = h('div', { class: 'sl-pips' });
-      st.die = h('button', { class: 'sl-die', 'aria-label': 'Roll', onclick: tapDie }, st.pips);
+      st.die = h('div', { class: 'sl-die ready' }, st.pips);
+      st.dieNum = h('div', { class: 'sl-die-num' });
+      st.diePop = h('div', { class: 'sl-die-pop' }, h('div', { class: 'sl-die-box' }, st.die, st.dieNum));
       st.card = h('div', { class: 'bc-card pd-card' });
       st.q = h('div', { class: 'pd-q' }, st.card);
-      st.area = h('div', { class: 'bc-area pd-area sl-area' }, st.board, st.die, st.q);
+      st.area = h('div', { class: 'bc-area pd-area sl-area' }, st.board, st.qbtn, st.diePop, st.q);
       st.btns = h('div', { class: 'wc-btns' });
       st.set = (...b) => { st.btns.innerHTML = ''; st.btns.append(...b.filter(Boolean)); };
       st.wrap = h('div', { class: 'wc-wrap in-tm sl-wrap' }, st.msg, st.area, st.btns);

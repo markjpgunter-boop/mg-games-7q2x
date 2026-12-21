@@ -51,8 +51,21 @@
 .sl-board.shake{animation:slShake 1.2s ease-in-out}
 @keyframes slShake{0%,100%{transform:none}10%{transform:translate(-2%,1%) rotate(-1.5deg)}20%{transform:translate(2%,-1%) rotate(1.5deg)}30%{transform:translate(-2%,1%) rotate(-1deg)}
   40%{transform:translate(2%,0) rotate(1deg)}55%{transform:translate(-1.5%,1%) rotate(-1deg)}70%{transform:translate(1%,0) rotate(.5deg)}85%{transform:translate(-.5%,0)}}
-/* the die: a wooden block, in the team's colour when it is ready to tap */
-.sl-die{flex:none;position:relative;z-index:4;padding:0;background:#f3e2b8;border:calc(var(--su)*.09) solid #4a3320;border-radius:20%;box-shadow:0 var(--press,4px) 0 #4a3320;cursor:pointer}
+/* question card trigger button on the right */
+.sl-qbtn{flex:none;position:relative;z-index:4;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8%;background:#fff4d6;border:calc(var(--su)*.09) solid #4a3320;border-radius:var(--r);box-shadow:0 var(--press,4px) 0 #4a3320;cursor:pointer;opacity:.55;transition:opacity .2s}
+.sl-qbtn.ready{opacity:1;border-color:var(--tc);box-shadow:0 var(--press,4px) 0 #4a3320;animation:slBob2 .85s ease-in-out infinite alternate}
+.sl-qmark{font:400 calc(var(--dw)*.68)/1 var(--font-title);color:#4a3320}
+.sl-qbtn.ready .sl-qmark{color:var(--tc)}
+.sl-qlabel{font:400 calc(var(--dw)*.22)/1 var(--font-title);color:#fff;background:#4a3320;padding:.24em .6em .28em;border-radius:var(--r)}
+.sl-qbtn.ready .sl-qlabel{background:var(--tc)}
+/* centre-screen rolling die pop-up */
+.sl-die-pop{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(42,28,16,.38);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.sl-die-pop.on{opacity:1}
+.sl-die-box{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.5);transition:transform .26s cubic-bezier(.3,1.5,.5,1)}
+.sl-die-pop.on .sl-die-box{transform:scale(1)}
+.sl-die{flex:none;position:relative;padding:0;background:#f3e2b8;border:calc(var(--su)*.11) solid #4a3320;border-radius:20%;box-shadow:0 6px 0 #4a3320}
+.sl-die-num{font:400 calc(var(--su)*1.35)/1 var(--font-title);color:#fff;background:#5b4026;border:calc(var(--su)*.08) solid #f1d48a;border-radius:var(--r);padding:.12em .55em .18em;box-shadow:0 var(--press,4px) 0 #3d2c1a;opacity:0;transform:scale(.4);transition:opacity .18s,transform .24s cubic-bezier(.3,1.6,.5,1)}
+.sl-die-num.on{opacity:1;transform:scale(1)}
 .sl-pips{position:absolute;inset:14%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8%}
 .sl-die i{border-radius:50%}
 .sl-die i.on{background:#4a3320}
