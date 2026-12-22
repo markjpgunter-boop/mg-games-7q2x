@@ -10,6 +10,8 @@
    friendly snakes (Gemini heads, bodies drawn here so they can reach any square, they sway) that gulp the animal: a bulge
    slides down the body and the tail spits it out, dizzy. Bamboo ladders (Gemini pieces, built rung by rung); the animal climbs.
    The shake is an earthquake: dust, the ladders topple, the snakes slither off, new ones drop and slither in.
+   Extra squares (22 Dec 2026; More options, On/Off): four of boulder (back 3), mud (two right answers next turn), vine (on 4),
+   magic doors (a pair) and Do it! (the class does an action). st.lay.extras = { square: { k, pic, to } }.
    Pictures pics/snakes/ (SL_ART, SL_TOKENS); sounds and music sounds/snakes/ (SnakeAudio). Snakes and ladders: one canvas. */
 /* Gemini animal tokens (9 Dec 2026), one per team, standing on a disc in the team colour */
 const SL_TOKENS = ['pics/snakes/lion.webp', 'pics/snakes/frog.webp', 'pics/snakes/monkey.webp', 'pics/snakes/pig.webp'];
@@ -23,7 +25,7 @@ const SL_SNAKES = {   // colours sampled from the Gemini necks, so the drawn bod
 };
 const SL_ART = (() => {
   const o = {}; Object.keys(SL_SNAKES).forEach(k => { o[k] = 'pics/snakes/' + k + '.webp'; o[k + '-open'] = 'pics/snakes/' + k + '-open.webp'; });
-  ['idol', 'tile1', 'tile2', 'tile3', 'tile4', 'tile5', 'tile6', 'tile-gold', 'gem', 'lad-rung', 'lad-pole', 'lad-top', 'lad-bot', 'temple'].forEach(k => { o[k] = 'pics/snakes/' + k + '.webp'; });
+  ['idol', 'tile1', 'tile2', 'tile3', 'tile4', 'tile5', 'tile6', 'tile-gold', 'gem', 'lad-rung', 'lad-pole', 'lad-top', 'lad-bot', 'temple', 'boulder', 'boulder-roll', 'mud', 'mud-splash', 'vine', 'door', 'door2', 'action'].forEach(k => { o[k] = 'pics/snakes/' + k + '.webp'; });
   return o;
 })();
 const SnakeAudio = makeGameAudio('snakes', { temple: [13.96, 61.95] });
@@ -32,6 +34,7 @@ Games.register((() => {
   const pics = canvasPics(SL_ART), SNAKE_KEYS = Object.keys(SL_SNAKES);
   const BOARDS = { 30: [6, 5, 4], 40: [8, 5, 5], 50: [10, 5, 5] };   // [cols, rows, ladders/snakes count]
   const POWERS = [{ k: 'again', name: 'Roll again!' }, { k: 'jump', name: 'Jump 3!' }, { k: 'shield', name: 'Snake shield!' }];
+  const ACTIONS = ['Hop!', 'Roar!', 'Spin!', 'Freeze!'], MAX_CHAIN = 2;   // at most two pushes, swings or doors in one turn, so it can't loop
   const HEAD_W = .92, FACE = .4;   // head picture width in squares; the face's middle, as a share of the head's height
   const ease = t => 1 - Math.pow(1 - t, 3), clamp1 = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -59,7 +62,32 @@ Games.register((() => {
     const n = st.count || 5;
     for (let i = 0; i < n; i++) { tryAdd('ladder'); tryAdd('snake', i); }
     const stars = shuffle(Array.from({ length: N - 2 }, (_, i) => i + 2).filter(free)).slice(0, 3);
-    return { links, list: out, stars: new Set(stars) };
+    stars.forEach(n => used.add(n));
+    return { links, list: out, stars: new Set(stars), extras: st.extrasOn ? makeExtras(free, out) : {} };
+  }
+  /** Four of the five extra squares, on free squares, away from the snakes and ladders where there is room. */
+  function makeExtras(free, list) {
+    const N = st.N, ex = {}, ok = n => free(n) && !ex[n];
+    const clear = n => {   // distance from the nearest snake or ladder, in squares
+      const p = centre(n); let d = 9;
+      list.forEach(l => { const a = centre(l.from), b = centre(l.to), vx = b.x - a.x, vy = b.y - a.y, t = clamp1(((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy), 0, 1); d = Math.min(d, Math.hypot(p.x - a.x - vx * t, p.y - a.y - vy * t)); });
+      return d;
+    };
+    const spots = shuffle(Array.from({ length: N - 2 }, (_, i) => i + 2)).map(n => ({ n, d: clear(n) })).sort((a, b) => (b.d > .75) - (a.d > .75)).map(o => o.n);
+    const find = test => spots.find(n => ok(n) && (!test || test(n)));
+    shuffle(['boulder', 'mud', 'vine', 'door', 'action']).slice(0, 4).sort((a, b) => (b === 'door') - (a === 'door')).forEach(k => {   // the doors first: they need two squares
+      if (k === 'door') {
+        for (const a of spots) {
+          if (!ok(a)) continue;
+          const b = find(n => n !== a && cell(n).r !== cell(a).r && Math.abs(n - a) >= 5 && Math.abs(n - a) <= Math.round(N * .4));
+          if (b) { ex[a] = { k, pic: 'door', to: b }; ex[b] = { k, pic: 'door2', to: a }; return; }
+        }
+        return;
+      }
+      const n = find(k === 'boulder' ? m => m >= 5 : k === 'vine' ? m => m + 4 < N : null);
+      if (n) ex[n] = { k, pic: k };
+    });
+    return ex;
   }
   function crosses(l, from, to) {
     const p = centre(l.from), q = centre(l.to), r = centre(from), s = centre(to);
@@ -76,6 +104,7 @@ Games.register((() => {
       const sq = h('div', { class: 'sl-sq' + (n === N ? ' end' : '') + (n === 1 ? ' start' : ''), style: 'background-image:url(' + SL_ART[tile] + ')' }, h('span', null, n === N ? '' : n === 1 ? 'Start' : String(n)));
       if (n === N) sq.append(h('img', { class: 'sl-idol', src: SL_ART.idol, alt: '', draggable: 'false' }));
       if (st.lay.stars.has(n)) sq.append(h('img', { class: 'sl-star', src: SL_ART.gem, alt: '', draggable: 'false' }));
+      const x = st.lay.extras[n]; if (x) sq.append(h('img', { class: 'sl-x ' + x.k, src: SL_ART[x.pic], alt: '', draggable: 'false' }));
       st.grid.append(sq);
     }
   }
@@ -219,7 +248,7 @@ Games.register((() => {
   function nextTurn() {
     if (st.turn >= st.total) return over();
     if (st.turn > 0 && st.turnsSinceQuake >= st.quakeEvery) return quake(st.team, false);
-    st.turn++; st.turnsSinceQuake++; if (st.total === Infinity) $('#g-progress').textContent = 'Turn ' + st.turn; else c.progress(st.turn, st.total);
+    st.turn++; st.turnsSinceQuake++; st.chain = 0; if (st.total === Infinity) $('#g-progress').textContent = 'Turn ' + st.turn; else c.progress(st.turn, st.total);
     st.team = (st.turn - 1) % T.n; T.setTurn(st.team); placeTokens();
     st.qbtn.style.setProperty('--tc', T.cols[st.team]); st.qbtn.classList.add('ready');
     st.die.style.setProperty('--tc', T.cols[st.team]);
@@ -229,10 +258,13 @@ Games.register((() => {
   function tapDie() {
     if (!st.qbtn.classList.contains('ready')) return;
     st.qbtn.classList.remove('ready'); c.sfx('select');
+    st.need = st.mud[st.team] ? 2 : 1; ask();
+  }
+  function ask() {
     st.it = st.deck[st.qi++ % st.deck.length];
     st.card.replaceChildren(hasPic(st.it) ? pic(st.it, 'pfill bc-pic') : h('div', { class: 'bc-word solo' }, clueText(st.it) || c.word(st.it)));
     st.q.classList.add('on'); SnakeAudio.mix('soft');
-    say(chip(st.team), 'What is it?');
+    say(chip(st.team), st.need > 1 ? 'Stuck! Two right answers!' : st.mud[st.team] ? 'One more!' : 'What is it?');
     st.set(gbtn('Wrong', wrong), gbtn('Right', right, true));
   }
   function setPose(t, pose) {
@@ -247,13 +279,25 @@ Games.register((() => {
   }
   function wrong() {
     c.record(st.it, false); c.sfx('aww'); st.q.classList.remove('on'); st.set(); SnakeAudio.mix('full');
+    unstick(st.team, false);
     const tk = st.tokens[st.team]; tk.classList.remove('sad'); void tk.offsetWidth; tk.classList.add('sad'); setPose(st.team, 'upset');
     say(chip(st.team), 'Stay there!');
     c.later(() => { if (st) { tk.classList.remove('sad'); setPose(st.team, ''); } nextTurn(); }, 1400);
   }
   function right() {
     c.record(st.it, true); c.say(st.it); c.sfx('correct'); st.q.classList.remove('on'); st.set(); SnakeAudio.mix('full');
+    if (--st.need > 0) { say(chip(st.team), 'One more!'); return c.later(ask, 1500); }
+    unstick(st.team, true);
     c.later(() => rollDie(n => move(n)), 600);
+  }
+  /** Mud only lasts for the next turn. */
+  function unstick(t, splash) {
+    if (!st.mud[t]) return; st.mud[t] = false; st.tokens[t].classList.remove('muddy');
+    if (splash) { say(chip(t), 'Free!'); mudSplash(st.pos[t]); }
+  }
+  function mudSplash(n) {
+    const p = px(n), im = h('img', { class: 'sl-splash', src: SL_ART['mud-splash'], alt: '', style: 'left:' + p.x + 'px;top:' + p.y + 'px' });
+    st.board.append(im); SnakeAudio.play('spit', .4); c.later(() => im.remove(), 800);
   }
   /** Walk n squares one at a time, then ladders/snakes/stars/finish. */
   function move(n) {
@@ -283,7 +327,73 @@ Games.register((() => {
       return gulp(t, p, to);
     }
     if (st.lay.stars.has(p)) return star(p);
+    if (st.lay.extras[p]) return extra(t, p, st.lay.extras[p]);
     c.later(nextTurn, 900);
+  }
+  /* ----- extra squares ----- */
+  function extra(t, p, x) {
+    if (x.k === 'mud') return mud(t, p);
+    if (x.k === 'action') return action(t);
+    if (st.chain >= MAX_CHAIN) { say(chip(t), 'Safe!'); return c.later(nextTurn, 1200); }
+    st.chain++;
+    return x.k === 'boulder' ? boulder(t, p) : x.k === 'vine' ? vine(t, p) : door(t, p, x.to);
+  }
+  /** Slide the animal straight to square `to` in ms, then done(). */
+  function glide(t, to, ms, done) {
+    const tk = st.tokens[t]; st.pos[t] = to; placeTokens(); tk.style.transition = 'left ' + ms + 'ms ease-in-out,top ' + ms + 'ms ease-in-out';
+    c.later(() => { if (!st) return; tk.style.transition = ''; done(); }, ms + 60);
+  }
+  function boulder(t, p) {
+    const to = Math.max(1, p - 3), a = px(p), b = px(to), d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / d, uy = (b.y - a.y) / d, u = st.sq;
+    const tile = squareEl(p).querySelector('.sl-x'); if (tile) tile.classList.add('away');
+    say(chip(t), 'Boulder! Back 3!'); SnakeAudio.play('rumble', .5); setPose(t, 'upset');
+    const at = (q, k) => 'translate(' + (q.x + ux * u * k) + 'px,' + (q.y + uy * u * k) + 'px)', flip = ux < -.01 ? ' scaleX(-1)' : '';   // the dust trails behind the ball
+    const im = h('img', { class: 'sl-boulder', src: SL_ART['boulder-roll'], alt: '' }); st.board.append(im);
+    im.animate([{ transform: at(a, -2.4) + flip, opacity: 0 }, { transform: at(a, -1.6) + flip, opacity: 1, offset: .25 }, { transform: at(a, -.7) + flip, opacity: 1 }], { duration: 750, easing: 'ease-in', fill: 'forwards' });
+    c.later(() => {
+      if (!st) return; SnakeAudio.play('thunk', .5); dust(p, true);
+      im.animate([{ transform: at(a, -.7) + flip }, { transform: at(b, -.7) + flip }], { duration: 800, easing: 'ease-in-out', fill: 'forwards' });
+      glide(t, to, 800, () => {
+        im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); c.later(() => im.remove(), 320);
+        if (tile) tile.classList.remove('away');
+        c.later(() => { if (!st) return; setPose(t, ''); landed(); }, 700);
+      });
+    }, 750);
+  }
+  function mud(t, p) {
+    st.mud[t] = true; say(chip(t), 'Stuck in the mud!'); mudSplash(p); setPose(t, 'upset'); st.tokens[t].classList.add('muddy');
+    c.later(() => { if (!st) return; setPose(t, ''); nextTurn(); }, 2000);
+  }
+  function vine(t, p) {
+    const tk = st.tokens[t], im = h('img', { class: 'sl-swing', src: SL_ART.vine, alt: '' });
+    say(chip(t), 'Swing! On 4!'); SnakeAudio.play('climb', .55); startWave(t); tk.append(im); tk.classList.add('swing');
+    c.later(() => { if (st) glide(t, Math.min(st.N, p + 4), 1200, () => {
+      im.remove(); tk.classList.remove('swing'); tk.classList.add('cheer'); SnakeAudio.play('cheer', .4);
+      c.later(() => { if (!st) return; stopWave(); setPose(t, ''); tk.classList.remove('cheer'); landed(); }, 900);
+    }); }, 500);
+  }
+  /** In one door and out of the other. The turn ends there (it would only go back in again). */
+  function door(t, p, to) {
+    const tk = st.tokens[t];
+    say(chip(t), 'Magic door!'); SnakeAudio.play('treasure', .5);
+    c.later(() => { if (st) tk.classList.add('eaten'); }, 500);
+    c.later(() => {
+      if (!st) return; st.pos[t] = to; placeTokens(false); void tk.offsetWidth; tk.classList.remove('eaten'); tk.classList.add('spat');
+      const q = px(to), u = st.sq; st.fx.burst({ x: q.x, y: q.y, n: 14, cols: ['#5fd8ff', '#b57bff', '#ffffff'], sp: u * 1.5, up: u * .5, size: u * .1, life: 1, g: u, shape: 'star' });
+      say(chip(t), to > p ? 'Up you go!' : 'Down you go!'); SnakeAudio.play('slide', .4);
+      c.later(() => { if (!st) return; tk.style.transition = ''; tk.classList.remove('spat'); }, 480);
+      c.later(nextTurn, 1700);
+    }, 1050);
+  }
+  /** The whole class does the action; Done goes on to the next turn. */
+  function action(t) {
+    if (!st.acts.length) st.acts = shuffle(ACTIONS.slice());
+    const word = st.acts.pop(), pop = h('div', { class: 'sl-act' }, h('img', { src: SL_ART.action, alt: '' }), h('div', { class: 'sl-act-word' }, word));
+    say(chip(t), 'Do it!'); SnakeAudio.play('cheer', .4); startWave(t);
+    c.later(() => {
+      if (!st) return; st.area.append(pop); SnakeAudio.mix('low'); Speech.say(word);
+      st.set(gbtn('Done', () => { if (!pop.isConnected) return; pop.remove(); stopWave(); setPose(t, ''); st.set(); SnakeAudio.mix('full'); c.later(nextTurn, 300); }, true));
+    }, 800);
   }
   function climb(t, p, to) {
     const tk = st.tokens[t];
@@ -336,7 +446,7 @@ Games.register((() => {
   }
   function respawnStars() {
     if (!st) return;
-    const busy = new Set([1, st.N, ...Object.keys(st.lay.links).map(Number), ...Object.values(st.lay.links), ...st.pos]);
+    const busy = new Set([1, st.N, ...Object.keys(st.lay.links).map(Number), ...Object.values(st.lay.links), ...Object.keys(st.lay.extras).map(Number), ...st.pos]);
     st.lay.stars = new Set(shuffle(Array.from({ length: st.N - 2 }, (_, i) => i + 2).filter(n => !busy.has(n))).slice(0, 3));
     st.lay.stars.forEach(n => squareEl(n).append(h('img', { class: 'sl-star new', src: SL_ART.gem, alt: '', draggable: 'false' })));
     SnakeAudio.play('treasure', .35);
@@ -361,7 +471,7 @@ Games.register((() => {
     for (let i = 0; i < 6; i++) c.later(() => { if (st) dust(2 + Math.floor(Math.random() * (st.N - 2)), true); }, i * 160);
     c.later(() => {
       if (!st) return; st.old = st.lay.list; st.old.forEach(l => { l.gone = 0; }); SnakeAudio.play('clatter', .5);
-      st.grid.querySelectorAll('.sl-star').forEach(s => s.classList.add('took'));
+      st.grid.querySelectorAll('.sl-star,.sl-x').forEach(s => s.classList.add('took'));
     }, 350);
     c.later(() => {
       if (!st) return; st.board.classList.remove('shake');
@@ -396,6 +506,7 @@ Games.register((() => {
       { key: 'mode', label: 'Play', choices: [['class', 'Whole class'], ['teams', 'Teams']], def: 'class' },
       { key: 'turns', label: 'Turns', choices: [['10', '10'], ['20', '20'], ['30', '30'], ['none', 'No limit']], def: 'none' },
       { key: 'size', label: 'Board', choices: [['30', 'Small (30)'], ['40', 'Medium (40)'], ['50', 'Big (50)']], def: '50' },
+      { key: 'extras', label: 'Extra squares', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
     ],
     init(ctx) {
@@ -405,6 +516,7 @@ Games.register((() => {
       st.N = st.cols * st.rows; st.total = c.g.turns === 'none' ? Infinity : T.n * (+c.g.turns || 10);
       st.quakeEvery = st.total === Infinity ? 8 : Math.max(2, Math.ceil(st.total / 3)); st.turnsSinceQuake = 0;
       st.pos = Array(T.n).fill(1); st.shield = Array(T.n).fill(false); st.hidden = Array(T.n).fill(false);
+      st.extrasOn = c.g.extras !== 'off'; st.mud = Array(T.n).fill(false); st.chain = 0; st.acts = [];
       st.msg = h('div', { class: 'mm-msg sl-msg' });
       st.grid = h('div', { class: 'sl-grid' });
       st.cv = h('canvas', { class: 'sl-cv' }); st.g = st.cv.getContext('2d');

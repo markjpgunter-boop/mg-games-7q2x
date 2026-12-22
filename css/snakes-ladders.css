@@ -23,6 +23,21 @@
 .sl-star.took{animation:slTook .5s ease-in forwards}
 @keyframes slPop{from{transform:translate(-50%,-50%) scale(0)}}
 @keyframes slTook{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
+/* extra squares: boulder, mud, vine, magic doors, Do it! */
+.sl-x{position:absolute;left:50%;top:56%;height:70%;max-width:84%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
+.sl-x.took{animation:slTook .5s ease-in forwards}
+.sl-x.away{opacity:0}
+.sl-boulder{position:absolute;left:calc(var(--sq)*-.6);top:calc(var(--sq)*-.5);width:calc(var(--sq)*1.2);z-index:5;pointer-events:none}
+.sl-splash{position:absolute;width:calc(var(--sq)*1.15);z-index:5;pointer-events:none;transform-origin:50% 90%;animation:slSplash .8s ease-out forwards}
+@keyframes slSplash{0%{transform:translate(-50%,-50%) scale(.3)}35%{transform:translate(-50%,-55%) scale(1.1);opacity:1}100%{transform:translate(-50%,-40%) scale(1,.6);opacity:0}}
+.sl-tok.muddy::before{content:'';position:absolute;z-index:1;left:50%;bottom:-20%;width:150%;aspect-ratio:320/200;transform:translateX(-50%);background:url(../pics/snakes/mud.webp) center/contain no-repeat;clip-path:inset(45% 0 0 0)}
+.sl-tok img.sl-swing{width:230%;bottom:-15%;z-index:-1;animation:none}
+.sl-tok.swing{animation:slSwing 1.2s .5s ease-in-out}
+@keyframes slSwing{0%,100%{transform:translate(-50%,25%)}25%{transform:translate(-50%,-25%) rotate(-16deg)}75%{transform:translate(-50%,-25%) rotate(16deg)}}
+.sl-act{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--su)*.3);background:rgba(42,28,16,.55);animation:slFade .25s}
+.sl-act img{height:46%;animation:slActPic .5s ease-in-out infinite alternate}
+@keyframes slActPic{from{transform:rotate(-5deg)}to{transform:scale(1.08) rotate(5deg)}}
+.sl-act-word{font:400 calc(var(--su)*2.2)/1 var(--font-title);color:#fff;background:#5b4026;border:calc(var(--su)*.1) solid #f1d48a;border-radius:var(--r);padding:.1em .5em .16em}
 .sl-cv{position:absolute;left:0;top:0;pointer-events:none}
 .sl-board .fx-canvas{z-index:6}
 /* the animals */
