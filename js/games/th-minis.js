@@ -39,8 +39,8 @@ const ThMini = (() => {
     if (!index) return [];
     const sig = n + ':' + APP.sets.length; if (gradeItems[sig]) return gradeItems[sig];
     const byTitle = new Map(APP.sets.map(s => [s.title, s])), out = [];
-    (index[n] || []).forEach(([w, topic, title, iw]) => {
-      const s = byTitle.get(title), it = s && s.items.find(i => i.word === iw);
+    (index[n] || []).forEach(([w, topic, title, iw, pic]) => {
+      const s = byTitle.get(title), it = pic ? { image: pic } : s && s.items.find(i => i.word === iw);   // pic: a word in no set
       if (it && it.image) out.push({ id: 'ek:' + w, word: w, image: it.image, clue: '', topic });
     });
     return (gradeItems[sig] = out);
