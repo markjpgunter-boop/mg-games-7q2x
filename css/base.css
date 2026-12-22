@@ -107,6 +107,11 @@ textarea.inp{min-height:11em;resize:vertical;line-height:1.4}
 .lib-crumb:empty{display:none}
 .lib-fold-h{margin:0;font-size:1.5rem;flex:1}
 .card.folder{border-width:3px;border-color:var(--primary);background:var(--panel2)}
+.lib-tabs{display:flex;gap:.7rem;flex:1 0 100%}
+.lib-tab{flex:1;max-width:22rem}
+.lib-kind{grid-column:1/-1;margin:.7rem 0 0;font:400 1.3rem/1.2 var(--font-title)}
+.lib-plain{height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:.9rem}
+.lib-plain .card-t{white-space:normal;line-height:1.15}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem;margin-top:1rem}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card-main{border:0;background:transparent;text-align:left;padding:.8rem .9rem .5rem;display:block;width:100%}

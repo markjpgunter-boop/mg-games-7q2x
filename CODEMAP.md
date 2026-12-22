@@ -166,7 +166,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/core/hamsters.js` | (10 Dec 2026; loaded just before peg-drop.js) the four team hamsters (`HAM_ART`, `pics/hamster/<colour>-<pose>.webp`): `hamBall()` draws one in its ball on a canvas, `hamPodium()` = the podium ending, `hamFit(card)` = words fit the question card, `canvasPics(table)` = picture loader for canvas games |
 | `js/core/storage.js` | IndexedDB (`DB`), `cleanSet()`, `SAMPLE` set |
 | `js/core/modal-files.js` | modal, toast, import/export |
-| `js/core/library.js` | library of word sets |
+| `js/core/library.js` | library of word sets; inside a GrapeSEED unit: Components / Topics, then Words / Phrases / both (`componentOf` reads the set title) |
 | `js/core/editor.js` | set editor |
 | `js/core/hub.js` | hub: choose a game + options, `HUB_GROUPS`, `HUB_FEATURED`; `HUB_HIDDEN` = games kept in the code but left off the menu (dip, robotrun, snowdig since 9 Dec 2026)) |
 | `js/core/runner.js` | `Games` registry, `Runner` (shared game shell) |

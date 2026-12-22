@@ -56,7 +56,7 @@ const ClassSets = {
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => e.preventDefault());
   // hub
-  $('#hub-back').onclick = () => Hub.set && Hub.set.temp ? Lesson.show() : Library.show();
+  $('#hub-back').onclick = () => Hub.set && Hub.set.temp && !Hub.set.fromLibrary ? Lesson.show() : Library.show();
   $('#hub-settings').onclick = () => Hub.openSettings();
   $('#hub-hw').onclick = () => Hub.set && HW.open(Hub.set);
   $('#hub-edit').onclick = () => Hub.set.temp ? Lesson.save(Hub.set) : Editor.open(Hub.set, 'hub');

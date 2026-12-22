@@ -55,7 +55,7 @@ const Hub = {
     $('#hub-title').textContent = set.title;
     $('#hub-hw').hidden = false; $('#hub-edit').hidden = !!set.eiken;
     if (set.eiken) return EikenSection.render();
-    $('#hub-back').textContent = set.temp ? "← Today's lesson" : '← Word sets';
+    $('#hub-back').textContent = set.temp && !set.fromLibrary ? "← Today's lesson" : '← Word sets';
     if (set.temp) artLabel($('#hub-edit'), 'save', 'Save as set'); else artLabel($('#hub-edit'), 'edit', 'Edit set');
     const games = $('#hub-games'); games.innerHTML = '';
     const placed = new Set(HUB_GROUPS.flatMap(g => g[2]));

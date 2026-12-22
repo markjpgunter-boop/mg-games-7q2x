@@ -8,7 +8,7 @@
 function gsUnitOf(s) { const m = /^U(\d+) · /.exec((s && s.title) || ''); return m ? +m[1] : 0; }
 function gsUnit(set) {
   if (!set) return 0;
-  if (set.temp) { try { return Math.max(0, ...Lesson.order().map(gsUnitOf)); } catch (e) { return 0; } }
+  if (set.temp && !set.fromLibrary) { try { return Math.max(0, ...Lesson.order().map(gsUnitOf)); } catch (e) { return 0; } }
   return gsUnitOf(set);
 }
 /** Is this game shown for this set? (onlyFor = one book unit; gsFrom = GrapeSEED Unit n and later) */
