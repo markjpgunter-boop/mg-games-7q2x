@@ -23,7 +23,7 @@ const gbtn = (label, fn, pri) => h('button', { class: 'g-btn' + (pri ? ' pri' : 
    cheerful music + recorded SFX (Music On/Off behind More options), and a Curtain Call gallery ending.
    Drop Mark's Gemini art into pics/peek/ and flip SQ_HAS_BG / SQ_HAS_MAG to true to swap in his art. */
 const SQ_HAS_BG = false;      // true once pics/peek/stage-bg.webp arrives
-const SQ_HAS_MAG = false;     // true once pics/peek/mag-{wait,zap,peek,cheer}.webp arrive
+const SQ_HAS_MAG = true;      // 4 transparent Gemini magician poses live in pics/peek/
 const SQ_HAS_SOUNDS = false;  // true if custom sounds/peek/*.mp3 files are added
 const SQ_ART = {
   bg: 'pics/peek/stage-bg.webp',
