@@ -116,31 +116,37 @@ Games.register((() => {
     const { W, H, su } = c.size();
     // bg-station.webp is 16:9 anchored center bottom; top of steel rail sits 16.1% up from image bottom
     const bgH = Math.max(H, W * 9 / 16), railY = Math.round(bgH * 0.161);
-    // Fit engine + 3 spaced carriages comfortably inside 92% of stage width and 25% of stage height
-    const cw = Math.round(Math.min(W * 0.92 / 4.46, H * 0.255 * 2.091));
+    // Rounds: three big carriages fill the width (the engine stops mostly off the left edge).
+    // Parade: the whole small train, inside 92% of stage width and 25% of stage height.
+    const cw = Math.round(st.par ? Math.min(W * 0.92 / 4.46, H * 0.255 * 2.091) : W * 0.285);
     const ch = Math.round(cw * 306 / 640);
-    const ew = Math.round(cw * 1.05);
+    const ew = Math.round(cw * (st.par ? 1.05 : 1.15));
     const eh = Math.round(ew * 524 / 680);
-    st.d = { W, H, su, railY, cw, ch, ew, eh };
+    // Letter board: about 40% of the stage height, standing up from the wagon floor; one letter size for all three
+    const bw = Math.round(cw * 0.84), bh = Math.round(Math.min(H * 0.4, bw * 1.25)), lf = Math.round(Math.min(bh * 0.68, bw * 0.72));
+    const top = Math.round(ch * 0.27) + bh;   // top of the board above the rail
+    st.d = { W, H, su, railY, cw, ch, ew, eh, top };
     const s = c.stage.style;
     s.setProperty('--rail-y', railY + 'px');
     s.setProperty('--cw', cw + 'px');
     s.setProperty('--ch', ch + 'px');
     s.setProperty('--ew', ew + 'px');
     s.setProperty('--eh', eh + 'px');
+    s.setProperty('--bw', bw + 'px');
+    s.setProperty('--bh', bh + 'px');
+    s.setProperty('--lf', lf + 'px');
+    st.sky.style.setProperty('--su', Math.min(su, (H - railY - top - 36) / 3.27) + 'px');   // picture card stays clear of the boards
     st.fx.size(W, H);
     if (st.par) sizeParade();
     else layoutTrain();
   }
 
-  /** Position engine (left) + 3 carriages (left-to-right reading order behind engine). */
+  /** Engine mostly off the left edge (driver showing) + 3 carriages filling the width. Blend! closes the gaps. */
   function layoutTrain(offsetX) {
     if (!st || !st.eng || st.par) return;
     const { W, cw, ew } = st.d, joined = st.blended, dx = offsetX || 0;
-    const gap0 = joined ? -Math.round(cw * 0.025) : Math.round(cw * 0.11);
-    const gap = joined ? -Math.round(cw * 0.032) : Math.round(cw * 0.15);
-    const total = ew + gap0 + cw * 3 + gap * 2;
-    const x0 = Math.round((W - total) / 2) + dx;
+    const gap = joined ? -Math.round(cw * 0.032) : Math.round(cw * 0.035), gap0 = gap;
+    const x0 = Math.round(W * (joined ? 0.975 : 0.994)) - (ew + gap0 + cw * 3 + gap * 2) + dx;
     st.engX = x0;
     st.eng.style.transform = 'translate3d(' + x0 + 'px,0,0)';
     let cx = x0 + ew + gap0;
@@ -150,6 +156,9 @@ Games.register((() => {
       cx += cw + gap;
     });
   }
+
+  /** How far right the train starts, so that the whole engine is off the screen. */
+  function driveFrom() { const { W, cw, ew } = st.d; return Math.round(W * 0.02 + ew + cw * 3.105); }
 
   function renderSky(entry, showPic, showWord) {
     st.sky.innerHTML = '';
@@ -185,13 +194,13 @@ Games.register((() => {
 
   function tapCarriage(car, fromAuto) {
     if (!st || st.par || (st.busy && !fromAuto)) return;
-    const { railY, ch, cw, H } = st.d;
+    const { railY, top, cw, H } = st.d;
     car.said = true;
     car.el.classList.add('said', 'active');
     car.el.classList.remove('hop'); void car.el.offsetWidth; car.el.classList.add('hop');
     playPhoneme(car.tok);
     StAudio.play('puff', .22);
-    puffAt(car.x + cw * 0.5, H - railY - ch * 0.92);
+    puffAt(car.x + cw * 0.5, H - railY - top);
     c.later(() => { if (car.el) car.el.classList.remove('active'); }, 360);
   }
 
@@ -224,7 +233,7 @@ Games.register((() => {
       st.engImg.src = ST_ART.cheer;
       st.eng.classList.remove('hop'); void st.eng.offsetWidth; st.eng.classList.add('hop');
       StAudio.play('whistle', .62);
-      puffAt(st.engX + ew * 0.25, H - railY - eh * 0.92);
+      puffAt(st.engX + ew * 0.8, H - railY - eh * 0.8);
       renderSky(st.cur, true, true);
       if (!st.cur.scored) {
         st.cur.scored = true;
@@ -284,7 +293,7 @@ Games.register((() => {
       if (!st || st.par) return;
       StAudio.play('whistle', .55);
       st.eng.classList.remove('hop'); void st.eng.offsetWidth; st.eng.classList.add('hop');
-      puffAt(st.engX + st.d.ew * 0.25, st.d.H - st.d.railY - st.d.eh * 0.92);
+      puffAt(st.engX + st.d.ew * 0.8, st.d.H - st.d.railY - st.d.eh * 0.8);
     } }, st.engImg);
 
     const vowOn = c.g.vowel !== 'off';
@@ -309,8 +318,8 @@ Games.register((() => {
     renderControls();
     StAudio.play('chuff', .42);
     StAudio.mix('soft');
-    st.driveAnim = { dir: 'in', t: 0, dur: 0.78 };
-    layoutTrain(st.d.W * 0.95);
+    st.driveAnim = { dir: 'in', t: 0, dur: 1 };
+    layoutTrain(driveFrom());
   }
 
   /* ===================== GRAND STATION PARADE ENDING ===================== */
@@ -346,7 +355,7 @@ Games.register((() => {
     st.ctrl.append(h('button', { class: 'st-btn next', type: 'button', onclick: () => c.finish() }, 'Scores'));
 
     st.par = { t: 0, x: 0, els, over: false };
-    sizeParade();
+    resize();   // back to the small train
 
     const COLS = [['#ffd23f', '#fff3b0'], ['#ff8fab', '#ffd3e0'], ['#70d6ff', '#d6f4ff'], ['#7ae582', '#dbffe0'], ['#ffb347', '#ffe5c2']];
     const spark = n => {
@@ -398,7 +407,7 @@ Games.register((() => {
       A.t = Math.min(1, A.t + dt / A.dur);
       if (A.dir === 'in') {
         const e = 1 - Math.pow(1 - A.t, 3);
-        layoutTrain(Math.round(W * 0.95 * (1 - e)));
+        layoutTrain(Math.round(driveFrom() * (1 - e)));
         if (A.t >= 1) {
           st.driveAnim = null;
           st.busy = false;

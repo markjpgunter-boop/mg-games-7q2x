@@ -62,35 +62,35 @@
 .st-car-img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 .st-car.hop .st-car-inner { animation: stCarHop .34s cubic-bezier(.22, 1.4, .36, 1); }
 
-/* Big readable phonics plaque over the carriage's cream panel */
+/* Tall letter board standing up from the wagon */
 .st-board {
-  position: absolute; left: 19%; top: 8%; width: 62%; height: 63%;
-  background: #fdf8e4; border: 3px solid #b69252; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  padding-bottom: 11%;
+  position: absolute; left: 50%; bottom: 27%; width: var(--bw); height: var(--bh); margin-left: calc(var(--bw) / -2);
+  box-sizing: border-box; background: #fdf8e4; border: 5px solid #b69252; border-radius: 16px;
+  transform-origin: 50% 100%;
   transition: background-color .15s, border-color .15s, transform .15s;
 }
 .st-car.said .st-board { background: #fff9db; border-color: #2b6fe8; }
-.st-car.active .st-board { background: #ffe999; border-color: #1b2a4e; transform: scale(1.06); }
+.st-car.active .st-board { background: #ffe999; border-color: #1b2a4e; transform: scale(1.03); }
 .st-train.joined .st-board { background: #eefbe9; border-color: #2a9d4b; }
 
 .st-let {
+  position: absolute; left: 0; right: 0; top: -4%; text-align: center; white-space: nowrap;
   font-family: var(--font-word, 'Andika', sans-serif); font-weight: 700;
-  font-size: calc(var(--ch) * 0.40); line-height: 1; color: #1b2a4e;
+  font-size: var(--lf); line-height: 1.2; color: #1b2a4e;
 }
-.st-let.dig { font-size: calc(var(--ch) * 0.35); letter-spacing: -0.02em; }
+.st-let.dig { letter-spacing: -0.02em; }
 .st-let.vow { color: #d63629; }
 
-/* UK phonics sound button: dot for 1-letter sound, bar for digraph */
+/* UK phonics sound button, in its own strip below the letters: dot for a 1-letter sound, thin line for a digraph */
 .st-sbtn {
-  position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%);
-  width: calc(var(--ch) * 0.08); height: calc(var(--ch) * 0.08);
-  min-width: 7px; min-height: 7px;
-  border-radius: 99px; background: #c5b592; border: 2px solid #1b2a4e;
-  transition: background-color .15s, transform .15s;
+  position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
+  width: calc(var(--bh) * 0.045); height: calc(var(--bh) * 0.045);
+  border-radius: 99px; background: #b69252;
+  transition: background-color .15s;
 }
-.st-sbtn.bar { width: calc(var(--ch) * 0.27); border-radius: 6px; }
-.st-car.said .st-sbtn, .st-train.joined .st-sbtn { background: #ffd23f; transform: translateX(-50%) scale(1.12); }
+.st-sbtn.bar { padding: 0; min-height: 0; width: calc(var(--lf) * 0.95); height: max(4px, calc(var(--bh) * 0.017)); bottom: 5.4%; }
+.st-car.said .st-sbtn { background: #2b6fe8; }
+.st-train.joined .st-sbtn { background: #2a9d4b; }
 
 /* Coupling flash puff between carriages */
 .st-puff {
