@@ -180,7 +180,13 @@ Games.register((() => {
     st.box.style.width = w + 'px'; st.box.style.height = h0 + 'px';
     st.side.style.height = h0 + 'px';
     st.fx.size(st.area.clientWidth, st.area.clientHeight);
-    fitShelves();
+    fitShelves(); fitShow();
+  }
+  /** Prize Show: the biggest toys that all fit on the stage (nothing cut off at the top). */
+  function fitShow() {
+    const g = st && st.fin && st.show.querySelector('.cw-show-grid'); if (!g) return;
+    let k = 1.5; const set = () => g.style.setProperty('--k', k.toFixed(2)); set();
+    while (k > .35 && [...g.children].some(x => x.offsetTop < 0)) { k -= .05; set(); }
   }
   function placeClaw() {
     st.cable.style.left = st.cx + '%'; st.cable.style.top = RAIL + '%'; st.cable.style.height = (st.cy - RAIL) + '%';

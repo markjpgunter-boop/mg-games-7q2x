@@ -219,12 +219,12 @@ Games.register((() => {
   function nextTurn() {
     if (st.turn >= st.total) return over();
     if (st.turn > 0 && st.turnsSinceQuake >= st.quakeEvery) return quake(st.team, false);
-    st.turn++; st.turnsSinceQuake++; c.progress(st.turn, st.total);
+    st.turn++; st.turnsSinceQuake++; if (st.total === Infinity) $('#g-progress').textContent = 'Turn ' + st.turn; else c.progress(st.turn, st.total);
     st.team = (st.turn - 1) % T.n; T.setTurn(st.team); placeTokens();
     st.qbtn.style.setProperty('--tc', T.cols[st.team]); st.qbtn.classList.add('ready');
     st.die.style.setProperty('--tc', T.cols[st.team]);
     say('Temple of Snakes');
-    st.set(); SnakeAudio.mix('full');
+    st.set(st.total === Infinity ? gbtn('End game', () => { if (st.qbtn.classList.contains('ready')) over(); }) : null); SnakeAudio.mix('full');
   }
   function tapDie() {
     if (!st.qbtn.classList.contains('ready')) return;
@@ -365,7 +365,7 @@ Games.register((() => {
     }, 350);
     c.later(() => {
       if (!st) return; st.board.classList.remove('shake');
-      st.lay = makeLayout(resetPos ? null : st.pos); st.shield = st.shield.map(() => false); st.tokens.forEach(k => k.classList.remove('shield')); drawBoard(); placeTokens(false);
+      st.lay = makeLayout(st.pos); drawBoard(); placeTokens(false);
       st.lay.list.forEach((l, i) => { l.a = l.kind === 'ladder' ? -i * .25 : -.6 - i * .15; });
       c.later(() => { if (st) SnakeAudio.play('thunk', .5); }, 500); c.later(() => { if (st) SnakeAudio.play('hiss', .4); }, 1000);
       say('New board!'); SnakeAudio.mix('full');
@@ -375,8 +375,9 @@ Games.register((() => {
   /** Game over: the winner's animal holds up the golden idol. */
   function over() {
     T.setTurn(-1); st.set(); c.stopClock(); st.qbtn.classList.remove('ready'); st.diePop.classList.remove('on');
-    const best = Math.max(...T.scores), top = T.scores.map((s, i) => s === best ? i : -1).filter(i => i >= 0);
-    say(top.length > 1 ? 'It\'s a draw!' : h('span', null, chip(top[0]), ' ' + T.names[top[0]] + ' wins!'));
+    const rank = T.scores.map((s, i) => s * 1000 + st.pos[i]), best = Math.max(...rank), top = rank.map((s, i) => s === best ? i : -1).filter(i => i >= 0);   // level on points: the animal furthest along wins
+    if (top.length === 1) T.winner = top[0];
+    say(T.n === 1 ? 'Well played!' : top.length > 1 ? 'It\'s a draw!' : h('span', null, chip(top[0]), ' ' + T.names[top[0]] + ' wins!'));
     SnakeAudio.music('win');
     const show = h('div', { class: 'sl-end' }, h('img', { class: 'sl-end-idol', src: SL_ART.idol, alt: '' }),
       h('div', { class: 'sl-end-row' }, top.map(i => h('div', { class: 'sl-end-ani', style: '--tc:' + T.cols[i] }, h('img', { src: slPoseUrl(i, 'happy1'), alt: '' })))));
@@ -392,16 +393,17 @@ Games.register((() => {
     id: 'snakes', name: 'Snakes and ladders', icon: '', minItems: 2, noScore: true, noTimer: true, allItems: true, usable: hasVisual,
     blurb: 'Say the word, roll the die. Reach the golden idol for a point, then an earthquake moves everything!',
     options: [
-      { key: 'turns', label: 'Turns', choices: [['6', '6 each'], ['10', '10 each'], ['15', '15 each']], def: '10' },
+      { key: 'mode', label: 'Play', choices: [['class', 'Whole class'], ['teams', 'Teams']], def: 'class' },
+      { key: 'turns', label: 'Turns', choices: [['10', '10'], ['20', '20'], ['30', '30'], ['none', 'No limit']], def: 'none' },
       { key: 'size', label: 'Board', choices: [['30', 'Small (30)'], ['40', 'Medium (40)'], ['50', 'Big (50)']], def: '50' },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
     ],
     init(ctx) {
-      c = ctx; T = c.teams(0);
+      c = ctx; T = c.g.mode === 'teams' ? c.teams(0) : { n: 1, names: ['The class'], cols: TEAM_COLS.slice(0, 1), scores: [0], winner: null, el: null, setTurn() {}, add(i, p) { this.scores[0] += p; } };
       const bcfg = BOARDS[+c.g.size] || BOARDS[50];
       st = { turn: 0, qi: 0, deck: shuffle(c.items.slice()), cols: bcfg[0], rows: bcfg[1], count: bcfg[2], clock: 0 };
-      st.N = st.cols * st.rows; st.total = T.n * (+c.g.turns || 10);
-      st.quakeEvery = Math.max(2, Math.ceil(st.total / 3)); st.turnsSinceQuake = 0;
+      st.N = st.cols * st.rows; st.total = c.g.turns === 'none' ? Infinity : T.n * (+c.g.turns || 10);
+      st.quakeEvery = st.total === Infinity ? 8 : Math.max(2, Math.ceil(st.total / 3)); st.turnsSinceQuake = 0;
       st.pos = Array(T.n).fill(1); st.shield = Array(T.n).fill(false); st.hidden = Array(T.n).fill(false);
       st.msg = h('div', { class: 'mm-msg sl-msg' });
       st.grid = h('div', { class: 'sl-grid' });

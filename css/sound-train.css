@@ -155,10 +155,9 @@
   display: flex; align-items: center; justify-content: center; gap: 6%; padding: 3% 5%;
   overflow: hidden;
 }
-.st-par-board .pic { width: 42%; height: 88%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.st-par-board .pic { width: 36%; height: 88%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .st-par-board .pic img { width: 100%; height: 100%; object-fit: contain; }
 .st-par-w {
   font-family: var(--font-word, 'Andika', sans-serif); font-weight: 700;
-  font-size: calc(var(--ch) * 0.25); color: #1b2a4e; line-height: 1.05;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: calc(var(--ch) * 0.22); color: #1b2a4e; line-height: 1.05; white-space: nowrap;
 }

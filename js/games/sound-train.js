@@ -30,7 +30,7 @@ Games.register((() => {
 
   /* Irregular or non-short-vowel 3-phoneme spellings excluded from automatic CVC matching */
   const IRREGULAR = new Set([
-    'was', 'has', 'his', 'put', 'yes', 'the', 'she', 'who', 'why', 'one', 'two', 'are', 'you',
+    'path', 'bath', 'was', 'has', 'his', 'put', 'the', 'she', 'who', 'why', 'one', 'two', 'are', 'you',
     'full', 'pull', 'push', 'wash', 'bush', 'bull', 'wolf', 'what', 'when', 'chef', 'math',
     'car', 'far', 'jar', 'bar', 'tar', 'for', 'nor', 'her', 'per', 'fur', 'sir', 'fir',
     'cow', 'now', 'how', 'bow', 'row', 'low', 'mow', 'tow', 'sow', 'saw', 'paw', 'raw', 'jaw', 'law',
@@ -56,7 +56,7 @@ Games.register((() => {
 
   function playPhoneme(tok) {
     const k = PH_MAP[tok];
-    if (k) StAudio.play('ph-' + k, .92);
+    if (k) StAudio.play('ph-' + k, 8);   // play() caps this at a peak of .44, so quiet clips (r, w) come up to the same level
   }
 
   /** Build the round list: current set's decodable words first, topped up from GrapeSEED units / packs. */
@@ -420,7 +420,7 @@ Games.register((() => {
   }
 
   return {
-    id: 'soundtrain', name: 'Sound Train', icon: '', minItems: 1, noTimer: true, listAnswered: true,
+    id: 'soundtrain', name: 'Sound Train', icon: '', minItems: 1, noTimer: true, noScore: true,
     blurb: 'Tap each carriage to hear its pure phonics sound, shout the blended word together, and shunt the train together to check!',
     usable: hasVisual,
     options: [

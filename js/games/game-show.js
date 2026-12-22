@@ -10,7 +10,17 @@
    - Huge scores that count up; an ending with fireworks.
    Picture: Gemini (pics/quiz/studio.webp). Sounds, music: sounds/quiz/ (ElevenLabs). Host: 'quizhost' lines, voices/qs-….mp3. */
 const HOST_POSES = ['welcome', 'asking', 'final', 'waiting', 'right', 'wrong', 'timeup', 'last', 'ending'];
-const HOST_THEMES = [['on', 'Classic'], ['xmas', 'Christmas'], ['newyear', 'New Year'], ['spring', 'Spring'], ['easter', 'Easter'], ['summer', 'Summer'], ['sports', 'Sports day'], ['halloween', 'Halloween'], ['off', 'Off']];
+function hostByDate(d) {
+  d = d || new Date(); const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12) return day <= 25 ? 'xmas' : 'newyear';
+  if (m === 1 && day <= 10) return 'newyear';
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+    f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - c % 4) % 7, g = e + f - 7 * Math.floor((a + 11 * e + 22 * f) / 451) + 114;
+  const left = Math.round((new Date(y, Math.floor(g / 31) - 1, g % 31 + 1) - new Date(y, m - 1, day)) / 864e5);   // days to Easter Sunday
+  if (left >= 0 && left <= 14) return 'easter';
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m === 9 ? 'sports' : m === 10 ? 'halloween' : 'on';
+}
+const HOST_THEMES = [['auto', 'By date'], ['on', 'Classic'], ['xmas', 'Christmas'], ['newyear', 'New Year'], ['spring', 'Spring'], ['easter', 'Easter'], ['summer', 'Summer'], ['sports', 'Sports day'], ['halloween', 'Halloween'], ['off', 'Off']];
 const QUIZ_ART = (() => {
   const o = { bg: 'pics/quiz/studio.webp' };
   HOST_POSES.forEach(p => { o[p] = 'pics/quiz/host-' + p + '.webp'; });
@@ -180,7 +190,7 @@ Games.register((() => {
       { key: 'time', label: 'Time each', choices: [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']], def: 15 },
       { key: 'lifelines', label: 'Lifelines', choices: [['on', 'On'], ['off', 'Off']], def: 'on' },
       { key: 'music', label: 'Music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true },
-      { key: 'host', label: 'Host', choices: HOST_THEMES, def: 'on', more: true }
+      { key: 'host', label: 'Host', choices: HOST_THEMES, def: 'auto', more: true }
     ],
     init(ctx) {
       c = ctx; T = c.g.players === 'teams' ? c.teams(0, { step: STEP }) : null;
@@ -188,7 +198,7 @@ Games.register((() => {
       st = { i: 0, step: 0, items, steps: Math.ceil(items.length / n), total: 0, right: 0, won: [], cur: null, streak: Array(n).fill(0), bubN: 0, lives: Array.from({ length: n }, () => ({ fifty: true, friend: true, double: true })) };
       st.body = h('div', { class: 'gs-body' }); st.ladder = h('div', { class: 'gs-ladder' });
       const showHost = c.g.host !== 'off';
-      st.hostTheme = c.g.host || 'on';
+      st.hostTheme = !c.g.host || c.g.host === 'auto' ? hostByDate() : c.g.host;
       if (showHost) HOST_POSES.forEach(p => { const im = new Image(); im.src = hostSrc(p); });
       st.hostImg = showHost ? h('img', { src: hostSrc('welcome'), alt: '', draggable: 'false' }) : null;
       st.bub = showHost ? h('div', { class: 'gs-bub' }) : null;
