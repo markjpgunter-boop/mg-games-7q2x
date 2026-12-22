@@ -40,6 +40,35 @@ const SQ_PRELOAD = Object.assign(
   SQ_HAS_MAG ? { wait: SQ_ART.wait, zap: SQ_ART.zap, peek: SQ_ART.peek, cheer: SQ_ART.cheer } : {}
 );
 
+/* Moving pictures (22 Dec 2026, Mark's Gemini GIFs as silent looping WebPs): only this game uses them; every other
+   game and the Curtain Call keep the still picture. pics/words/<still> -> pics/moving/<moving>. */
+const SQ_MOVING = {
+  '788b8fded79a5378.jpg': 'mouse-in-the-box.webp',
+  '1de85d7995204e75.jpg': 'mouse-out-of-the-box.webp',
+  '515659e362ce5924.jpg': 'mouse-through-the-hole.webp',
+  '56644872b1cc594a.jpg': 'mouse-down-the-tree.webp',
+  '310091f2592325d7.jpg': 'mouse-around-the-rock.webp',
+  'fc6d8995790027cc.jpg': 'mouse-around-the-snake.webp',
+  '901dcc454a3c4c3a.jpg': 'mouse-through-the-grass.webp',
+  '953c30d00c8d85aa.jpg': 'mouse-to-the-door.webp',
+  '2eec3980b3582b42.jpg': 'mouse-at-the-door.webp',
+  '2c135a432b30f2e3.jpg': 'mouse-under-the-door.webp',
+  '2b88d95689a00559.jpg': 'mouse-over-the-toys.webp',
+  '416d8a347a88e9b8.jpg': 'mouse-up-the-chair.webp',
+  '7afc1d65f0b9f066.jpg': 'mouse-on-the-table.webp',
+  '3064439b24fe3b68.jpg': 'mouse-off-the-table.webp',
+  'b0d709e0c62088a8.jpg': 'mouse-off-the-chair.webp',
+  'd26e1b69c5bb81d4.jpg': 'mouse-on-the-floor.webp',
+  '557ae5e217935945.jpg': 'mouse-down-the-steps.webp'
+};
+const sqMoving = it => { const f = SQ_MOVING[String((it && it.image) || '').replace('pics/words/', '')]; return f ? 'pics/moving/' + f : ''; };
+/** The picture behind the squares: the moving one if there is one (the still one if it can't load). */
+function sqPic(it) {
+  const d = pic(it, 'pfill'), m = sqMoving(it), im = m && d.querySelector('img');
+  if (im) { im.onerror = () => { im.onerror = null; im.src = it.image; }; im.src = m; }
+  return d;
+}
+
 // Jewel-tone mosaic tile palettes: [base, light bevel, dark bevel, motif]
 const SQ_TILES = [
   ['#d92d46', '#f26a7e', '#981b2e', '#ffd23f'],
@@ -593,7 +622,9 @@ Games.register((() => {
     st.cells = Array.from({ length: n * n }, (_, i) => square(i, n));
     st.grid.style.gridTemplate = 'repeat(' + n + ',1fr)/repeat(' + n + ',1fr)';
     st.grid.replaceChildren(...st.cells.map(q => q.el));
-    st.inside.replaceChildren(pic(it, 'pfill'));
+    st.inside.replaceChildren(sqPic(it));
+    const soon = sqMoving(c.items[st.i + 1]);
+    if (soon) new Image().src = soon;   // fetch the next moving picture early
     go(); layout();
   }
 

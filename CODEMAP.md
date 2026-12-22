@@ -212,7 +212,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |
-| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, Gemini theatre stage backdrop (`pics/peek/stage-bg.webp`) + 4 transparent Gemini magician poses (`pics/peek/mag-{wait,zap,peek,cheer}.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn` |
+| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, Gemini theatre stage backdrop (`pics/peek/stage-bg.webp`) + 4 transparent Gemini magician poses (`pics/peek/mag-{wait,zap,peek,cheer}.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn`. Moving pictures: `SQ_MOVING` maps a still in `pics/words/` to a looping WebP in `pics/moving/` (Mouse in the Barn, 22 Dec 2026) |
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
