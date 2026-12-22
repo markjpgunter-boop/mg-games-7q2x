@@ -255,6 +255,7 @@ Games.register((() => {
       K.scene.append(h('div', { class: 'cl-pots' }, ...st.pots));
     },
     start() {
+      if (K.T) K.T.setTurn(0);   // Team A first (without this the first banner said "undefined")
       K.banner('Getting the pictures ready…');
       ChunkVoice.preload(['u3-cl']);
       Promise.all([loadImg(SC().line), loadImg(SC().map)]).then(([line, map]) => {

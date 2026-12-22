@@ -27,9 +27,11 @@ const GS_NOT_THING = new Set(['red', 'blue', 'yellow', 'green', 'pink', 'purple'
   'shiver', 'blow', 'sneeze', 'cough', 'bend', 'bounce', 'throw', 'climb', 'wave', 'jump', 'paint', 'swim', 'run', 'walk', 'hop', 'fly', 'dance', 'cry', 'yawn', 'kick', 'hit', 'fix', 'talk', 'smell', 'spill', 'pinch', 'scratch', 'hiccup', 'fight', 'hurt', 'reach', 'spin', 'shake', 'laugh',
   'left', 'right', 'inside', 'outside', 'up', 'down', 'yes', 'no', 'hello', 'goodbye', 'please', 'thank you']);
 const GS_VERB_START = /^(clap|stomp|touch|pat|rub|stand|sit|turn|spin|swim|walk|eat|get|sing|play|read|go|mark|give|put|shake|make|take|ride|wear|look|have|jump|run)\b/;
-const GS_UNCOUNT = new Set(['hair', 'trash', 'breakfast', 'lunch', 'dinner', 'water', 'sand', 'snow', 'rain', 'paper', 'play dough', 'milk', 'juice', 'ice cream', 'popcorn', 'rice', 'soup', 'bread', 'cheese', 'jam', 'butter', 'candy', 'meat', 'spaghetti', 'salad', 'noodles']);
+const GS_UNCOUNT = new Set(['hair', 'green grass', 'pink water', 'orange juice', 'trash', 'breakfast', 'lunch', 'dinner', 'water', 'sand', 'snow', 'rain', 'paper', 'play dough', 'milk', 'juice', 'ice cream', 'popcorn', 'rice', 'soup', 'bread', 'cheese', 'jam', 'butter', 'candy', 'meat', 'spaghetti', 'salad', 'noodles']);
 const GS_THE = new Set(['moon', 'sun', 'sky', 'ground']);
 const GS_COUNT = new Set(['lamb', 'cake', 'chicken', 'turkey']);   // countable things here (a lamb is an animal)
+/* Two or three words that are still one thing: "red bird", "jungle gym", "ice cream cone". */
+const GS_THING_WORDS = /^(big|little|baby|red|blue|yellow|green|pink|purple|brown|orange|white|black|jungle|hot|ice|teddy|toy|mail|police|bus|fire|swimming|mother|father|fat|thin|friendly|warm|water) (?!and\b|play\b|people\b)[\w-]+( [\w-]+)?$/;
 /** 'c' = a/an thing, 'u' = no article ("This is milk"), 't' = the ("This is the moon"); null = not usable. */
 function gsKind(it) {
   const w = gWords(it);
@@ -37,6 +39,7 @@ function gsKind(it) {
   if (GS_THE.has(w)) return 't';
   if (GS_UNCOUNT.has(w)) return 'u';
   if (GS_COUNT.has(w)) return 'c';
+  if (w.includes(' ') && !GS_THING_WORDS.test(w)) return null;   // phrases ("on the bus", "hats and cats") are not things
   const k = gKind(it);
   if (k === 'p' || (k === 'c' && gEndS(w))) return null;   // plurals ("balloons") need "These are …"
   return k === 'u' ? 'u' : 'c';
