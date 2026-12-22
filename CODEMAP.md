@@ -26,11 +26,13 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio`. Mr Wobble's (15 Dec 2026) start with `w-` and his music is `music-shrine…`; his pictures in `pics/boss/` are `w-…` (poses) and `n-…` (New Year things) |
 | `sounds/jungle/` | Jungle Madness's ElevenLabs effects (`chase`, `kerfuffle`, `flip`, `wrong-animal`, `caught`, `breakout`), 12 animal reveal sounds (`ani-<animal>.mp3`), 12 funny action sounds (`act-*.mp3`), and music (`music-jungle.mp3`), played by `JmAudio` (`makeGameAudio`) |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
-| `*.json` + `packs.json` | word-set packs (big; their word pictures are base64 inside the JSON) |
+| `*.json` + `packs.json` | word-set packs (small: words, clues and a picture path for each item) |
+| `pics/words/` | the packs' word pictures, named after their own contents (first 16 letters of the SHA-1). A changed picture gets a new name, so point the item's `image` at the new file. New sets with pictures inside the JSON: run `split_pack_pics.py` before pushing |
 | `eiken.html` | separate Eiken page (older Eiken Quiz, its own question files) |
 | `eiken/` | Eiken question banks for Treasure hunt: `eiken-5.json`, `eiken-4.json`, `eiken-3.json` (original questions in the Eiken format, reading texts too; format in `js/games/eiken-kit.js`), and Claude's own word lists `words-5.json`, `words-4.json`, `words-3.json` (topics → words new at each grade; not used by a game yet). `pics.json` = Eiken words that have a clear picture in a class set (grade → [Eiken word, topic, set title, word in that set]), used by the game squares and breaks. No BUILD needed to change them: the game fetches them fresh (and keeps a copy in localStorage) |
 | `version.json` | newest BUILD, read by the update bar |
 | `tools/bump_build.py` | sets a new BUILD everywhere (see Publishing) |
+| `tools/split_pack_pics.py` | moves any `data:image/…` pictures in the packs into `pics/words/` (safe to run again); then bump those packs' `version` in `packs.json` |
 | `tools/build-homework.mjs` | builds the public homework-only site into `dist-homework/` (git-ignored): only homework code, the sets in `homework-sets.json`, Eiken banks and the voices they need; the audit fails the build if teacher screens, other games or full packs get in. Run `node tools/build-homework.mjs` |
 | `homework-sets.json` | which sets go on the homework site: one `{ "pack": "<file.json>", "set": "<set id>" }` per set; add a line and push, no code change |
 | `wrangler.homework.jsonc` | Cloudflare Worker `mg-hw-4k9p` (homework site, `https://mg-hw-4k9p.mark-jp-gunter.workers.dev/`), serves `./dist-homework` |

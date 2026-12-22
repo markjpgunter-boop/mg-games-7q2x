@@ -18,6 +18,8 @@ const Print = {
       h('div', null, h('div', { class: 'pr-title' }, set.title), h('div', { class: 'pr-ins' }, out.instruction)),
       name.checked && h('div', { class: 'pr-name' }, 'Name: ____________________  Date: ____________')), out.sheet);
     if (key.checked) root.append(h('div', { class: 'pr-break' }, h('div', { class: 'pr-title' }, set.title + ': answer key'), out.key));
+    // word pictures are files now: wait until they have all arrived (8 s at most), or the sheet prints without them
+    await Promise.race([Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 8000))]);
     setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is not available in this browser.'); } }, 300);
   }
 };
