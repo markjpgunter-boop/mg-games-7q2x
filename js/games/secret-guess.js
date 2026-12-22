@@ -64,10 +64,15 @@ function sgShadow(it, level) {
 /* Gemini owl (8 Dec 2026): look = binoculars up, side, no = shaking head, happy */
 const OWL_ART = { look: 'pics/owl/look.webp', side: 'pics/owl/side.webp', no: 'pics/owl/no.webp', happy: 'pics/owl/happy.webp', farm: 'pics/owl/farm.webp' };
 /* Words the owl can't "see a …" (actions, numbers, mass nouns, plurals): left out of its pool. */
-const OWL_NOT = new Set(['water', 'milk', 'corn', 'hop', 'dance', 'buzz', 'pull', 'push', 'run', 'walk', 'take a step', 'turn around', 'make a line', 'sit down', 'touch the floor', 'stand up tall', 'one', 'two', 'three', 'four', 'five', 'rain', 'sky', 'stop', 'green', 'blocks', 'mice', 'cats', 'owl']);
+const OWL_NOT = new Set(['water', 'milk', 'corn', 'hop', 'dance', 'buzz', 'pull', 'push', 'run', 'walk', 'take a step', 'turn around', 'make a line', 'sit down', 'touch the floor', 'stand up tall', 'one', 'two', 'three', 'four', 'five', 'rain', 'sky', 'stop', 'green', 'blocks', 'mice', 'cats', 'owl',
+  // 22 Dec 2026: the new Unit 4 Words and Phrases sets
+  'a black beetle', 'a black crow', 'a brown fly', 'a brown pigeon', 'a green frog', 'a white goat', 'animals', 'baa! baa!', 'bad', 'bow wow!', 'bread', 'bugs', 'cannot fly', 'caw! caw!', 'chirp! chirp! chirp!', 'clean', 'clean and dirty', 'clean the barn', 'clean the table', 'cluck! cluck!', 'cock-a-doodle-do!', 'come running back', 'coo! coo!', 'dinner', 'dirty', 'eat dinner', 'eat lunch', 'far', 'far and near', 'father duck', 'five chicks', 'five mice', 'fix his dinner', 'four donkeys', 'four swallows', 'get a fish', 'good', 'good and bad', 'happy', 'happy and sad', 'hello', 'help me!', 'hide', 'hold the book', 'in the sky', 'jump up high', 'jungle gym', 'line up', 'look again', 'maa! maa!', 'meow! meow!', 'moo! moo!', 'mother duck', 'near', 'new', 'new and old', 'oink! oink! burp!', 'old', 'one butterfly', 'one donkey', 'one little duck', 'paint everything green', 'paint with me', 'peep! peep!', 'pick corn', 'play dough', 'play with blocks', 'please be quiet', 'please help me', 'please help us', 'pull it up', 'pulled and pulled', 'quack! quack!', 'raise your hand', 'ribbit! ribbit!', 'running', 'sad', 'sandbox', 'seed', 'seeds', 'slide', 'squeak! squeak!', 'stand up', 'sun', 'swing', 'take one step', 'take two steps', 'the dancing pig', 'three chicks', 'three little ducks', 'three swallows', 'two butterflies', 'two little ducks', 'two mice', 'walk to school', 'walking', 'water spout', 'whoo! whoo!', 'window', 'young', 'young and old']);
 const owlArticle = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 /** "black crow" from the Yes, I Can! clue, otherwise just the word */
-const owlName = it => { const cl = norm(it.clue || '').toLowerCase(), w = norm(it.word).toLowerCase(); return cl && cl.split(' ').length <= 3 && cl.endsWith(w) ? cl : norm(it.word); };
+const owlName = it => { const cl = norm(it.clue || '').toLowerCase(), w = norm(it.word).toLowerCase();
+  const q = cl.match(/^can you see an? (.+)\?/);   // 22 Dec 2026: the clue is now the chant's line, "Can you see a black crow? Yes, I can."
+  if (q && q[1].endsWith(' ' + w)) return q[1];
+  return cl && cl.split(' ').length <= 3 && cl.endsWith(w) ? cl : norm(it.word); };
 /* The colour the owl gives as a clue ("I can see something… black!"), by word, as the U4 Gemini pictures show it
    (checked by eye, 8 Dec 2026). Only used for pictures from the U4 sets. The pigeon was grey while the chant says
    "brown pigeon"; a brown pigeon from Gemini replaced it in all four U4 sets on 9 Dec 2026 (grammar games Batch 2). */
@@ -373,7 +378,7 @@ function makeSecretGuess(SK) {
       c = ctx; K = gKit(c); st = { gen: 0, r: 0, rounds: +c.g.rounds || 6 };
       if (SK.id === 'owl' && c.g.mode === 'chant') {
         // the chant's animals ("black crow" …): from this set if it has them, else the Yes, I Can! chant set
-        const hasCol = it => it.image && norm(it.clue || '').split(' ').length === 2 && OWL_TRICK[norm(it.word).toLowerCase()];
+        const hasCol = it => it.image && owlName(it).split(' ').length === 2 && OWL_TRICK[norm(it.word).toLowerCase()];
         let items = c.pool.filter(hasCol);
         if (items.length < 3) { const s = (APP.sets || []).find(s => /Yes, I Can/i.test(s.title || '')); if (s) items = validItems(s).filter(hasCol); }
         st.chantItems = items;

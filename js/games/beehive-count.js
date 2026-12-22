@@ -19,8 +19,9 @@ const BH_NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 
 const BH_RHYME_COUNT = ['One', ' and two', ' and three', ', four', ', five', ', six', ', seven', ', eight', ', nine', ', ten'];
 const BH_HIVE = { x: 26.5, y: 50 };   // the hive's door, % of the scene
 const BH_LINES = ['Here is the beehive. Where are the bees?', 'Hiding away where nobody sees.', 'Watch them come flying out of their hive!', 'Buzz, buzz, buzz, buzz, buzz!'];
-/* the I See Numbers animals: word in the set → [one, many] */
-const BH_ANIMALS = { donkey: ['donkey', 'donkeys'], chick: ['chick', 'chicks'], swallow: ['swallow', 'swallows'], mice: ['mouse', 'mice'], butterfly: ['butterfly', 'butterflies'] };
+/* the I See Numbers animals: word → [one, many]. 22 Dec 2026: that set's pictures now show "four donkeys" and so on,
+   so the single animals come from the U4 topic sets (Farm animals, Birds and pond, Bugs). */
+const BH_ANIMALS = { donkey: ['donkey', 'donkeys'], chick: ['chick', 'chicks'], swallow: ['swallow', 'swallows'], mouse: ['mouse', 'mice'], butterfly: ['butterfly', 'butterflies'] };
 Object.assign(CK_VOICE_FILES, {
   'narrator|Here is the beehive. Where are the bees?': 'u4-bh-here-is-the-beehive', 'narrator|Buzz, buzz, buzz, buzz, buzz!': 'u4-bh-buzz',
   'narrator|How many bees do you see?': 'u4-narrator-how-many-bees-do-you-see'   // 8 Dec 2026: was a name with no file
@@ -36,8 +37,8 @@ Games.register((() => {
   /** What to count this round: bees, or one of the I See Numbers animals (if the set is loaded). */
   function animals() {
     if (st.animals) return st.animals;
-    const s = (APP.sets || []).find(s => /I See Numbers/i.test(s.title || '')), out = [];
-    if (s) validItems(s).forEach(it => { const w = norm(it.word).toLowerCase(); if (BH_ANIMALS[w] && it.image) out.push({ it, one: BH_ANIMALS[w][0], many: BH_ANIMALS[w][1] }); });
+    const out = [];
+    (APP.sets || []).filter(s => /^U4 · (Farm animals|Birds and pond|Bugs)$/.test(s.title || '')).forEach(s => validItems(s).forEach(it => { const w = norm(it.word).toLowerCase(); if (BH_ANIMALS[w] && it.image) out.push({ it, one: BH_ANIMALS[w][0], many: BH_ANIMALS[w][1] }); }));
     st.cutting = Promise.all(out.map(a => sgCutout(a.it.image).then(u => { a.src = u; }).catch(() => {})));
     return (st.animals = out);
   }
