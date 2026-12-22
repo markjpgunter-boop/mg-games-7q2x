@@ -278,7 +278,7 @@ const ThBreak = (() => {
           const step = () => { if (my !== tok) return; sp.forEach((s, j) => s.classList.toggle('on', j === i)); if (i < 0) c.sfx('tick'); i++; if (i <= sp.length) b.later(step, speeds[k][1] * (i > 0 && sp[i - 1] && sp[i - 1].textContent.length > 7 ? 1.35 : 1)); };
           step();
         };
-        const buttons = () => b.set(btn('Another', () => { take(); draw(); c.sfx('swish'); }), c.canSpeak && btn('Listen', () => Speech.say(sentence)),
+        const buttons = () => b.set(btn('Another', () => { take(); draw(); c.sfx('swish'); }), c.canSpeak && btn('Listen', () => ChunkVoice.say('narrator', sentence)),
           ...speeds.map(([l], k) => btn(l, () => run(k), did.has(k) ? 'gm-did' : 'pri')), b.dig());
         draw();
       });

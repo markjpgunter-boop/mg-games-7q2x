@@ -1027,5 +1027,13 @@
   "wobble|Wibble wobble! I'm a giant New Year mochi stack!": "bb-wobble-combo-stack",
   "wobble|Hey! Stop painting a funny face on me!": "bb-wobble-combo-face",
   "wobble|Boom, boom! The lion won't stop dancing with me!": "bb-wobble-combo-festival",
-  "wobble|Wibble wobble! Put me down, hawk! I'm flying!": "bb-wobble-combo-sky"
+  "wobble|Wibble wobble! Put me down, hawk! I'm flying!": "bb-wobble-combo-sky",
+  "narrator|Six sleepy sheep sleep.": "th-tw-5-01",
+  "narrator|Red bus, blue bus, red bus, blue bus.": "th-tw-5-02",
+  "narrator|A big black bug bit a big black bear.": "th-tw-5-03",
+  "narrator|Five fat frogs fly fast.": "th-tw-5-04",
+  "narrator|Lily likes little yellow lemons.": "th-tw-5-05",
+  "narrator|Seven sisters sing in the sun.": "th-tw-5-06",
+  "narrator|Two tiny tigers take ten tomatoes.": "th-tw-5-07",
+  "narrator|Please play the purple piano.": "th-tw-5-08"
 }
