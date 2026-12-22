@@ -25,6 +25,7 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `sounds/party/` | Christmas party (Mr Frost) effects and music (`XPAudio`); its lines are `voices/xp-…` (frost, santa, narrator) |
 | `sounds/boss/` | Boss battle's ElevenLabs sound effects and music (`music-….mp3`), played by `BossAudio`. Mr Wobble's (15 Dec 2026) start with `w-` and his music is `music-shrine…`; his pictures in `pics/boss/` are `w-…` (poses) and `n-…` (New Year things) |
 | `sounds/jungle/` | Jungle Madness's ElevenLabs effects (`chase`, `kerfuffle`, `flip`, `wrong-animal`, `caught`, `breakout`), 12 animal reveal sounds (`ani-<animal>.mp3`), 12 funny action sounds (`act-*.mp3`), and music (`music-jungle.mp3`), played by `JmAudio` (`makeGameAudio`) |
+| `sounds/peek/` | Stop the squares' ElevenLabs Magic Theatre background loop (`music-stage.mp3`, 30 s, played by `PeekCustomAudio` via `SqAudio`) |
 | `fonts/` | self-hosted fonts (Lilita One, Andika) |
 | `*.json` + `packs.json` | word-set packs (small: words, clues and a picture path for each item) |
 | `pics/words/` | the packs' word pictures, named after their own contents (first 16 letters of the SHA-1). A changed picture gets a new name, so point the item's `image` at the new file. New sets with pictures inside the JSON: run `split_pack_pics.py` before pushing |

@@ -24,7 +24,8 @@ const gbtn = (label, fn, pri) => h('button', { class: 'g-btn' + (pri ? ' pri' : 
    Drop Mark's Gemini art into pics/peek/ and flip SQ_HAS_BG / SQ_HAS_MAG to true to swap in his art. */
 const SQ_HAS_BG = true;       // Gemini Magic Theatre stage backdrop live in pics/peek/stage-bg.webp
 const SQ_HAS_MAG = true;      // 4 transparent Gemini magician poses live in pics/peek/
-const SQ_HAS_SOUNDS = false;  // true if custom sounds/peek/*.mp3 files are added
+const SQ_HAS_MUSIC = true;    // ElevenLabs Magic Theatre loop live in sounds/peek/music-stage.mp3
+const SQ_HAS_SOUNDS = false;  // true if custom sounds/peek/*.mp3 SFX files are added
 const SQ_ART = {
   bg: 'pics/peek/stage-bg.webp',
   wait: 'pics/peek/mag-wait.webp',
@@ -185,7 +186,7 @@ const SQ_MAG_SVG = (() => {
   };
 })();
 
-const PeekCustomAudio = makeGameAudio('peek', { stage: [0, 28] });
+const PeekCustomAudio = makeGameAudio('peek', { stage: [0, 29.98] });
 
 /** Magic Theatre audio: plays custom sounds/peek/ MP3s when SQ_HAS_SOUNDS is true; otherwise combines
     peak-capped recorded ElevenLabs effects already in sounds/ with a gentle pizzicato theatre loop and soft hops. */
@@ -285,7 +286,7 @@ const SqAudio = (() => {
     }
   }
   function startSynth() {
-    if (SQ_HAS_SOUNDS) { PeekCustomAudio.music('stage'); return; }
+    if (SQ_HAS_MUSIC || SQ_HAS_SOUNDS) { if (musOn) PeekCustomAudio.music('stage'); return; }
     stopSynth();
     if (!musOn) return;
     if (!Sfx.ac && O.sound) Sfx.unlock();
@@ -297,14 +298,14 @@ const SqAudio = (() => {
   }
   function mix(k) {
     mode = MIX[k] ? k : 'full';
-    if (SQ_HAS_SOUNDS) return PeekCustomAudio.mix(mode);
+    if (SQ_HAS_MUSIC || SQ_HAS_SOUNDS) return PeekCustomAudio.mix(mode);
     if (!master && musOn && O.sound) startSynth();
     if (master && Sfx.ac) {
       try { master.gain.setTargetAtTime(level(), Sfx.ac.currentTime, .12); } catch (e) { /* ignore */ }
     }
   }
   const onSoundBtn = () => setTimeout(() => mix(mode), 30);
-  const onWake = () => { if (!master && musOn && O.sound && btn) startSynth(); };
+  const onWake = () => { if (!SQ_HAS_MUSIC && !SQ_HAS_SOUNDS && !master && musOn && O.sound && btn) startSynth(); };
   return {
     play, hop, mix,
     start() { fin = false; startSynth(); },
@@ -314,11 +315,14 @@ const SqAudio = (() => {
       if (btn) btn.addEventListener('click', onSoundBtn);
       window.addEventListener('pointerdown', onWake, { passive: true });
       if (SQ_HAS_SOUNDS) PeekCustomAudio.open(on, ['hop', 'stop', 'melt', 'whoosh', 'reveal', 'cheer', 'firework', 'music-stage']);
-      else if (Sfx.ac && O.sound) Object.keys(CLIPS).forEach(k => loadClip(k).catch(() => {}));
+      else {
+        if (SQ_HAS_MUSIC) PeekCustomAudio.open(on, ['music-stage']);
+        if (Sfx.ac && O.sound) Object.keys(CLIPS).forEach(k => loadClip(k).catch(() => {}));
+      }
     },
     close() {
       stopSynth();
-      if (SQ_HAS_SOUNDS) PeekCustomAudio.close();
+      if (SQ_HAS_MUSIC || SQ_HAS_SOUNDS) PeekCustomAudio.close();
       if (btn) btn.removeEventListener('click', onSoundBtn);
       window.removeEventListener('pointerdown', onWake);
       btn = null;
