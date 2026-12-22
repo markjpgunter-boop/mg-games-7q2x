@@ -40,7 +40,7 @@ const SQ_PRELOAD = Object.assign(
   SQ_HAS_MAG ? { wait: SQ_ART.wait, zap: SQ_ART.zap, peek: SQ_ART.peek, cheer: SQ_ART.cheer } : {}
 );
 
-/* Moving pictures (22 Dec 2026, Mark's Gemini GIFs as silent looping WebPs): only this game uses them; every other
+/* Moving pictures (22 Dec 2026, Mark's Gemini GIFs as silent looping WebPs): only this game and Blurry picture use them; every other
    game and the Curtain Call keep the still picture. pics/words/<still> -> pics/moving/<moving>. */
 const SQ_MOVING = {
   '788b8fded79a5378.jpg': 'mouse-in-the-box.webp',

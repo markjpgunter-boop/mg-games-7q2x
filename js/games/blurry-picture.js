@@ -3,7 +3,7 @@
    The picture starts very blurry and slowly gets clearer (or the teacher taps Clearer).
    The class shouts the word; Reveal makes it sharp and shows the word.
    Options: answer buttons (none / 3 / 4) for older classes, and teams (the team that
-   shouted first gets the point). Uses bigCard / shell / gbtn from peek-a-boo.js. */
+   shouted first gets the point). Uses shell / gbtn / sqPic from peek-a-boo.js. */
 Games.register((() => {
   let c = null, st = null, T = null;
   /* blur as a share of the box width, from very blurry to almost sharp */
@@ -28,7 +28,9 @@ Games.register((() => {
     const it = c.items[st.i], my = ++st.token; st.it = it; st.lit = false; st.step = 0; st.miss = false;
     c.progress(st.i + 1, c.items.length);
     st.box.innerHTML = '';
-    st.pic = pic(it, 'pfill bp2-pic'); st.box.append(st.pic, st.word);
+    st.pic = sqPic(it); st.pic.classList.add('bp2-pic'); st.box.append(st.pic, st.word);   // a moving picture if there is one (peek-a-boo.js)
+    const soon = sqMoving(c.items[st.i + 1]);
+    if (soon) new Image().src = soon;
     st.word.textContent = ''; st.word.classList.remove('on');
     blur(false);
     st.ui.msg.textContent = 'What is it?';
