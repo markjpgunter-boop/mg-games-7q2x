@@ -33,7 +33,7 @@ Games.register((() => {
   const alive = gen => st && gen === st.gen;
   /** The Marvin's friends pictures, made see-through. */
   function loadPics() {
-    const s = (APP.sets || []).find(s => /Marvin's friends/i.test(s.title || '')) || (APP.sets || []).find(s => /Marvin/i.test(s.title || ''));
+    const s = (APP.sets || []).find(s => /^U8 · Marvin's friends$/i.test(s.title || '')) || (APP.sets || []).find(s => /Marvin/i.test(s.title || ''));
     st.pics = {};
     if (!s) return Promise.resolve();
     const jobs = [];

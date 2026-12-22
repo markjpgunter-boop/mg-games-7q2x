@@ -12,8 +12,8 @@ const GB_SKINS = {
   guesswho: {
     id: 'guesswho', name: 'Guess who', icon: '🕵️', gsFrom: 8, cls: 'gb-u8', end: 'May we play again?',
     blurb: '"Who am I? Try to guess if you can." A blurry worker and a line from the song. "Now who do you think I am?" – "A firefighter!"',
-    set: /Guess Who/i,
-    ok: it => !!(it.image && it.clue),
+    set: /Words: Guess Who/i,   // only the song's eight workers, with their "I …" line as the clue
+    ok: it => !!(it.image && /^I (?!am )/.test(it.clue || '') && /^(farmer|mail carrier|doctor|nurse|firefighter|police officer|bus driver|teacher)$/i.test(norm(it.word))),
     intro: 'Who am I? Try to guess if you can.',
     // 8 Dec 2026: everyone chants the song's first lines with the voice, and after the reveal says the worker's line with an action
     async clue(it, say, ban) {

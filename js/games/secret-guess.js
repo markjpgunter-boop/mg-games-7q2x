@@ -120,7 +120,7 @@ const SG_SKINS = {
     model: ['gorillas', 'What are you doing?'],
     pool(c) {
       let items = c.items.filter(it => it.image && sgIsAction(it));
-      if (items.length < 3) { const s = (APP.sets || []).find(s => /Yes, We Are/i.test(s.title || '')); if (s) items = validItems(s).filter(it => it.image); }
+      if (items.length < 3) { const s = (APP.sets || []).find(s => /Phrases: Yes, We Are/i.test(s.title || '')); if (s) items = validItems(s).filter(it => it.image); }
       return items;
     },
     build(K, st) {
