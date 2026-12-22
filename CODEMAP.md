@@ -209,7 +209,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
 | `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
 | `js/games/memory-pairs.js` | Memory pairs |
-| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, 4 transparent Gemini magician poses (`pics/peek/mag-{wait,zap,peek,cheer}.webp`, `SQ_ART`, `SQ_HAS_BG` hook ready for `stage-bg.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn` |
+| `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, Gemini theatre stage backdrop (`pics/peek/stage-bg.webp`) + 4 transparent Gemini magician poses (`pics/peek/mag-{wait,zap,peek,cheer}.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn` |
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |
 | `js/games/shadow-match.js` | Shadow match |
 | `js/games/lucky-dip.js` | Lucky dip |
@@ -262,7 +262,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 ## Pictures in `pics/`
 `game-art/` (menus, sample animals) · `treasure-island/` · `snowy-village/` (map, treasures, characters, plus `TH_SNOW` question-skin & clue art: `bg-village.webp`, `mug-hot/warm/cold.webp`, `bauble-red/green/blue/gold.webp`, `holly.webp`, `wood-sign.webp`) · `cafe/` (scenes and customers) ·
 `birthday-table/` · `parcel/` (Pass the parcel) · `beehive/` · `wheres-the-ant/` · `colour-classroom/` (line art + object map: keep the map PNG lossless) ·
-`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `peek/` (`mag-wait/zap/peek/cheer.webp`) · `jungle-madness/` (101 WebPs: clearing, zookeeper poses, cages, kerfuffle clouds, 12 animals, 12 running poses, 54 funny wrong-animal poses, 12 symbols) · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
+`boss/` (Boss battle) · `new-year-hill/` (Treasure hunt's New Year hill: map, treasures, Lucky the sheep, Mr Wobble's back/peek/fallen/roll/bags/proud poses) · `tug/` (Tug of war) · `balloon/` (Balloon pop) · `speed-race/` · `hide-and-seek/` · `peek/` (`stage-bg.webp`, `mag-wait/zap/peek/cheer.webp`) · `jungle-madness/` (101 WebPs: clearing, zookeeper poses, cages, kerfuffle clouds, 12 animals, 12 running poses, 54 funny wrong-animal poses, 12 symbols) · `penalty/` · `baseball/` · plus the chunk-game pictures directly in `pics/` (`u4-…`, `u8-…`).
 `PreloadPics` (`js/core/boot.js`) loads every `pics/` path found in `GAME_ART`, `TH_ART`, `TH_SNOW`, `PET_ART`, `JM_ART`,
 `SCENES`, `SR_THEMES` and `COLOUR_SCENES` a moment after start-up, so they show instantly and survive a wifi drop.
 Add any new picture table to its list.
