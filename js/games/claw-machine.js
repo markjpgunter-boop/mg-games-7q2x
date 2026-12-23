@@ -6,9 +6,11 @@
    2. The claw swings, the class shouts "Stop! Drop!", the teacher taps Drop.
    3. Small toys need grip 1 (+1 point), medium toys 2 (+2), the giant toy 3 (+3). Enough grip = the toy is won, always.
       Not enough = it lifts a little and falls back ("Too heavy!"). No luck in the grip: only answers and aim.
-   21 Dec 2026: Whole class default (one wide bottom prize shelf) + Teams option (team bays along the bottom),
+   21 Dec 2026: Whole class default + Teams option (team bays along the bottom),
    arcade room setting + twinkling marquee bulbs, won toys pop big in the middle then fly onto the shelf,
    Grand Prize Show ending (~14 s + Scores button), bouncy arcade music + recorded SFX.
+   24 Dec 2026 (Mark): Whole class = the prize shelf is split down the left and right sides (3 prizes each; 4 or 5 each for
+   8 or 10 turns), the Grip meter is a strip above the machine, and the machine fills the space. Teams keep the bottom bays.
    Pictures: Gemini (pics/claw/: machine inside, claw open and shut, nine soft toys; optional arcade-bg.webp). */
 const CW_TOYS = ['dragon', 'octopus', 'whale', 'unicorn', 'dinosaur', 'teddy', 'fox', 'duck', 'koala'];
 const CW_HAS_SOUNDS = false;   // flip to true if custom sounds/claw/*.mp3 files are added
@@ -160,11 +162,12 @@ Games.register((() => {
   let c = null, st = null, T = null;
   const RAIL = 23, UP = RAIL + 6, FLOOR = 90, CHUTE_X = 21, MIN_X = 36, MAX_X = 89;   // % of the machine (x of width, y of height)
   const SIZE = { 1: ['Small', 10], 2: ['Medium', 14.5], 3: ['Giant', 21] }, ASKS = 3;      // toy width in % of the machine
-  const toyH = p => SIZE[p.size][1] * 16 / 9;                                            // height in % (the picture sits at the bottom of a square)
+  const K = () => st.ar * 9 / 16;                                                        // 1 for a 16:9 machine, less when it is stretched taller
+  const toyH = p => SIZE[p.size][1] * st.ar;                                            // height in % (the picture sits at the bottom of a square)
   const svgWrap = (cls, markup) => { const d = h('div', { class: cls }); d.innerHTML = markup; return d; };
 
   function fitShelves() {
-    if (!st || !st.shelves) return;
+    if (!st || !st.shelves || !T) return;
     st.shelves.forEach(sh => {
       const n = sh.children.length, bw = sh.clientWidth || 260, bh = sh.clientHeight || 88;
       const per = n > 0 ? bw / n : bw;
@@ -174,6 +177,14 @@ Games.register((() => {
   }
   function layout() {
     if (!st) return;
+    if (!T) {   // whole class: shelf | grip strip above the machine | shelf
+      const a = st.area, gap = parseFloat(getComputedStyle(a).columnGap) || 0, sh = parseFloat(getComputedStyle(st.bays[0]).minWidth) || 150;
+      const aw = Math.max(200, a.clientWidth - 2 * (sh + gap)), ah = Math.max(120, a.clientHeight - st.side.offsetHeight - gap);
+      const w = Math.floor(Math.min(aw, ah * 16 / 9)), h1 = Math.floor(Math.min(ah, w / 1.4));
+      st.box.style.width = st.side.style.width = w + 'px'; st.box.style.height = h1 + 'px';
+      st.ar = w / h1; st.toys.forEach(p => { if (p !== st.held && !p.el.classList.contains('chute')) put(p); });
+      st.fx.size(a.clientWidth, a.clientHeight); return fitShow();
+    }
     const t = st.top, sw = st.side.offsetWidth || 180;
     const availW = Math.max(200, t.clientWidth - sw - 24), availH = Math.max(120, t.clientHeight);
     const w = Math.floor(Math.min(availW, availH * 16 / 9)), h0 = Math.floor(w * 9 / 16);
@@ -191,7 +202,7 @@ Games.register((() => {
   function placeClaw() {
     st.cable.style.left = st.cx + '%'; st.cable.style.top = RAIL + '%'; st.cable.style.height = (st.cy - RAIL) + '%';
     st.hand.style.left = st.cx + '%'; st.hand.style.top = st.cy + '%';
-    if (st.held) { st.held.el.style.left = (st.cx + st.hold) + '%'; st.held.el.style.top = (st.cy + 7) + '%'; }
+    if (st.held) { st.held.el.style.left = (st.cx + st.hold) + '%'; st.held.el.style.top = (st.cy + 7 * K()) + '%'; }
   }
   const put = p => { p.el.style.left = p.x + '%'; p.el.style.top = (FLOOR - toyH(p)) + '%'; };
   function newToy(slot, fall) {
@@ -270,7 +281,7 @@ Games.register((() => {
     if (!st || st.mode !== 'swing') return;
     c.sfx('select'); CwAudio.play('motor', .24); st.set();
     const p = st.target = st.toys.slice().sort((a, b) => Math.abs(a.x - st.cx) - SIZE[a.size][1] / 2 - (Math.abs(b.x - st.cx) - SIZE[b.size][1] / 2))[0];
-    st.ty = FLOOR - toyH(p) - 7; st.mode = 'down';
+    st.ty = FLOOR - toyH(p) - 7 * K(); st.mode = 'down';
     st.msg.replaceChildren(...[T ? chip(st.team) : null, 'Down it goes…'].filter(Boolean));
   }
   function grab() {
@@ -299,13 +310,15 @@ Games.register((() => {
   /* ----- 3. the prize: big centre pop, then fly to the bottom shelf ----- */
   function flyToShelf(winImg, p, teamIdx, done) {
     if (!st) return;
-    const shelf = st.shelves[teamIdx];
+    // whole class: left, right, left… from the top shelf down
+    const n = st.wonList.length - 1, side = st.shelves[n % 2];
+    const shelf = T ? st.shelves[teamIdx] : side.children[Math.min(n >> 1, side.children.length - 1)];
     const slotEl = h('div', { class: 'cw-prize s' + p.size + ' wait' },
       h('img', { src: CW_ART[p.who], alt: '', draggable: 'false' }),
       h('b', null, '+' + p.size));
     shelf.append(slotEl);
-    st.counts[teamIdx].textContent = String(shelf.children.length);
-    const hint = st.hints[teamIdx]; if (hint) hint.hidden = true;
+    if (T) st.counts[teamIdx].textContent = String(shelf.children.length);
+    const hint = T && st.hints[teamIdx]; if (hint) hint.hidden = true;
     fitShelves();
 
     const ar = st.area.getBoundingClientRect();
@@ -484,7 +497,7 @@ Games.register((() => {
       T = teams ? c.teams(0) : null;
       st = {
         turn: 0, cx: 60, cy: UP, dir: 1, mode: 'idle', hold: 0, deck: [], last: null,
-        toys: [], grip: 1, team: 0, wonList: [], fin: false
+        toys: [], ar: 16 / 9, grip: 1, team: 0, wonList: [], fin: false
       };
       st.total = teams ? T.n * (+c.g.turns || 3) : (+c.g.drops || 5);
       st.speed = { slow: 15, normal: 24, fast: 38 }[c.g.speed] || 24;
@@ -515,30 +528,36 @@ Games.register((() => {
       st.mid = h('div', { class: 'cw-mid' }, st.box, st.q);
       st.top = h('div', { class: 'cw-top' }, st.mid, st.side);
 
-      // Wide bottom Prize Shelf (one big shared shelf for Whole class, or team bays for Teams)
-      const nBays = teams ? T.n : 1;
+      // Prize shelves: Teams = a bay for each team along the bottom; Whole class = one shelf down each side
+      const nBays = teams ? T.n : 2, rows = Math.max(3, Math.ceil(st.total / 2));
       st.shelves = []; st.counts = []; st.hints = [];
       st.bays = Array.from({ length: nBays }, (_, i) => {
+        if (!teams) {
+          const cells = h('div', { class: 'cw-cells' }, ...Array.from({ length: rows }, () => h('div', { class: 'cw-cell', style: 'background-image:url(' + CW_ART.shelf + ')' })));
+          st.shelves.push(cells);
+          return h('div', { class: 'cw-bay cls', style: '--sc:#ffd23f' }, h('div', { class: 'cw-bay-h' }, h('span', null, 'Prizes')), cells);
+        }
         const items = h('div', { class: 'cw-shelf-items' });
         const cnt = h('b', { class: 'cw-shelf-cnt' }, '0');
-        const hint = h('span', { class: 'cw-shelf-empty' }, teams ? 'Win a toy!' : 'Won soft toys land here!');
+        const hint = h('span', { class: 'cw-shelf-empty' }, 'Win a toy!');
         st.shelves.push(items); st.counts.push(cnt); st.hints.push(hint);
-        const col = teams ? T.cols[i] : '#ffd23f';
+        const col = T.cols[i];
         const head = h('div', { class: 'cw-bay-h' },
-          teams ? h('i', { class: 'cw-dot' }) : null,
-          h('span', null, teams ? T.names[i] : 'Prize shelf'),
+          h('i', { class: 'cw-dot' }),
+          h('span', null, T.names[i]),
           cnt);
-        return h('div', { class: 'cw-bay' + (teams ? ' tm' : ' cls'), style: '--sc:' + col },
+        return h('div', { class: 'cw-bay tm', style: '--sc:' + col },
           head,
           h('div', { class: 'cw-bay-well', style: 'background-image:url(' + CW_ART.shelf + ')' }, hint, items));
       });
-      st.rack = h('div', { class: 'cw-rack' + (teams ? ' tm n' + T.n : ' cls') }, ...st.bays);
+      st.rack = teams ? h('div', { class: 'cw-rack tm n' + T.n }, ...st.bays) : null;
 
       st.win = h('div', { class: 'cw-win' });
       st.show = h('div', { class: 'cw-show' });
       const bgLayer = h('div', { class: 'cw-bg-pic', style: 'background-image:url(' + CW_ART.arcade + ')' });
 
-      st.area = h('div', { class: 'bc-area cw-area' }, st.top, st.rack, st.win, st.show);
+      st.area = teams ? h('div', { class: 'bc-area cw-area' }, st.top, st.rack, st.win, st.show)
+        : h('div', { class: 'bc-area cw-area cw-sides' }, st.bays[0], st.top, st.bays[1], st.win, st.show);
       st.fx = makeParticles(st.area);
       st.btns = h('div', { class: 'wc-btns cw-btns' });
       st.set = (...b) => { st.btns.innerHTML = ''; st.btns.append(...b.filter(Boolean)); };
