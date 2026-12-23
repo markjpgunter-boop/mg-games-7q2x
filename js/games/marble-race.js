@@ -19,7 +19,7 @@ Games.register((() => {
   const LOOK = { bed: { peg: 'button', bump: 'beachball', hub: 'wheel', arm: ['#4aa3e8', '#a6d8ff'] }, garden: { peg: 'daisy', bump: 'sunflower', hub: 'wheel', arm: ['#b9773a', '#e3ad6d'] }, fair: { peg: 'bulb', bump: 'drum', hub: 'mint', arm: ['#ffd23f', '#fff0a8'] } };
   const music = () => (st.mode === 'race' || st.mode === 'end' ? 'full' : 'soft');
   /** Lily. She never talks over herself unless it matters (must). */
-  function line(t, must) { if (!O.sound || (st.talk && !must)) return; const my = st.talk = {}; RaceAudio.mix('low'); ChunkVoice.say('narrator', t).then(() => { if (st && st.talk === my) { st.talk = null; RaceAudio.mix(music()); } }); }
+  function line(t, must) { if (!O.sound || (st.talk && !must)) return; const my = st.talk = {}; RaceAudio.mix('low'); ChunkVoice.say('racer', t).then(() => { if (st && st.talk === my) { st.talk = null; RaceAudio.mix(music()); } }); }
 
   /* ----- camera ----- */
   function layout() {

@@ -15,7 +15,9 @@ const SR_THEMES = {
 
 /* ---------- 12l2. SPEED RACE ---------- */
 /* A picture races across the track, too fast to see. The class asks "Is it a … or a …?"
-   Each replay is slower and at a different height. Show reveals it; with teams, the
+   Each replay is slower. How it runs (24 Dec 2026): 'brake' (default) = big, always at the same height,
+   three start lights, brakes in the middle and stops for a moment (longer each replay); 'big' = the same
+   without the stop; 'old' = the small picture at a different height each replay. Show reveals it; with teams, the
    teacher gives points (3/2/1 by number of replays, or 1 each time). */
 Games.register((() => {
   let c = null, st = null, T = null;
@@ -25,8 +27,12 @@ Games.register((() => {
   const xmas = () => c && c.g.theme === 'xmas';
   const winter = () => c && c.g.theme === 'winter';
   const ride = () => c && SR_THEMES[c.g.theme] && SR_THEMES[c.g.theme].ride ? SR_THEMES[c.g.theme] : null;   // farm, space, ocean
+  const old = () => c.g.run === 'old', brake = () => !old() && c.g.run !== 'big';
+  const BIG = { xmas: .72, winter: .75, farm: .7, space: .9, ocean: .66 };   // how big the ride is, as a share of the track's height (see .sr-big in the CSS)
   function layout() {
-    if (!st) return; const s = Math.floor(st.track.clientHeight * 0.45);
+    if (!st) return; const H = st.track.clientHeight, W = st.track.clientWidth;
+    let s = Math.floor(H * (old() ? 0.45 : BIG[c.g.theme] || 0.84));
+    if (!old()) s = Math.min(s, Math.floor(W * 0.8 / (ride() ? ride().w : c.g.theme === 'plain' ? 1 : 1.6)));
     if (xmas()) { st.runner.style.width = Math.round(s * 1.6) + 'px'; st.runner.style.height = Math.round(s * 1.35) + 'px'; }   // picture riding in the sleigh
     else if (ride()) { const R = ride(); st.runner.style.width = Math.round(s * R.w) + 'px'; st.runner.style.height = Math.round(s * R.h) + 'px'; }   // picture in the trailer / rocket window / boat
     else if (winter()) { st.runner.style.width = Math.round(s * 1.5) + 'px'; st.runner.style.height = Math.round(s * 1.3) + 'px'; }   // picture riding on the sledge
@@ -40,12 +46,30 @@ Games.register((() => {
     if (!xmas()) return st.runner.append(pic(it, 'pfill sr-pic'));
     st.runner.append(h('div', { class: 'sr-ride' }, pic(it, 'pfill sr-pic')), h('img', { class: 'sr-carrier', src: SR_THEMES.xmas.carrier, alt: '' }));
   }
-  function stopFly() { if (st && st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; } }
+  function stopFly() { if (!st) return; if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; } clearTimeout(st.cue); st.lights.classList.remove('on'); }
+  /** Three start lights on the side the picture comes from, then it goes. */
+  function ready(go) {
+    if (old()) return go();
+    stopFly(); st.runner.style.visibility = 'hidden'; st.lights.classList.add('on');
+    const L = [...st.lights.children]; let k = 0;
+    const tick = () => {
+      if (!st) return;
+      if (k === 3) { st.lights.classList.remove('on'); return go(); }
+      L.forEach((el, i) => el.classList.toggle('lit', i === k)); c.sfx('softtick'); k++; st.cue = setTimeout(tick, 330);
+    };
+    tick();
+  }
+  /** Where it is (0 to 1) after t ms. Braking: in fast, slow down to a stop in the middle, then off again. */
+  function runPlan(ms) {
+    if (!brake()) return { total: ms, at: t => Math.min(1, t / ms) };
+    const move = Math.max(180, Math.min(900, ms * 0.45)), hold = Math.round(ms * 0.3);
+    return { total: move * 2 + hold, stop: move, at: t => t < move ? 0.5 * (1 - Math.pow(1 - t / move, 2)) : t < move + hold ? 0.5 : Math.min(1, 0.5 + 0.5 * Math.pow((t - move - hold) / move, 2)) };
+  }
   function setBtns(...b) { st.btns.innerHTML = ''; st.btns.append(...b); }
   function playBtns() {
     const r = st.cur.replays;
-    setBtns(h('button', { class: 'g-btn', onclick: again }, '🔁 Again, slower' + (T && c.g.points !== 'flat' ? ' (' + ptxt(pts(r + 1)) + ')' : '')),
-      h('button', { class: 'g-btn pri', onclick: reveal }, '👀 Show'));
+    setBtns(h('button', { class: 'g-btn', onclick: again }, 'Again, slower' + (T && c.g.points !== 'flat' ? ' (' + ptxt(pts(r + 1)) + ')' : '')),
+      h('button', { class: 'g-btn pri', onclick: reveal }, 'Show'));
   }
   function fly(ms, randomY) {
     stopFly(); layout();
@@ -53,15 +77,17 @@ Games.register((() => {
     const x0 = -sz - 20, x1 = W + 20, span = Math.max(0, H - st.runner.offsetHeight);
     let y = span / 2;
     if (randomY && span > 10) { y = Math.random() * span; for (let k = 0; k < 8 && st.lastY != null && Math.abs(y - st.lastY) < span * 0.28; k++) y = Math.random() * span; }
-    if (c.g.theme === 'ocean' || c.g.theme === 'farm') y = span * (0.55 + (randomY ? Math.random() * 0.45 : 0.3));   // on the water / road
+    if (!old()) y = c.g.theme === 'plain' || c.g.theme === 'space' ? span / 2 : span * 0.85;   // always the same place, so the eyes know where to look
+    else if (c.g.theme === 'ocean' || c.g.theme === 'farm') y = span * (0.55 + (randomY ? Math.random() * 0.45 : 0.3));   // on the water / road
     st.lastY = y;
     st.runner.style.transform = 'translate3d(' + Math.round(x0) + 'px,' + Math.round(y) + 'px,0)';
     st.runner.style.visibility = 'visible'; c.sfx('place');
     if (xmas()) { if (c.g.music !== 'off') XmasMusic.start(); XmasMusic.jingle(); }
-    const t0 = performance.now();
+    const t0 = performance.now(), plan = runPlan(ms); let stopped = false;
     const step = now => {
       if (!st) return;
-      const p = Math.min(1, (now - t0) / ms);
+      const t = Math.max(0, now - t0), p = t >= plan.total ? 1 : plan.at(t);
+      if (plan.stop && !stopped && t >= plan.stop) { stopped = true; c.sfx('reelstop'); }
       st.runner.style.transform = 'translate3d(' + Math.round(x0 + (x1 - x0) * p) + 'px,' + Math.round(y) + 'px,0)';   // whole pixels: sharper on the iPad
       if (p < 1) { st.raf = requestAnimationFrame(step); return; }
       st.raf = 0; st.runner.style.visibility = 'hidden';
@@ -81,13 +107,13 @@ Games.register((() => {
     st.choices.replaceChildren(h('span', { class: 'sr-c' }, words[0]), h('span', { class: 'sr-or' }, 'or'), h('span', { class: 'sr-c' }, words[1]));
     st.msg.textContent = 'Ready… watch!' + (T ? ' (' + ptxt(pts(0)) + ')' : '');
     playBtns();
-    c.later(() => { if (st && !st.revealed && st.cur.it === it) fly(dur(0), false); }, 700);
+    c.later(() => { if (st && !st.revealed && st.cur.it === it && !st.cur.replays) ready(() => fly(dur(0), false)); }, old() ? 700 : 300);
   }
   function again() {
     if (!st || st.revealed) return;
     st.cur.replays++; playBtns();
     st.msg.textContent = 'Slower…' + (T ? ' (' + ptxt(pts(st.cur.replays)) + ')' : '');
-    fly(dur(st.cur.replays), true);
+    const ms = dur(st.cur.replays); ready(() => fly(ms, true));
   }
   function reveal() {
     if (!st || st.revealed) return;
@@ -109,11 +135,12 @@ Games.register((() => {
     blurb: 'A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.',
     options: [
       { key: 'start', label: 'First run', choices: [[400, 'Very fast'], [700, 'Fast'], [1000, 'Normal']], def: 400 },
+      { key: 'run', label: 'How it runs', choices: [['brake', 'Big, stops in the middle'], ['big', 'Big, no stop'], ['old', 'Small (as before)']], def: 'brake' },
       { key: 'slow', label: 'Replays', choices: [['double', 'Much slower'], ['gentle', 'A bit slower']], def: 'double' },
       { key: 'choices', label: 'Two words', choices: [['on', 'Show'], ['off', 'Hide']], def: 'on' },
       { key: 'teams', label: 'Teams', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
       { key: 'points', label: 'Points', choices: [['scaled', '3 · 2 · 1'], ['flat', '1 each time']], def: 'scaled' },
-      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas 🎄'], ['winter', 'Winter ⛄'], ['farm', 'Farm'], ['space', 'Space'], ['ocean', 'Ocean']], def: 'plain' },
+      { key: 'theme', label: 'Theme', choices: [['plain', 'Plain'], ['xmas', 'Christmas'], ['winter', 'Winter'], ['farm', 'Farm'], ['space', 'Space'], ['ocean', 'Ocean']], def: 'plain' },
       { key: 'music', label: 'Christmas music', choices: [['on', 'On'], ['off', 'Off']], def: 'on' }
     ],
     init(ctx) {
@@ -122,7 +149,8 @@ Games.register((() => {
       st.msg = h('div', { class: 'mm-msg' });
       st.runner = h('div', { class: 'sr-run' });
       st.reveal = h('div', { class: 'sr-reveal' });
-      st.track = h('div', { class: 'sr-track' }, st.runner, st.reveal);
+      st.lights = h('div', { class: 'sr-lights', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+      st.track = h('div', { class: 'sr-track' + (old() ? '' : ' sr-big') }, st.runner, st.lights, st.reveal);
       st.choices = h('div', { class: 'sr-choices' });
       if (c.g.choices === 'off') st.choices.hidden = true;
       st.btns = h('div', { class: 'wc-btns' });
@@ -136,6 +164,6 @@ Games.register((() => {
       c.onResize(layout); layout();
     },
     start() { if (xmas() && c.g.music !== 'off') XmasMusic.start(); next(); },
-    destroy() { XmasMusic.stop(); if (st && st.raf) cancelAnimationFrame(st.raf); c = null; st = null; T = null; }
+    destroy() { XmasMusic.stop(); stopFly(); c = null; st = null; T = null; }
   };
 })());

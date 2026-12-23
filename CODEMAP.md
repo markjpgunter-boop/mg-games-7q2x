@@ -210,7 +210,7 @@ A pack-only change (word sets) needs no BUILD: bump the pack's `version` in `pac
 | `js/games/quick-flash.js` | Quick flash |
 | `js/games/presentation-magic.js` | Presentation (scenic character progress bar `PM_BAR_THEMES`, option `bar`: Auto/Monkey/Santa/Hamster/Train/Off; tap badge/goal to switch live, milestone dots, swipe reactions, halfway spin + pop on 6+ words, steam puffs/snow, cheering trio + fireworks + `PmThemeSfx` finish sound on All done!), Magic cards |
 | `js/games/christmas-music.js` | Christmas music (Web Audio, `XmasMusic`) |
-| `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds) |
+| `js/games/speed-race.js` | Speed race (+ `SR_THEMES` backgrounds). Option `run` (24 Dec 2026): `brake` (default: big picture, start lights, stops in the middle), `big` (no stop), `old` (small, as before) |
 | `js/games/memory-pairs.js` | Memory pairs |
 | `js/games/peek-a-boo.js` | Stop the squares, id `peek` (was Peek-a-boo door; Magic Theatre upgrade 22 Dec 2026): patterned jewel-tone mosaic tiles dissolve into pixel sparkles on `Stop!`, brass marquee frame, Gemini theatre stage backdrop (`pics/peek/stage-bg.webp`) + 4 transparent Gemini magician poses (`pics/peek/mag-{wait,zap,peek,cheer}.webp`), `SqAudio` music + recorded SFX (`Music` On/Off behind More options), Curtain Call gallery finale (~14 s + fireworks); also exports shared `bigCard`, `shell`, `gbtn`. Moving pictures: `SQ_MOVING` maps a still in `pics/words/` to a looping WebP in `pics/moving/` (Mouse in the Barn, 22 Dec 2026) |
 | `js/games/mystery-box.js` | Mystery box; option Play = Keep or give (teams, 9 Dec 2026): say the word → a box worth +1…+5, 0 or −1/−2; keep it or give it to another team, then it opens) |

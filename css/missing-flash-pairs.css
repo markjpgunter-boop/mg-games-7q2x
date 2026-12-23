@@ -58,6 +58,15 @@
 .sr-ride.sr-deck{left:6%;top:auto;bottom:29%;width:38%;height:40%}
 .sr-track.sr-space{background-position:center}
 .sr-ride.sr-sled{left:17%;top:auto;bottom:31%;width:52%;height:58%}
+/* Speed race, big picture (24 Dec 2026): start lights, and rides with a bigger picture on them */
+.sr-lights{position:absolute;left:2.5%;top:50%;transform:translateY(-50%);z-index:3;display:none;flex-direction:column;gap:calc(var(--su)*.2);padding:calc(var(--su)*.22);background:#1b2a4e;border-radius:var(--r)}
+.sr-lights.on{display:flex}
+.sr-lights i{width:calc(var(--su)*1.1);height:calc(var(--su)*1.1);border-radius:50%;background:#44527a}
+.sr-lights i.lit:nth-child(1){background:#ef4444}
+.sr-lights i.lit:nth-child(2){background:#fbbf24}
+.sr-lights i.lit:nth-child(3){background:#22c55e}
+.sr-big .sr-ride.sr-deck{left:0;width:53%;height:60%}
+.sr-big .sr-ride.sr-trailer{left:0;width:42%;height:78%}
 .mp-card{position:relative;width:var(--cs);height:var(--cs);border:0;padding:0;background:transparent;-webkit-perspective:800px;perspective:800px;touch-action:manipulation}
 .mp-in{position:absolute;top:0;left:0;right:0;bottom:0;transition:transform .35s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .mp-card.up .mp-in{transform:rotateY(180deg)}
