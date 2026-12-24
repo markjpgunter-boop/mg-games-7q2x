@@ -151,33 +151,40 @@ const PDG = (() => {
     return h('button', { type: 'button', class: 'pdg-tile pdg-w pdg-wv pdg-b' + (no ? ' off' : ''), style: 'border-radius:' + R[i % 6] + ';--c:' + (no ? 'transparent' : look(id)[0]), 'data-game': id, onclick: () => pick(id) },
       h('span', { class: 'pdg-tile-pic' }, no ? h('span', { class: 'pdg-no' }, no) : gamePic(id)), h('span', { class: 'pdg-tile-t' }, g.name));
   }
-  /* ---------- the magnifier (Mark, 24 Dec: "like a ball magnifier"): with a mouse, a round lens goes along with it ----------
-     The game under the mouse is biggest, the ones around it are a little bigger too, less and less towards the edge of the lens, and they make room.
-     Everything follows the mouse from frame to frame, so nothing pops up. No effect with a finger (the iPad). */
-  { const M = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, raf: 0, last: 0, cards: [], root: null };
+  /* ---------- the magnifier (Mark, 24 Dec: "like a ball magnifier", and the games may not cover each other) ----------
+     The "Cartesian fisheye" (Sarkar and Brown, 1992; well known from Mike Bostock's page bost.ocks.org/mike/fisheye), written new for these cards.
+     Every column and every row is stretched near the mouse and squeezed a little towards the edges, as under a glass ball. Order and edges stay, so a
+     game always keeps a place of its own: nothing overlaps, nothing is cut off, and the point under the mouse stays where it is.
+     STRONG = how much it bulges, for the small cards and for the big ones. No effect with a finger (the iPad). */
+  { const STRONG = { small: .68, big: .4 }, HEAD = 74, M = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, raf: 0, last: 0, cards: [], heads: [], root: null };   // HEAD = the creature that looks over a big card
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    /** Where every card is without the lens. */
+    const spot = e => { let x = 0, y = 0; for (let p = e; p && p !== stage; p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; } return { e, l: x, t: y, r: x + e.offsetWidth, b: y + e.offsetHeight }; };   // where it is without the lens, before scrolling
     function measure() {
-      M.root = stage.firstElementChild; M.cards = [...stage.querySelectorAll('[data-game]')].map(e => { let x = 0, y = 0; for (let p = e; p && p !== stage; p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; } return { e, w: e.offsetWidth, h: e.offsetHeight, x: x + e.offsetWidth / 2, y: y + e.offsetHeight / 2, big: false }; });
-      const box = M.cards.length && M.cards[0].e.closest('.pdg-scroll'); M.box = box || null; M.head = M.cards.length && M.cards[0].e.classList.contains('pdg-g') ? 74 : 8;
-      let l = 0, t = 0; for (let p = box; p && p !== stage; p = p.offsetParent) { l += p.offsetLeft; t += p.offsetTop; } M.view = box ? [l, t, l + box.clientWidth, t + box.clientHeight] : [0, 0, stage.offsetWidth, stage.offsetHeight];
+      M.root = stage.firstElementChild; const all = [...stage.querySelectorAll('[data-game]')]; M.cards = all.map(spot); M.heads = []; if (!all.length) return;
+      M.scroll = all[0].closest('.pdg-scroll'); M.big = all[0].classList.contains('pdg-g'); const list = M.scroll && M.scroll.classList.contains('pdg-every'), area = spot(list ? M.scroll : all[0].parentNode);
+      M.fixed = !!list; M.home = !list && !!M.scroll;
+      M.area = M.home ? { l: area.l - 28, r: area.r + 28, t: area.t - HEAD - 22, b: area.b + 26 } : { l: area.l + 4, r: area.r - 4, t: area.t, b: area.b };   // the list: what you see of it; else the block with the big cards
+      if (list) M.heads = [...M.scroll.querySelectorAll('.pdg-every-h')].map(spot);
+      const g = getComputedStyle(all[0].parentNode); M.gx = parseFloat(g.columnGap) / 2; M.gy = (M.big ? 8 : parseFloat(g.rowGap)) / 2; M.end = Math.max(...M.cards.map(c => c.b));
     }
+    /** One direction: stretched around p, squeezed towards lo and hi; p, lo and hi stay in place. */
+    const fish = (p, lo, hi, k) => v => { const m = v < p ? p - lo : hi - p, d = Math.abs(v - p); return v <= lo || v >= hi || m <= 0 ? v : p + (v < p ? -1 : 1) * m * (k + 1) * d / (k * d + m); };
     function frame(now) {
       M.raf = 0; const dt = Math.min(.05, (now - M.last) / 1000 || .016); M.last = now; if (M.root !== stage.firstElementChild || !M.cards.length || !M.cards[0].e.isConnected) measure(); if (!M.cards.length) { M.k = 0; return; }
-      const sc = M.box ? M.box.scrollTop : 0, W = M.cards[0].w, [L, T, R, B] = M.view, near = M.on && !panel && M.cards.some(c => Math.abs(M.tx - c.x) < c.w / 2 + 34 && Math.abs(M.ty + sc - c.y) < c.h / 2 + 34);
-      if (M.k < .02) { M.x = M.tx; M.y = M.ty; } const q = still.matches ? 1 : 1 - Math.exp(-dt * 16); M.x += (M.tx - M.x) * q; M.y += (M.ty - M.y) * q; M.k += ((near ? 1 : 0) - M.k) * (still.matches ? 1 : 1 - Math.exp(-dt * 10));
-      const rest = !near && M.k < .004; if (rest) M.k = 0;
-      const top = clamp(350 / W, 1.18, 2.1), rad = W * 1.75, room = W * 3;   // how much bigger, how wide the lens is, and how far away the others still make room
+      const sc = M.scroll ? M.scroll.scrollTop : 0, off = M.fixed ? 0 : sc, A = { l: M.area.l, r: M.area.r, t: M.area.t - off, b: M.area.b - off };
+      const near = M.on && !panel && M.tx > A.l && M.tx < A.r && M.ty > A.t && M.ty < Math.min(A.b, M.end - sc + 40);
+      if (M.k < .02) { M.x = M.tx; M.y = M.ty; } const slow = v => still.matches ? 1 : 1 - Math.exp(-dt * v), goal = near ? 1 : 0;
+      if (near) { M.x += (M.tx - M.x) * slow(18); M.y += (M.ty - M.y) * slow(18); } M.k += (goal - M.k) * slow(9); if (!near && M.k < .004) M.k = 0;
+      const px0 = clamp(M.x, A.l, A.r), py0 = clamp(M.y, A.t, A.b), k = (M.big ? STRONG.big : STRONG.small) * M.k, X = fish(px0, A.l, A.r, k), Y = fish(py0, A.t, A.b, k), head = M.big ? HEAD : 0;
+      if (!M.k) { M.cards.concat(M.heads).forEach(c => { c.e.style.transform = c.e.style.transformOrigin = ''; }); M.heads.forEach(c => c.e.style.removeProperty('--hz')); return; }
       M.cards.forEach(c => {
-        const dx = c.x - M.x, dy = c.y - sc - M.y, n = Math.hypot(dx, dy) || 1, d = Math.min(1, n / rad), p = n / room;
-        if (p >= 1 || rest) { if (c.big) { c.big = false; c.e.style.transform = c.e.style.zIndex = ''; } return; }
-        const f = Math.pow(Math.cos(d * Math.PI / 2), 2) * M.k, z = 1 + (top - 1) * f, out = W * .42 * (top - 1) * Math.sin(p * Math.PI) * M.k;
-        // nobody is pushed or cut off at the edge of the screen; a card that was scrolled half out of sight stays as far out as it was
-        const y0 = c.y - sc, a = c.w * z / 2 + 12, b = c.h * z / 2 + 10, lo = T + b + M.head * z * .9 - Math.max(0, T + 10 + M.head * .9 + c.h / 2 - y0), hi = B - b + Math.max(0, y0 + c.h / 2 + 10 - B);
-        const x = clamp(c.x + dx / n * out, L + a, Math.max(L + a, R - a)) - c.x, y = clamp(y0 + dy / n * out * .9, lo, Math.max(lo, hi)) - y0;
-        c.big = true; c.e.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + z.toFixed(4) + ')'; c.e.style.zIndex = 2 + Math.round(f * 100);
+        const x0 = c.l - M.gx, x1 = c.r + M.gx, y0 = c.t - sc - head - M.gy, y1 = c.b - sc + M.gy, a = X(x0), b = X(x1), u = Y(y0), v = Y(y1), z = Math.min((b - a) / (x1 - x0), (v - u) / (y1 - y0));
+        // the card fills its place as far as its shape allows, and leans towards the mouse with what is left over
+        const left = a + clamp((px0 - a) / (b - a), 0, 1) * (b - a - (x1 - x0) * z) + M.gx * z, top = u + clamp((py0 - u) / (v - u), 0, 1) * (v - u - (y1 - y0) * z) + (M.gy + head) * z;
+        c.e.style.transformOrigin = '0 0'; c.e.style.transform = 'translate(' + (left - c.l).toFixed(2) + 'px,' + (top - c.t + sc).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')';
       });
-      if (!rest && (Math.abs(M.tx - M.x) + Math.abs(M.ty - M.y) > .15 || Math.abs((near ? 1 : 0) - M.k) > .002)) go1();
+      M.heads.forEach(c => { const t = c.t - sc - 12, b = c.b - sc; c.e.style.transform = 'translateY(' + (Y(b) - b).toFixed(2) + 'px)'; c.e.style.setProperty('--hz', Math.min(1, (Y(b) - Y(t)) / (b - t)).toFixed(4)); });
+      if (Math.abs(M.tx - M.x) + Math.abs(M.ty - M.y) > .1 && near || Math.abs(goal - M.k) > .001) go1();
     }
     const go1 = () => { if (!M.raf) { if (performance.now() - M.last > 100) M.last = performance.now() - 16; M.raf = requestAnimationFrame(frame); } };
     stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') { M.on = false; go1(); return; } const b = stage.getBoundingClientRect(), s = b.width / stage.offsetWidth; M.tx = (e.clientX - b.left) / s; M.ty = (e.clientY - b.top) / s; M.on = true; go1(); });
