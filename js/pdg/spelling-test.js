@@ -1,7 +1,7 @@
 'use strict';
 /* ===================== SPELLING TEST, new look (24 Dec 2026) =====================
-   Go wants to get across the river to Ding. Every right letter becomes a stepping stone, and he hops onto it. The last
-   letter: one big leap to the other side, Ding rings, and a new friend joins the line. A wrong letter: the stone sinks
+   Go wants to get across the river to Ding. Every right letter becomes a stepping stone, and he hops onto it. The river is
+   always exactly as wide as the word (Mark), so the last letter reaches the other side: one big leap, Ding rings, and a new friend joins the line. A wrong letter: the stone sinks
    for a moment and Go wobbles. Help! (or three wrong letters in a row) = Pop spits out the next letter.
    Same id, options and points as js/games/spelling.js, which the normal page and the homework links still use. */
 PdgShow.remake('spell', old => {
@@ -9,10 +9,13 @@ PdgShow.remake('spell', old => {
   const flash = (e, cls, ms) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms || 480); };
 
   /* ---------- where everything stands ---------- */
-  /** The word in rows of stones of this size; null = a word is too long for one row. */
+  const wOf = s => s.space ? .45 : s.fixed ? .5 : 1.1, sum = a => a.reduce((n, s) => n + wOf(s), 0);
+  /** The word in rows of stones of this size, the rows about as long as each other; null = a word is too long for one row. wide = the longest row. */
   function rowsOf(q, t, RW) {
-    const rows = [[]]; let w = 0; const len = a => a.reduce((n, s) => n + (s.space ? .45 : s.fixed ? .5 : 1.1) * t, 0), words = []; let cur = []; q.slots.forEach(s => { cur.push(s); if (s.space) { words.push(cur); cur = []; } }); words.push(cur);
-    for (const k of words) { const l = len(k); if (len(k.filter(s => !s.space)) > RW) return null; if (w && w + len(k.filter(s => !s.space)) > RW) { rows.push([]); w = 0; } rows[rows.length - 1].push(...k); w += l; } return rows;
+    const words = [[]]; q.slots.forEach(s => { if (s.space) words.push([]); else words[words.length - 1].push(s); }); const len = words.map(w => sum(w) * t), of = (a, b) => len.slice(a, b).reduce((x, y) => x + y, 0) + (b - a - 1) * .45 * t; if (Math.max(...len) > RW) return null;
+    let r = 1, w = 0; len.forEach(l => { if (w && w + .45 * t + l > RW) { r++; w = 0; } w += (w ? .45 * t : 0) + l; });
+    let best = null; const go = (i, left, cuts) => { if (left === 1) { const all = [...cuts, [i, len.length]], m = Math.max(...all.map(([a, b]) => of(a, b))); if (!best || m < best.wide) best = { wide: m, cuts: all }; return; } for (let k = i + 1; k <= len.length - left + 1; k++) go(k, left - 1, [...cuts, [i, k]]); }; go(0, r, []);
+    return { wide: best.wide, rows: best.cuts.map(([a, b]) => ({ words: words.slice(a, b), wide: of(a, b) })) };
   }
   function layout() {
     const q = st && st.cur, { W, H, su: u } = c.size(), flat = H < u * 9.6, bw = clamp(W * .25, u * 4.1, u * 4.8), kw = W - bw - u * 1.5; st.u = u;
@@ -21,14 +24,15 @@ PdgShow.remake('spell', old => {
     [...st.keys.children].forEach(b => { b.style.setProperty('--k', (u / 74 * .34).toFixed(3)); b.style.setProperty('--r', (u / 74 * .45).toFixed(3)); });
     const bh = Math.min(u * 1.95, kh); st.help.style.cssText = '--c:#6BA2FF;left:' + px(W - bw - u * .45) + ';top:' + px(H - u * .42 - bh) + ';width:' + px(bw) + ';height:' + px(bh);
     if (!q) return; const n = q.slots.length, dh0 = u * 2.1, bankL = u * 1.6, bankR = u * 3.75, RW = W - bankL - bankR - u * .4, long = n > 15; let P = null;
-    for (let least = u * (long ? 2.3 : flat ? 2.5 : 2.7); !P && least > u * .5; least -= u * .4) for (let t = u * 1.5; t > u * .3 && !P; t -= u * .03) { const rows = rowsOf(q, t, RW); if (!rows) continue; const g = clamp(t * 1.05, u * (rows.length > 1 ? .8 : 1.3), u * 1.7), hh = rows.length * (g + t * 1.22); if (hh <= ky - u * .75 - least) P = { t, rows, g, hh }; } if (!P) return;
+    for (let least = u * (long ? 2.3 : flat ? 2.5 : 2.7); !P && least > u * .5; least -= u * .4) for (let t = u * 1.5; t > u * .3 && !P; t -= u * .03) { const R = rowsOf(q, t, RW); if (!R) continue; const n = R.rows.length, g = clamp(t * 1.05, u * (n > 1 ? .8 : 1.3), u * 1.7), hh = n * (g + t * 1.22); if (hh <= ky - u * .75 - least) P = { t, rows: R.rows, wide: R.wide, g, hh }; } if (!P) return;
     const t = q.t = P.t, top = Math.min(ky - u * .55 - P.hh - u * .2, u * 4.2), ask = st.ask; ask.at(u * .45, u * .3, W - u * .9, top - u * .1, u); q.g = P.g;
-    const y0 = ky - u * .35 - P.hh, bot = i => y0 + (i + 1) * (P.g + t * 1.22), sy = i => bot(i) - t * 1.22; q.one = P.rows.length === 1;
-    P.rows.forEach((row, i) => { let x = bankL + u * .2; row.forEach(s => { const w = (s.space ? .45 : s.fixed ? .5 : 1.1) * t; Object.assign(s, { x, y: sy(i), row: i, w: s.fixed ? w : t }); x += w; }); q.wide = x - t * .1 - bankL - u * .2; });
-    const shift = q.done && q.one ? (RW - q.wide) / 2 : 0; q.shift = (RW - q.wide) / 2; q.slots.forEach(s => { if (s.space) return; s.el.style.setProperty('--t', px(t)); s.el.style.setProperty('--k', (t / 74 * .34).toFixed(3)); s.el.style.setProperty('--r', (t / 74 * .5).toFixed(3)); Object.assign(s.el.style, { left: px(s.x + shift), top: px(s.y), width: px(s.w), height: px(t) }); });
+    const y0 = ky - u * .35 - P.hh, bot = i => y0 + (i + 1) * (P.g + t * 1.22), sy = i => bot(i) - t * 1.22;
+    const river0 = P.wide - t * .1 + u * .44, xl = clamp((W - river0) / 2, bankL, W - bankR - river0), xr = xl + river0;   // as wide as the word, in the middle if it can be
+    P.rows.forEach((row, i) => { const more = P.wide - row.wide, k = row.words.length - 1; let x = xl + u * .22 + (k ? 0 : more / 2); row.words.forEach(w => { w.forEach(s => { Object.assign(s, { x, y: sy(i), row: i, w: s.fixed ? wOf(s) * t : t }); x += wOf(s) * t; }); x += .45 * t + (k ? more / k : 0); }); });
+    q.slots.forEach(s => { if (s.space) return; s.el.style.setProperty('--t', px(t)); s.el.style.setProperty('--k', (t / 74 * .34).toFixed(3)); s.el.style.setProperty('--r', (t / 74 * .5).toFixed(3)); Object.assign(s.el.style, { left: px(s.x), top: px(s.y), width: px(s.w), height: px(t) }); });
     // the two banks and the water between them
-    const last = P.rows.length - 1, yl = sy(0), yr = yl; river(W, P.rows.map((_, i) => ({ y: sy(i) + t * .5, b: i < last ? sy(i) + t * 1.1 : bot(i) })), bankL, W - bankR, yl, yr, bot(last), u);
-    const dh = Math.min(dh0, yr - u * 1.35), h = P.g * .98; q.gh = h; q.start = { x: bankL * .5, y: yl + u * .04, h }; q.end = { x: W - bankR + u * .74, y: yr + u * .04, h: clamp(h, u * 1.3, u * 1.6) }; Object.assign(st.ding.style, { left: px(W - u * .12 - dh * 1.06), top: px(yr - dh * .98), height: px(dh) });
+    const last = P.rows.length - 1, yl = sy(0), yr = yl; river(W, P.rows.map((_, i) => ({ y: sy(i) + t * .5, b: i < last ? sy(i) + t * 1.1 : bot(i) })), xl, xr, yl, yr, bot(last), u);
+    const dh = Math.min(dh0, yr - u * 1.35), h = P.g * .98; q.gh = h; q.start = { x: xl - u * .8, y: yl + u * .04, h }; q.end = { x: xr + u * .74, y: yr + u * .04, h: clamp(h, u * 1.3, u * 1.6) }; Object.assign(st.ding.style, { left: px(xr + u * 1.42), top: px(yr - dh * .98), height: px(dh) });
     const at = q.at === -1 ? q.start : q.over ? q.end : spot(q, q.at); if (st.go.mode !== 'leap') st.go.home = Object.assign({}, at); else Object.assign(st.go.home, at);
   }
   const spot = (q, i) => { const s = q.slots[i]; return { x: s.x + s.w / 2, y: s.y + q.t * .03, h: q.gh }; };   // Go stands on this stone
@@ -45,7 +49,7 @@ PdgShow.remake('spell', old => {
   function hop() {
     const q = st && st.cur; if (!q || q.hopping) return; let i = q.at + 1; while (i < q.pos && q.slots[i].fixed) i++;
     if (i < q.pos) { const far = q.at >= 0 && q.slots[i].row !== q.slots[q.at].row, behind = q.pos - i > 1; q.hopping = true; return st.go.leap(spot(q, i), far ? .42 : behind ? .15 : .27, st.u * (far ? .9 : .55), () => { if (!st || q !== st.cur) return; q.hopping = false; q.at = i; hop(); }); }
-    if (q.solved && !q.over) { q.over = true; q.hopping = true; S.fx('zip'); const slide = q.one && q.shift; st.go.leap(q.end, .72, st.u * 1.5, () => { if (st && q === st.cur) arrive(q); }, 1); if (slide) { q.done = true; q.slots.forEach(s => { if (!s.space) s.el.style.left = px(s.x + q.shift); }); } }
+    if (q.solved && !q.over) { q.over = true; q.hopping = true; S.fx('zip'); st.go.leap(q.end, .72, st.u * 1.5, () => { if (st && q === st.cur) arrive(q); }, 1); }
   }
   function arrive(q) {
     q.hopping = false; S.bell(.2); st.ding.classList.remove('ring'); void st.ding.offsetWidth; st.ding.classList.add('ring'); S.friend(st.ding); st.go.stop();
