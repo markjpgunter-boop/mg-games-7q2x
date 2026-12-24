@@ -3,10 +3,10 @@
    A real crane machine: a sign, a glass box, and a front panel with three lights, a joystick, the big buttons and the prize door. It plays as before:
    1. The crane lowers three pictures. The class says the word: Right = one more light (grip 1, 2, 3), Wrong = the crane lets the picture fall.
    2. Go pushes the crane along its rail, the class shouts "Stop! Drop!", the teacher taps Drop! (on the front panel).
-   3. The lights say what the crane can lift: red = small (+1), yellow = medium (+2), green = giant (+3). The numbers are secret (Mark, 24 Dec): none on the creatures or the lights. The creatures it can lift jump when a light comes on.
+   3. The lights say what the crane can lift: red = small, yellow = medium, green = giant. The points (1, 2 or 3) are pure luck and have nothing to do with the size (Mark, 24 Dec). The numbers are secret (Mark, 24 Dec): none on the creatures or the lights. The creatures it can lift jump when a light comes on.
       Strong enough = the prize is always won: it falls down the hole, Pop eats it and pops it out big with a "?", and then the points are shown (REVEAL). Too weak = it slips out, and the missing light blinks.
    The prizes are the creatures. Each one you win stands on the shelves at the edges of the screen, and is a new friend in the top bar and the class photo.
-   No sentences on the screen (Mark, 24 Dec). Same id, options and points as js/games/claw-machine.js, which the normal page still uses.
+   No sentences on the screen (Mark, 24 Dec). Same id and options as js/games/claw-machine.js, which the normal page still uses.
    Drawings: pics/pdg/crane/*.svg, made by tools/draw_crane.py. The machine is MW x MH units; layout() makes it as big as the screen allows. */
 PdgShow.remake('claw', () => {
   let c = null, st = null, T = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', art = n => 'pics/pdg/crane/' + n + '.svg', one = (n, cls) => h('img', { src: art(n), class: cls || '', alt: '', draggable: 'false' });
@@ -134,11 +134,11 @@ PdgShow.remake('claw', () => {
 
   /* ---------- 3. the prize ---------- */
   function prize(p) {
-    if (!st) return; st.pop.chew(false); const t = T ? st.team : 0, pts = p.size * (T ? T.mult || 1 : 1), hh = { 1: 400, 2: 490, 3: 590 }[p.size], [w, h1] = fitIn(p.who, hh * 1.25, hh), k = st.k, img = S.img('cast/' + p.who, 'cm-big'), tag = h('b', { class: 'cm-tag big', style: '--tc:' + (T ? T.cols[t] : COL[p.size]) }, '?'), rays = one('burst', 'cm-rays');
+    if (!st) return; st.pop.chew(false); const t = T ? st.team : 0, val = 1 + rnd(3), pts = val * (T ? T.mult || 1 : 1), hh = { 1: 400, 2: 490, 3: 590 }[p.size], [w, h1] = fitIn(p.who, hh * 1.25, hh), k = st.k, img = S.img('cast/' + p.who, 'cm-big'), tag = h('b', { class: 'cm-tag big', style: '--tc:' + (T ? T.cols[t] : COL[val]) }, '?'), rays = one('burst', 'cm-rays');
     st.win.replaceChildren(rays, img, tag); st.win.className = 'cm-win on'; const y = 452, set = (e, x, y1, ww, h2) => Object.assign(e.style, { left: px((x - ww / 2) * k), top: px((y1 - h2 / 2) * k), width: px(ww * k), height: px(h2 * k) }), r = { 1: 640, 2: 760, 3: 880 }[p.size];
     set(rays, 640, y, r, r); set(img, 640, y, w, h1); set(tag, 640 + r * .36, y + r * .3, 190, 190); tag.style.fontSize = px(92 * k); st.m.classList.add('live'); play(rays, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.08) rotate(6deg)', offset: .75 }, { transform: 'none' }], 480);
-    S.outOfPop(img, st.pop, st.root); c.later(() => { if (!st) return; tag.textContent = '+' + pts; tag.classList.add('show'); S.fx(p.size === 3 ? 'fanfare' : 'jackpot'); if (T) T.add(t, p.size); else c.addScore(p.size); play(img, [{ transform: 'none' }, { transform: 'translateY(-9%) rotate(-7deg)', offset: .25 }, { transform: 'scale(1.05,.93)', offset: .5 }, { transform: 'translateY(-9%) rotate(7deg)', offset: .75 }, { transform: 'none' }], 620); st.toys.forEach((q, i) => c.later(() => hop(q, 2), i * 70)); }, REVEAL);
-    st.won.push(p); c.later(() => shelf(p, img, t), REVEAL + (p.size === 3 ? 1900 : 1500));
+    S.outOfPop(img, st.pop, st.root); c.later(() => { if (!st) return; tag.textContent = '+' + pts; tag.classList.add('show'); S.fx(val === 3 ? 'fanfare' : 'jackpot'); if (T) T.add(t, val); else c.addScore(val); play(img, [{ transform: 'none' }, { transform: 'translateY(-9%) rotate(-7deg)', offset: .25 }, { transform: 'scale(1.05,.93)', offset: .5 }, { transform: 'translateY(-9%) rotate(7deg)', offset: .75 }, { transform: 'none' }], 620); st.toys.forEach((q, i) => c.later(() => hop(q, 2), i * 70)); }, REVEAL);
+    st.won.push(p); c.later(() => shelf(p, img, t), REVEAL + (val === 3 ? 1900 : 1500));
   }
   /** It flies to its place on the shelf, and a friend joins the line in the top bar. */
   function shelf(p, img, t) {
