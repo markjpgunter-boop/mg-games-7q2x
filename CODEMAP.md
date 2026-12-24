@@ -46,13 +46,14 @@ sets) are kept apart, so it never changes the normal page. The games are the sha
 | `new.html` | made from `index.html` by `tools/build_new.py`: never edit it by hand |
 | `js/pdg/keep-apart.js` | keeps this page's choices under `pdg.…` names in the browser's storage |
 | `js/pdg/data.js` | the game groups, each game's colour, creature and short text (a new game: add its id to a group and to `PDG_LOOK`, and its picture as `pics/pdg/games/<id>.webp`) |
-| `js/pdg/screens.js` | the screens (home, choose words, choose a game, start, the class photo), More choices, Surprise me; takes over `Library.show` and `Hub.show` |
+| `js/pdg/screens.js` | the screens (home, choose words, choose a game, start, the class photo), More choices (with the time limit: always "None" when a game is chosen), Surprise me; takes over `Library.show` and `Hub.show` |
 | `css/pdg/shapes.css`, `css/pdg/pdg.css` | the eight wobbly colour shapes; all the styles, inside `.pdg` |
 | `pics/pdg/` | Pop, Ding, Go, logos, the creatures (`cast/`) and what each game looks like (`games/`) |
 | `js/pdg/show.js` | the characters inside the games (`PdgShow`): the line of friends in the top bar, Ding's nod on a right answer (from `ctx.record(item, true)`), their voices, Go who runs (`go()`: `jump`, `dash`), the wheel, Pop with a speech bubble (`host()`), cards flying out of his mouth (`deal()`), the team chips (`teams(T)`), the big buttons |
 | `js/pdg/spin-the-wheel.js`, `memory-pairs.js`, `quick-flash.js`, `image-quiz.js`, `noughts-crosses.js`, `bingo.js` | new-look versions of those six games, for this page only (`PdgShow.remake`). `bingo.js`: `rng`, `card` and `lines` must stay the same as in `js/games/bingo.js`, and its last line must stay last of the new-look games |
 | `css/pdg/games.css` | the top bar, the nod, the new-look games (shared parts, then a block for each game), the class photo |
-| `js/pdg/sounds.js`, `sounds/pdg/fx/` | every sound effect of the test page (ElevenLabs). It replaces `Sfx.play`, so all games get the new sounds and none of the old Web Audio ones. To change one: add the new file under a new name and change its line in `FX` |
+| `js/pdg/sounds.js`, `sounds/pdg/fx/`, `sounds/pdg/music/` | every sound effect of the test page (ElevenLabs). It replaces `Sfx.play`, so all games get the new sounds and none of the old Web Audio ones. To change one: add the new file under a new name and change its line in `FX`. `PdgMusic` = the tunes of Speed race (one for each theme), Claw machine and Pass the parcel (`LOOP` = where they go round) |
+| `tools/pdg_patches.py`, `js/pdg/games/` | small changes inside nine shared games, for this page only: their own old sounds, and **no automatic time limits** (each has a `limit` option, "None" at the start). `build_new.py` makes the copies in `js/pdg/games/` from `js/games/` every time: never edit the copies. A "WARNING pdg_patches.py" line means the game changed and that one change was left out |
 | `sounds/pdg/` | Pop, Ding and Go say their names (the number is the one on Mark's listening page). To change one: a new file name, then `FILE` in `js/pdg/show.js` (`AFTER` = how long the recorded word waits for Pop). Right answers use the soft ding (`FX.ding`), not Ding's voice. `pop-4` is the small pop |
 | `js/pdg/version.json` | the new look's own number, so the normal page isn't offered an update |
 

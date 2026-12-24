@@ -129,7 +129,13 @@ const PDG = (() => {
     const w = validItems(s).slice(0, 3).map(i => norm(i.word));
     return h('span', { class: 'pdg-strip pdg-strip-w' }, w.length && w[0].split(' ').length > 3 ? w[0] : w.join(', ') || 'No words yet');
   }
-  const pick = id => { S.game = id; keep(); go('start'); };
+  /* No time limits by themselves (Mark, 24 Dec). A limit is chosen under "More choices" for the game that is about to start;
+     choosing a game again (here or in the switch menu), or opening the page, takes it off. */
+  const noLimit = () => { if (O.timer !== 'none') { O.timer = 'none'; saveOpts(); } };
+  noLimit(); document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.gsw-g')) noLimit(); }, true);
+  if (!O.bubbles48) { O.bubbles48 = 1; if (O.game.imagequiz) delete O.game.imagequiz.grid; saveOpts(); }   // once: Image quiz starts on 48 bubbles now
+  const LIMITS = [['none', 'None'], [60, '1 min'], [180, '3 min'], [300, '5 min'], [600, '10 min']], limit = () => O.timer === 'down' ? +O.seconds : 'none';
+  const pick = id => { S.game = id; keep(); noLimit(); go('start'); };
   function peek(who, x, up, tall) { const e = img('cast/' + who, 'pdg-peek'); e.style.cssText = 'left:' + x + '%;top:-' + up + 'px;height:' + tall + 'px'; return e; }
   /** A big game card with a creature peeking over it. */
   function bigCard(id, i, text, set) {
@@ -267,13 +273,8 @@ const PDG = (() => {
     }
     return null;
   }
-  /** "How long?": the timer, or the game's own number of rounds or turns when it takes no timer. */
+  /** "How long?": the game's own number of rounds or turns, if it has one. (The time limit is under "More choices".) */
   function long(g, go) {
-    if (!g.noTimer) {
-      const c = [[300, '5 min'], [600, '10 min']], down = O.timer === 'down', sec = +O.seconds;
-      if (down && !c.some(x => x[0] === sec)) c.unshift([sec, sec % 60 ? sec + ' s' : sec / 60 + ' min']);
-      return { label: 'How long?', choices: c.concat([['none', 'No limit']]), value: down ? sec : 'none', set: v => { if (v === 'none') O.timer = 'none'; else { O.timer = 'down'; O.seconds = v; } saveOpts(); } };
-    }
     const o = ['rounds', 'turns', 'drops', 'qs', 'len', 'length', 'goal', 'layers', 'need'].map(k => (g.options || []).find(o => o.key === k && (!o.show || o.show(go)))).find(Boolean);
     return o ? { label: /^length|^race$/i.test(o.label) ? 'How long?' : o.label, choices: o.choices, value: go[o.key], set: v => setOpt(g, o.key, v) } : null;
   }
@@ -290,11 +291,14 @@ const PDG = (() => {
             (P.always || P.is) && P.nums.length > 1 && h('div', { class: 'pdg-row' }, P.nums.map((n, i) => choice(n, n === P.num, i, () => P.setNum(n))))),
           T && h('div', null, h('h2', null, T.label), h('div', { class: 'pdg-row ' + (T.choices.length === 4 ? 'four' : 'wrap') }, T.choices.map(([v, l], i) => choice(l, String(v) === String(T.value), i + 1, () => T.set(v))))),
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
+            !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
           h('div', { class: 'pdg-gap' }),
           no || !set ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || 'Pop needs some words'), h('span', null, set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
             : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: () => { PdgShow.voice('go'); play(); } }, img('go'), 'Go!'))));
   }
+  /** The normal page's settings for every game, without the timer (a limit belongs to one game here). */
+  function everyGame(redraw) { const p = Hub.settings(redraw); [...p.children].forEach(e => { const l = e.querySelector('.opt-l'); if (l && /^(Timer|Count down from)$/.test(l.textContent)) e.remove(); }); return p; }
   /** Every option this game has, and the settings for every game. */
   function choices(g) {
     closePanel(); let tab = 'game', more = false; const set = deck() || newSet('');
@@ -305,10 +309,11 @@ const PDG = (() => {
       body.replaceChildren(...(tab === 'game' ? [
         h('p', { class: 'pdg-pan-i' }, g.blurb),
         ...(g.options || []).filter(d => (more || !d.more) && (!d.show || d.show(go))).map(d => (d.multi ? segMulti : seg)(d.label, d.choices, go[d.key], v => { setOpt(g, d.key, v); if (g.options.some(x => x.show)) redraw(); })),
-        !(g.options || []).length && h('p', null, 'This game has no extra choices.'),
+        !g.noTimer && seg('Time limit', LIMITS, limit(), v => { if (v === 'none') O.timer = 'none'; else { O.timer = 'down'; O.seconds = +v; } saveOpts(); }),
+        g.noTimer && !(g.options || []).length && h('p', null, 'This game has no extra choices.'),
         g.hubExtra && g.hubExtra(set, redraw, more),
         hasMore && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => { more = !more; redraw(); } }, more ? 'Fewer choices' : 'Even more choices')]
-        : [Hub.settings(redraw), seg('Theme', [['classroom', 'Classroom'], ['space', 'Space'], ['jungle', 'Jungle'], ['christmas', 'Christmas']], O.theme, v => { O.theme = v; saveOpts(); applyTheme(); themeArt(); }),
+        : [everyGame(redraw), seg('Theme', [['classroom', 'Classroom'], ['space', 'Space'], ['jungle', 'Jungle'], ['christmas', 'Christmas']], O.theme, v => { O.theme = v; saveOpts(); applyTheme(); themeArt(); }),
           h('p', { class: 'pdg-pan-v' }, 'Version ' + BUILD + ' · new look ' + PDG_BUILD + ' ', h('button', { type: 'button', class: 'btn sm', onclick: () => location.replace(location.pathname + '?v=' + Date.now()) }, 'Get the newest version'))]).filter(Boolean));
       body.scrollTop = top;
     };

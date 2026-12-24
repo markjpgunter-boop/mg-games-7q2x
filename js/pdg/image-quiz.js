@@ -2,7 +2,8 @@
 /* ===================== IMAGE QUIZ, new look (24 Dec 2026) =====================
    Pop blows bubbles all over the picture. They burst one by one, and the points go down. Buzz! = choose the word.
    Right: all the bubbles burst, Ding rings and a new friend joins the line.
-   Same id, options, speed and points as js/games/image-quiz.js, which the normal page still uses ("Squares" = bubbles). */
+   Same id, options, speed and points as js/games/image-quiz.js, which the normal page still uses ("Squares" = bubbles),
+   but it starts on 48 bubbles, and when they are all gone it waits for Buzz! (no time limit; Mark, 24 Dec). */
 PdgShow.remake('imagequiz', old => {
   let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px';
   const GRID = { 12: [4, 3], 24: [6, 4], 48: [8, 6], 108: [12, 9], 192: [16, 12], 300: [20, 15], 432: [24, 18], 768: [32, 24] };
@@ -54,11 +55,11 @@ PdgShow.remake('imagequiz', old => {
     c.later(() => {
       if (!st || q !== st.cur || q.phase !== 'reveal') return; for (let k = 0; k < per && q.left.length; k++) burst(q, q.left.pop());
       q.ticks = (q.ticks || 0) + 1; if (q.ticks % Math.max(1, Math.round(280 / step)) === 0) S.cork(.055, 1.15 + Math.random() * .6);
-      const w = worthOf(q); if (w !== q.shown) { q.shown = w; worth(q); } if (q.left.length) tick(q); else buzz(true);
+      const w = worthOf(q); if (w !== q.shown) { q.shown = w; worth(q); } if (q.left.length) tick(q);
     }, step);
   }
-  function buzz(auto) {
-    const q = st && st.cur; if (!q || q.phase !== 'reveal') return; q.points = worthOf(q); q.phase = 'answer'; worth(q); if (!auto) c.sfx('buzz'); st.pop.say(''); st.buzz.hidden = true; let open = false;
+  function buzz() {
+    const q = st && st.cur; if (!q || q.phase !== 'reveal') return; q.points = worthOf(q); q.phase = 'answer'; worth(q); c.sfx('buzz'); st.pop.say(''); st.buzz.hidden = true; let open = false;
     /* The buzz finger is often still on the screen when the answers appear under it: they wait a moment, and a tap only counts if it starts and ends on the same answer. */
     st.ans.replaceChildren(...pickOptions(q.item, c.pool, +c.g.choices, c.word).map((w, i) => { const b = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 2 % 8 + 1), onpointerdown: () => { b._down = open; }, onpointercancel: () => { b._down = false; }, onclick: e => { if (!open || e.detail !== 0 && !b._down) return; answer(q, w, b); } }, h('span', null, w)); b._w = w; b.style.setProperty('--n', i); return b; }));
     st.ans.hidden = false; st.ans.className = 'pg-ans wait'; [...st.ans.children].forEach(fitAns); c.later(() => { open = true; st.ans.classList.remove('wait'); }, 700);
@@ -72,9 +73,9 @@ PdgShow.remake('imagequiz', old => {
   }
   return {
     blurb: 'The picture is under Pop’s bubbles. They burst one by one. Buzz when you know it: the faster you are, the more points you win.',
-    options: old.options.map(o => o.key === 'grid' ? Object.assign({}, o, { label: 'Bubbles' }) : o),
+    options: old.options.map(o => o.key === 'grid' ? Object.assign({}, o, { label: 'Bubbles', def: 48 }) : o.key === 'speed' ? Object.assign({}, o, { label: 'The bubbles are all gone after' }) : o),
     init(ctx) {
-      c = ctx; st = { i: 0, cur: null, pop: S.host(), fx2: [], frame: h('div', { class: 'pg-frame wait' }), low: h('div', { class: 'pg-low' }), cv: h('canvas', { class: 'pg-bubs' }), fxv: h('canvas', { class: 'pg-bubs' }), ans: h('div', { class: 'pg-ans', hidden: true }), ding: S.img('ding', 'pg-ding'), buzz: S.button('Buzz!', '#FFD430', 5, () => buzz(false), 'ding') };
+      c = ctx; st = { i: 0, cur: null, pop: S.host(), fx2: [], frame: h('div', { class: 'pg-frame wait' }), low: h('div', { class: 'pg-low' }), cv: h('canvas', { class: 'pg-bubs' }), fxv: h('canvas', { class: 'pg-bubs' }), ans: h('div', { class: 'pg-ans', hidden: true }), ding: S.img('ding', 'pg-ding'), buzz: S.button('Buzz!', '#FFD430', 5, buzz, 'ding') };
       c.stage.append(st.root = h('div', { class: 'pg-root' }, h('div', { class: 'pg-fb pdg-w pdg-w4' }), st.frame, st.low, st.buzz, st.ans, st.pop.el, st.pop.bub, st.cv, st.fxv, st.ding)); c.onResize(layout);
     },
     start() {

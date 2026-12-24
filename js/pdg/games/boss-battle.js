@@ -1,0 +1,973 @@
+/* Made by tools/build_new.py from js/games/boss-battle.js: do not edit by hand (tools/pdg_patches.py). */
+'use strict';
+/* ===================== BOSS BATTLE (Dec 2026) =====================
+   A way to play Treasure hunt with a word set: on its own (id 'boss'), or as the finale after a hunt
+   (the "Fight …!" button on Treasure hunt's end cards calls BossBattle.finale()). No Eiken questions.
+
+   A turn: choose one of three attacks → a question (the same challenges as Treasure hunt, th-challenges.js) →
+     Right: the class's hero (left) throws it, the boss (right) reacts, and the funny reaction stays 1.6 s after his line. A right answer always does damage.
+       Safe 2 (an easier question type), Strong 3 (a harder one), Lucky 1–5 (shout "Stop!"). 1 hit in 6 is a super hit (x2).
+       5 attacks of each kind, one of each kind on the table; none comes back before the others of its kind (st.bag).
+     Angry thermometer (st.anger, 0–3, also in his picture: cross → red → steam): +1 for each hit, full at once for a wrong answer.
+       Full: he throws something silly AT THE HERO. Duck or jump? The hero does it. A wrong guess splats the hero and costs a heart
+       (whole class) or 1 point (teams); a right one bounces back and bonks him (1 damage). Then he cools down to 0.
+   Every right answer fills the super star a fifth; when it's full a shiny 4th card appears and the class sets it off when they like
+   (everyone names three pictures in 12 seconds, 2 damage each; 3 of 3 = one heart back).
+   At 2/3 of his health he hides (barrel, ice wall, bamboo: the next hit counts half). At 1/3 he squirms, throws at once,
+   the music gets faster, and from now on he throws twice. No crying, no begging and no spoken "I'm angry" lines (Mark, 11 and 15 Dec 2026).
+   Whole class: no hearts left = one last question for 2 hearts; if that's wrong he dances, and Try again gives the hearts back
+   (his health stays). Teams: damage = points, the last hit +3, they can't lose; teams still owed a turn get a last shot.
+   The end is kind (ENDINGS, boss.end): Mr Frost's heart thaws, Captain Grumble learns that sharing is best, Mr Wobble gets his
+   other eye painted and his wish comes true. Then the party card.
+   16 Dec 2026: everything from the Christmas party page (frost-party.js) moved in: hero, thermometer, star + 4th card,
+   big Right/Wrong buttons, longer reactions, festive Fight! buttons, kind endings.
+
+   To add a boss: one entry in BOSSES (pictures, attacks, throws, hero poses, ending, lines), its recordings in voices/lines.json
+   (who|text), its music in sounds/boss/ (BOSS_LOOPS = where the track loops, in seconds), and a choice in the options. */
+const BOSS_ART = (() => {
+  const P = 'pics/boss/', o = {};
+  ['g-rwind', 'g-rthrow', 'g-pie', 'g-slip', 'g-dizzy', 'g-hide', 'g-beg', 'g-cry', 'g-run', 'f-rwind', 'f-rthrow', 'f-cocoa', 'f-jumper', 'f-dizzy', 'f-hide', 'f-beg', 'f-cry', 'f-run',
+    ...['cross1', 'cross2', 'red1', 'red2', 'mad1', 'mad2', 'cool'].flatMap(k => ['g-' + k, 'f-' + k]),
+    'g-wet', 'g-tickle', 'g-jelly', 'g-spaghetti', 'g-crabs', 'g-gum', 'g-monkeys', 'g-whale', 'g-sneeze', 'f-marshmallow', 'f-tinsel', 'f-earmuffs', 'f-pudding', 'f-hairdryer', 'f-gingerbread', 'f-penguins', 'f-sleigh', 'f-bearhug',
+    'i-coconut', 'i-banana', 'i-pie', 'i-duck', 'i-duckling', 'i-parrots', 'i-octopus', 'i-sock', 'i-fish', 'i-chest',
+    'i-balloon', 'i-feather', 'i-jelly', 'i-spaghetti', 'i-crabs', 'i-gum', 'i-monkeys', 'i-whale', 'i-elephant', 'i-boot', 'i-cheese', 'i-chicken', 'i-melon',
+    's-snowball', 's-bells', 's-cocoa', 's-jumper', 's-reindeer', 's-snowman', 's-sock', 's-bigball', 's-sack',
+    's-marshmallow', 's-tinsel', 's-earmuffs', 's-pudding', 's-hairdryer', 's-gingerbread', 's-penguins', 's-sleigh', 's-present', 's-bear', 's-sprouts', 's-icecream', 's-turkey', 's-mitten', 'steam',
+    'bg-island', 'bg-snow', 'end-island', 'end-snow', 'bg-shrine', 'end-shrine',
+    // Mr Wobble (New Year shrine, 15 Dec 2026): w- = his poses, n- = New Year things
+    ...'laugh point happy sneaky annoyed ears squirm shock beaten wind throw cross1 cross2 red1 red2 mad1 mad2 cool dizzy hide beg cry run mochi kite fortune brush kagami inked osechi fukuwarai lion cats hawk drum sheep'.split(' ').map(k => 'w-' + k),
+    ...'mochi kite coins coin fortune brush kagami paddle shuttle osechi fukuwarai lion sheep cats drum ship hawk bags mikan top mini kendama senbei'.split(' ').map(k => 'n-' + k),
+    // the heroes and the kind endings (16 Dec 2026): ph- pirate child, nh- New Year child, x- two characters together, w2- Mr Wobble with both eyes painted
+    ...'ready throw duck jump cheer fish cheese worried coin wave'.split(' ').map(k => 'ph-' + k), ...'ready throw duck jump cheer mikan mochi worried brush wave'.split(' ').map(k => 'nh-' + k),
+    'g-touched', 'g-coin', 'g-share', 'g-pdance', 'g-shy', 'x-gcoin', 'x-highfive', 'i-chestopen', 'x-weye', 'x-whigh', 'therm-0w',
+    ...'amazed happy laugh dance shy bags'.split(' ').map(k => 'w2-' + k),
+    // weapon combo pictures (20 Dec 2026)
+    'c-g-monkeys', 'c-g-splash', 'c-g-foodfight', 'c-g-tickle',
+    'c-f-tree', 'c-f-mug', 'c-f-melt', 'c-f-dance',
+    'c-w-stack', 'c-w-face', 'c-w-festival', 'c-w-sky'].forEach(k => { o[k] = P + k + '.webp'; });
+  ['h-ready', 'h-throw', 'h-duck', 'h-jump', 'h-cheer', 'h-snow', 'h-mud', 'h-worried', 'h-wave', 'h-jumper', 'p-drip', 'p-shy', 'p-jumperopen', 'p-surprised', 'x-pullover',
+    'heart-ice', 'heart-crack', 'heart-warm', 'therm-0', 'therm-1', 'therm-2', 'therm-3', 'star'].forEach(k => { o[k] = 'pics/party/' + k + '.webp'; });   // shared with the Christmas party page
+  return o;
+})();
+const BOSS_LOOPS = { island: [3.9358, 40.8915], 'island-fast': [11.4823, 46.4009], snow: [1.9389, 48.0266], 'snow-fast': [2.1943, 37.1121], shrine: [7.1401, 37.8481], 'shrine-fast': [2.531, 28.1259] };
+/* pose: [picture, height compared with standing up]. Attack: kind, name, picture, how it moves (fx; sz, y = size and height for some), sound, his pose, what he says.
+   hold: where his empty hand is in the 'wind' pose (x from his middle, height, size of the thing, all compared with his height). */
+const BOSSES = {
+  island: {
+    name: 'Captain Grumble', who: 'pirate', prize: 'i-chest', prizeName: 'treasure',
+    pose: {
+      laugh: [TH_BREAK_ART.laugh, 1], point: [TH_BREAK_ART.point, 1], happy: [TH_BREAK_ART.happy, 1], sneaky: [TH_BREAK_ART.sneaky, 1], annoyed: [TH_BREAK_ART.annoyed, 1],
+      ears: [TH_BREAK_ART.ears, 1], squirm: [TH_BREAK_ART.squirm, 1], shock: [TH_BREAK_ART.shock, 1.02], beaten: [TH_BREAK_ART.beaten, .88],
+      wind: ['g-rwind', .99], throw: ['g-rthrow', .96], cross1: ['g-cross1', 1], cross2: ['g-cross2', 1], red1: ['g-red1', .99], red2: ['g-red2', 1], mad1: ['g-mad1', 1], mad2: ['g-mad2', 1.08], cool: ['g-cool', 1],
+      wet: ['g-wet', 1.03], tickle: ['g-tickle', 1.04], jelly: ['g-jelly', 1.14], spaghetti: ['g-spaghetti', 1.12], crabs: ['g-crabs', 1.02], gum: ['g-gum', 1.03], monkeys: ['g-monkeys', 1.08], whale: ['g-whale', .84], sneeze: ['g-sneeze', 1.02],
+      slip: ['g-slip', 1.04], pie: ['g-pie', 1], dizzy: ['g-dizzy', 1.06], hide: ['g-hide', 1], run: ['g-run', 1],
+      touched: ['g-touched', 1], coin: ['g-coin', 1], share: ['g-share', .94], pdance: ['g-pdance', 1], shy: ['g-shy', .98],
+      c_monkeys: ['c-g-monkeys', 1.06], c_splash: ['c-g-splash', 1.08], c_foodfight: ['c-g-foodfight', 1.06], c_tickle: ['c-g-tickle', 1.06]
+    },
+    attacks: {
+      safe: [
+        { id: 'coconut', name: 'Coconut', pic: 'i-coconut', fx: 'lob', snd: 'coconut', pose: 'ears', say: ['Arrrgh! My beard! My beautiful beard!', 'Arrr! Who threw that? Walk the plank!'] },
+        { id: 'banana', name: 'Banana skin', pic: 'i-banana', fx: 'slide', snd: 'banana', pose: 'slip', say: ['Arrr! My hat! Where\'s my pirate hat?', 'Arrr! Stop that, ye scallywags!'] },
+        { id: 'balloon', name: 'Water balloon', pic: 'i-balloon', fx: 'lob', snd: 'waterballoon', pose: 'wet', spin: 1, say: ['Shiver me timbers! I\'m all wet!'] },
+        { id: 'feather', name: 'Tickly feather', pic: 'i-feather', fx: 'tickle', snd: 'feather', pose: 'tickle', say: ['Har har, hee hee! Stop! Stop, matey!'] },
+        { id: 'jelly', name: 'Wobbly jelly', pic: 'i-jelly', fx: 'plop', snd: 'jelly', pose: 'jelly', say: ['Arrr! There\'s jelly on my pirate hat!'] }],
+      strong: [
+        { id: 'pie', name: 'Cream pie', pic: 'i-pie', fx: 'lob', snd: 'splat', pose: 'pie', spin: 0, say: ['Blow me down! A pie in my face! Mmm, yummy!'] },
+        { id: 'duck', name: 'Duck cannon', pic: 'i-duck', shot: 'i-duckling', fx: 'volley', snd: 'duck', pose: 'shock', say: ['Arrr! Who threw that? Walk the plank!', 'Arrr, har har! That tickles!'] },
+        { id: 'spaghetti', name: 'Spaghetti bucket', pic: 'i-spaghetti', fx: 'plop', sz: 4, snd: 'spaghetti', pose: 'spaghetti', say: ['Arrr! Spaghetti? This pirate wanted pizza!'] },
+        { id: 'crabs', name: 'Crab attack', pic: 'i-crabs', fx: 'walk', sz: 4.4, y: 88, snd: 'crabs', pose: 'crabs', say: ['Ow, ow, arrr! Crabs on my bottom!'] },
+        { id: 'gum', name: 'Giant bubble gum', pic: 'i-gum', fx: 'grow', snd: 'gum', pose: 'gum', say: ['Arrrgh! Help! This pirate is stuck!'] }],
+      lucky: [
+        { id: 'parrots', name: 'Parrot squad', pic: 'i-parrots', fx: 'swarm', snd: 'parrots', pose: 'shock', say: ['Arrr! Stop that, ye scallywags!', 'Arrr, har har! That tickles!'] },
+        { id: 'octopus', name: 'Giant octopus', pic: 'i-octopus', fx: 'rise', snd: 'octopus', pose: 'squirm', say: ['Arrr, har har! That tickles!', 'Nooooo! Blow me down! I can\'t take it!'] },
+        { id: 'monkeys', name: 'Monkey gang', pic: 'i-monkeys', fx: 'run', sz: 4.8, y: 78, snd: 'monkeys', pose: 'monkeys', say: ['Come back, ye scurvy monkey! That\'s my hat!'] },
+        { id: 'whale', name: 'Whale splash', pic: 'i-whale', fx: 'leap', snd: 'whale', pose: 'whale', say: ['Glub, glub! Man overboard! I can\'t swim!'] },
+        { id: 'elephant', name: 'Elephant sneeze', pic: 'i-elephant', fx: 'sneeze', sz: 5.4, col: ['#a8d672', '#c9e8a0', '#8fc45a'], snd: 'sneeze', pose: 'sneeze', say: ['Yuck! Arrr! That\'s disgusting, elephant!'] }]
+    },
+    hold: [-.36, .8, .36],
+    // mess: the hero gets the gooey picture (else the "hit" one); col: the splat's colours
+    throws: [{ pic: 'i-sock', say: 'Arrr! My turn! Catch my smelly sock!', mess: 1 }, { pic: 'i-fish', say: 'Ahoy! Here comes a fish!' }, { pic: 'i-boot', say: 'Ahoy, mateys! Here comes my old boot!', mess: 1 }, { pic: 'i-cheese', say: 'Arrr! Do you like stinky cheese, matey?', mess: 1 },
+      { pic: 'i-chicken', say: 'Yo ho ho! Catch my rubber chicken!' }, { pic: 'i-melon', say: 'Fire the cannon! Here comes a watermelon!', mess: 1 }],
+    splat: { hit: ['#7cc8ee', '#ffffff', '#bfe6fb'], mess: ['#ffd23f', '#f2b705', '#fff3b0'] },
+    /* the class's hero on the left (16 Dec 2026): [picture, height compared with "ready"] */
+    hero: { ready: ['ph-ready', 1], throw: ['ph-throw', .99], duck: ['ph-duck', .81], jump: ['ph-jump', .99], cheer: ['ph-cheer', 1.03], hit: ['ph-fish', 1.11], mess: ['ph-cheese', 1.12], worried: ['ph-worried', 1.01], run: ['ph-coin', 1], wave: ['ph-wave', 1.01] },
+    end: 'share', title: 'Sharing is the best treasure!', flip: [],
+    breakSnd: 'barrel',
+    lines: {
+      start: 'Ahoy, landlubbers! You want my treasure? Arrr! You have to beat me first!', super: 'Arrr, I can see ten parrots!', miss: 'Arrr! You moved! That\'s not fair, matey!', got: 'Yo ho ho! Got you, matey!',
+      again: 'Arrr! And one more!', bonk: 'Arrrgh! Ouch! That was mine!', cool: 'Phew! Yo ho ho. That\'s better.',
+      hide: 'Har har! You can\'t hit a pirate in a barrel!', broke: 'Arrrgh! My barrel! That was my bed!',
+      move: 'Arrr? What\'s that noise? Oh no. Oh no, no, no!', last: 'Har har harrr! Tired, mateys? One last question!', win: 'Yo ho ho! I win! Try again, landlubbers?',
+      beaten: 'Arrr, you win! Here\'s your treasure, me hearties!', party: 'Yo ho ho! Let\'s share the treasure, me hearties!',
+      // the kind ending: the hero shares a gold coin with him
+      kind1: 'Arrr... you\'re sharing with me? Nobody ever shared with me before!', kind2: 'Shiver me timbers! Sharing is better than keeping it all!'
+    },
+    combos: [
+      { id: 'g-monkeys', pair: ['banana', 'monkeys'], name: 'Monkey slip!', pose: 'c_monkeys', say: 'Arrr! Slipping on bananas while monkeys steal my hat!', pic: 'c-g-monkeys' },
+      { id: 'g-splash', pair: ['balloon', 'whale'], name: 'Tidal wave!', pose: 'c_splash', say: 'Glub, glub! A giant pirate splash!', pic: 'c-g-splash' },
+      { id: 'g-foodfight', pair: ['pie', 'spaghetti'], name: 'Food fight!', pose: 'c_foodfight', say: 'Arrr! Pie AND spaghetti? What a pirate mess!', pic: 'c-g-foodfight' },
+      { id: 'g-tickle', pair: ['feather', 'octopus'], name: 'Eight-arm tickle!', pose: 'c_tickle', say: 'Har har, hee hee! Eight arms and a feather! Stop!', pic: 'c-g-tickle' }
+    ]
+  },
+  snow: {
+    name: 'Mr Frost', who: 'frost', prize: 's-sack', prizeName: 'presents',
+    pose: {
+      laugh: [TH_SNOW.laugh, 1], point: [TH_SNOW.frost, 1], happy: [TH_SNOW.laugh, 1], sneaky: [TH_SNOW.frost, 1], annoyed: [TH_SNOW.annoyed, 1],
+      ears: [TH_SNOW.ears, 1], squirm: [TH_SNOW.squirm, .84], shock: ['f-run', 1], beaten: [TH_SNOW.beaten, .54],
+      wind: ['f-rwind', .99], throw: ['f-rthrow', .98], cross1: ['f-cross1', 1], cross2: ['f-cross2', 1], red1: ['f-red1', 1], red2: ['f-red2', 1.01], mad1: ['f-mad1', 1.01], mad2: ['f-mad2', 1.07], cool: ['f-cool', 1],
+      marshmallow: ['f-marshmallow', 1], tinsel: ['f-tinsel', 1], earmuffs: ['f-earmuffs', 1], pudding: ['f-pudding', 1.12], hairdryer: ['f-hairdryer', 1.05], gingerbread: ['f-gingerbread', 1.03], penguins: ['f-penguins', .92], sleigh: ['f-sleigh', .86], bearhug: ['f-bearhug', 1.04],
+      cocoa: ['f-cocoa', 1], jumper: ['f-jumper', 1.02], dizzy: ['f-dizzy', 1.04], hide: ['f-hide', .8], run: ['f-run', .98],
+      drip: ['p-drip', 1], shy: ['p-shy', 1], jumperopen: ['p-jumperopen', 1], surprised: ['p-surprised', 1],
+      c_tree: ['c-f-tree', 1.06], c_mug: ['c-f-mug', 1.02], c_melt: ['c-f-melt', 1.04], c_dance: ['c-f-dance', 1.06]
+    },
+    attacks: {
+      safe: [
+        { id: 'snowball', name: 'Snowball', pic: 's-snowball', fx: 'lob', snd: 'snowball', pose: 'ears', say: ['Ouch! My beautiful hair!', 'Who threw that?'] },
+        { id: 'bells', name: 'Jingle bells', pic: 's-bells', fx: 'ring', snd: 'bells', pose: 'ears', say: ['Too jolly! My ears!', 'Hey! Stop that!'] },
+        { id: 'marshmallow', name: 'Marshmallows', pic: 's-marshmallow', fx: 'shower', snd: 'marshmallow', pose: 'marshmallow', say: ['Oh no! I\'m a marshmallow man!'] },
+        { id: 'tinsel', name: 'Tinsel tangle', pic: 's-tinsel', fx: 'wrap', snd: 'tinsel', pose: 'tinsel', say: ['Help! I\'m a Christmas tree!'] },
+        { id: 'earmuffs', name: 'Fluffy earmuffs', pic: 's-earmuffs', fx: 'plop', snd: 'earmuffs', pose: 'earmuffs', say: ['Oh! They\'re so fluffy!'] }],
+      strong: [
+        { id: 'cocoa', name: 'Hot cocoa', pic: 's-cocoa', fx: 'lob', snd: 'cocoa', pose: 'cocoa', spin: 1, say: ['Hot cocoa? I hate hot cocoa! Mmm, it\'s yummy!', 'Yuck! That\'s warm!'] },
+        { id: 'jumper', name: 'Christmas jumper', pic: 's-jumper', fx: 'lob', snd: 'jumper', pose: 'jumper', spin: 1, say: ['Not the Christmas jumper! It\'s too jolly!'] },
+        { id: 'pudding', name: 'Christmas pudding', pic: 's-pudding', fx: 'plop', sz: 3.4, snd: 'pudding', pose: 'pudding', say: ['Pudding on my head? How rude!'] },
+        { id: 'hairdryer', name: 'Hairdryer', pic: 's-hairdryer', fx: 'sneeze', sz: 4, y: 46, air: true, snd: 'hairdryer', pose: 'hairdryer', say: ['My hair! It\'s too big!'] },
+        { id: 'gingerbread', name: 'Gingerbread army', pic: 's-gingerbread', fx: 'walk', sz: 4.4, y: 84, snd: 'gingerbread', pose: 'gingerbread', say: ['Cookies! Get off me!'] }],
+      lucky: [
+        { id: 'reindeer', name: 'Reindeer run', pic: 's-reindeer', fx: 'run', snd: 'reindeer', pose: 'squirm', say: ['Hey! Stop that!', 'Nooooo! I can\'t take it!'] },
+        { id: 'snowman', name: 'Giant snowman', pic: 's-snowman', fx: 'drop', snd: 'snowman', pose: 'squirm', say: ['Nooooo! I can\'t take it!', 'Who threw that?'] },
+        { id: 'penguins', name: 'Penguin party', pic: 's-penguins', fx: 'walk', sz: 5, y: 84, snd: 'penguins', pose: 'penguins', say: ['Penguins! You are my friends!'] },
+        { id: 'sleigh', name: 'Santa\'s sleigh', pic: 's-sleigh', shot: 's-present', fx: 'flyby', snd: 'sleigh', pose: 'sleigh', say: ['Too many presents! Help!'] },
+        { id: 'bear', name: 'Polar bear hug', pic: 's-bear', fx: 'walk', sz: 5.6, y: 66, snd: 'bearhug', pose: 'bearhug', say: ['Put me down, you big bear!'] }]
+    },
+    hold: [-.34, .75, .34],
+    throws: [{ pic: 's-sock', say: 'My turn! Catch my frozen sock!' }, { pic: 's-bigball', say: 'Here comes a big snowball!' }, { pic: 's-sprouts', say: 'Here come my cold sprouts!', mess: 1 }, { pic: 's-icecream', say: 'Do you want some ice cream?' },
+      { pic: 's-turkey', say: 'Catch my frozen turkey!', mess: 1 }, { pic: 's-mitten', say: 'Here comes my wet mitten!' }],
+    splat: { hit: ['#ffffff', '#dfefff', '#bcdcff'], mess: ['#8a5a2b', '#b07a3f', '#6b4420'] },
+    hero: { ready: ['h-ready', 1], throw: ['h-throw', 1], duck: ['h-duck', 1], jump: ['h-jump', 1], cheer: ['h-cheer', 1], hit: ['h-snow', 1], mess: ['h-mud', 1], worried: ['h-worried', 1], run: ['h-jumper', 1], wave: ['h-wave', 1] },
+    end: 'thaw', title: 'Mr Frost loves Christmas!', flip: ['wind'], heart: true,   // his bar is his icy heart, warming up (as on the party page)
+    breakSnd: 'icewall',
+    lines: {
+      start: 'Ha ha ha! You want the presents? You have to beat me first!', super: 'I can see ten snowmen!', miss: 'What? You moved! That\'s not fair!', got: 'Ha ha! Got you!',
+      again: 'And one more!', bonk: 'Ouch! That was mine!', cool: 'Phew! I\'m cool again.',
+      hide: 'You can\'t hit me behind my ice wall!', broke: 'Oh no! My wall! It took me all day!',
+      move: 'What\'s that noise? Oh no. Oh no, no, no!', last: 'Ha ha! Are you tired? One last question!', win: 'Ha ha! I win! Do you want to try again?',
+      beaten: 'OK, OK! You win! Here are the presents!', party: 'This jumper is so warm. Can I stay for Christmas?',
+      kind1: 'My heart feels... warm. Maybe Christmas is... fun!'   // recorded for the party page (eleven_multilingual_v2)
+    },
+    combos: [
+      { id: 'f-tree', pair: ['tinsel', 'jumper'], name: 'Christmas tree!', pose: 'c_tree', say: 'Oh no! Now I look like a giant Christmas tree!', pic: 'c-f-tree' },
+      { id: 'f-mug', pair: ['cocoa', 'marshmallow'], name: 'Giant cocoa mug!', pose: 'c_mug', say: 'Hot cocoa AND marshmallows? Hey, this is actually cosy!', pic: 'c-f-mug' },
+      { id: 'f-melt', pair: ['snowball', 'hairdryer'], name: 'Snow splash!', pose: 'c_melt', say: 'Hey! You melted my snowball right on my head!', pic: 'c-f-melt' },
+      { id: 'f-dance', pair: ['bells', 'reindeer'], name: 'Reindeer dance!', pose: 'c_dance', say: 'Too jolly! Stop making me dance, reindeer!', pic: 'c-f-dance' }
+    ]
+  },
+  /* Mr Wobble (15 Dec 2026): a red daruma at a New Year shrine. One eye painted; when the class wins, they paint the other.
+     Voice "Mr Wobble (Word Game daruma boss)" dBLG9w8KJRfwYGCyGynK (designed in ElevenLabs), files bb-wobble-…; effects sounds/boss/w-…; music shrine. */
+  shrine: {
+    name: 'Mr Wobble', who: 'wobble', prize: 'n-bags', prizeName: 'lucky bags',
+    pose: {
+      laugh: ['w-laugh', .86], point: ['w-point', .86], happy: ['w-happy', .86], sneaky: ['w-sneaky', .87], annoyed: ['w-annoyed', .87],
+      ears: ['w-ears', .94], squirm: ['w-squirm', .85], shock: ['w-shock', .85], beaten: ['w-beaten', .94],
+      wind: ['w-wind', .86], throw: ['w-throw', .86], cross1: ['w-cross1', .86], cross2: ['w-cross2', .87], red1: ['w-red1', .87], red2: ['w-red2', .86], mad1: ['w-mad1', .84], mad2: ['w-mad2', .84], cool: ['w-cool', .86],
+      mochi: ['w-mochi', .87], kite: ['w-kite', .93], fortune: ['w-fortune', .85], brush: ['w-brush', .86], kagami: ['w-kagami', .97], inked: ['w-inked', .87], osechi: ['w-osechi', .94],
+      fukuwarai: ['w-fukuwarai', .87], lion: ['w-lion', 1.03], cats: ['w-cats', 1.01], hawk: ['w-hawk', 1.04], drum: ['w-drum', .84], sheep: ['w-sheep', .72],
+      dizzy: ['w-dizzy', .92], hide: ['w-hide', .98], run: ['w-run', .84],
+      amazed: ['w2-amazed', .86], happy2: ['w2-happy', .86], laugh2: ['w2-laugh', .86], dance2: ['w2-dance', .86], shy2: ['w2-shy', .86], bags: ['w2-bags', .92],
+      c_stack: ['c-w-stack', 1.04], c_face: ['c-w-face', .95], c_festival: ['c-w-festival', 1.04], c_sky: ['c-w-sky', 1.06]
+    },
+    attacks: {
+      safe: [
+        { id: 'mochi', name: 'Mochi', pic: 'n-mochi', fx: 'lob', snd: 'w-mochi', pose: 'mochi', say: ['Mmmf! Sticky mochi on my face!'] },
+        { id: 'kite', name: 'Paper kite', pic: 'n-kite', fx: 'wrap', snd: 'w-kite', pose: 'kite', say: ['Help! I\'m all tangled up!'] },
+        { id: 'coins', name: 'Lucky coins', pic: 'n-coins', shot: 'n-coin', fx: 'shower', snd: 'w-coins', pose: 'ears', say: ['Ouch, ouch! Too many coins!', 'Who threw that?'] },
+        { id: 'fortune', name: 'Fortune paper', pic: 'n-fortune', fx: 'lob', spin: 1, snd: 'w-fortune', pose: 'fortune', say: ['Bad luck? Oh no! That\'s not fair!'] },
+        { id: 'brush', name: 'Tickly brush', pic: 'n-brush', fx: 'tickle', snd: 'w-brush', pose: 'brush', say: ['Hee hee! Stop! Don\'t paint my face!'] }],
+      strong: [
+        { id: 'kagami', name: 'Kagami mochi', pic: 'n-kagami', fx: 'plop', sz: 3.4, snd: 'w-kagami', pose: 'kagami', say: ['Hey! I\'m not a New Year decoration!'] },
+        { id: 'paddle', name: 'Shuttlecock paddle', pic: 'n-paddle', shot: 'n-shuttle', fx: 'volley', snd: 'w-paddle', pose: 'inked', say: ['Ink on my face? Now I look silly!'] },
+        { id: 'osechi', name: 'New Year lunch box', pic: 'n-osechi', fx: 'lob', spin: 0, snd: 'w-osechi', pose: 'osechi', say: ['Mmm, yummy! Is this my New Year lunch?'] },
+        { id: 'fukuwarai', name: 'Funny face game', pic: 'n-fukuwarai', fx: 'grow', snd: 'w-fukuwarai', vol: .25, pose: 'fukuwarai', say: ['Where\'s my nose? Where are my eyes?'] },
+        { id: 'lion', name: 'Lion dance', pic: 'n-lion', fx: 'walk', sz: 4.2, y: 76, snd: 'w-lion', pose: 'lion', say: ['Help! The lion bit my head!'] }],
+      lucky: [
+        { id: 'sheep', name: 'Sheep stampede', pic: 'n-sheep', fx: 'run', sz: 5.2, y: 80, snd: 'w-sheep', pose: 'sheep', say: ['Baa! Baa! Too many sheep!', 'Nooooo! I can\'t take it!'] },
+        { id: 'cats', name: 'Lucky cat army', pic: 'n-cats', fx: 'walk', sz: 4.6, y: 80, snd: 'w-cats', pose: 'cats', say: ['Lucky cats! Get off me!'] },
+        { id: 'drum', name: 'Taiko drum', pic: 'n-drum', fx: 'sneeze', sz: 4.4, y: 70, col: ['#ffd23f', '#ffffff', '#ef4444'], snd: 'w-drum', pose: 'drum', say: ['Boom, boom! I can\'t stop wobbling!'] },
+        { id: 'ship', name: 'Treasure ship', pic: 'n-ship', shot: 'n-coin', fx: 'flyby', snd: 'w-ship', pose: 'squirm', say: ['Too much treasure! Help!', 'Nooooo! I can\'t take it!'] },
+        { id: 'hawk', name: 'Hawk dive', pic: 'n-hawk', fx: 'plop', sz: 3.6, snd: 'w-hawk', pose: 'hawk', say: ['A hawk! Get off my head!'] }]
+    },
+    hold: [-.42, .63, .28],
+    throws: [{ pic: 'n-mikan', say: 'My turn! Here comes a mikan!' }, { pic: 'n-top', say: 'Catch my spinning top!' }, { pic: 'n-mini', say: 'Here comes my baby brother!', mess: 1 }, { pic: 'n-kendama', say: 'Catch my kendama!' },
+      { pic: 'n-shuttle', say: 'Here comes a shuttlecock!', mess: 1 }, { pic: 'n-senbei', say: 'Do you want a rice cracker?', mess: 1 }],
+    splat: { hit: ['#ff9f1c', '#ffd23f', '#ffffff'], mess: ['#ffffff', '#f4efe2', '#e6dcc4'] },
+    hero: { ready: ['nh-ready', 1], throw: ['nh-throw', .98], duck: ['nh-duck', .79], jump: ['nh-jump', .97], cheer: ['nh-cheer', 1.04], hit: ['nh-mikan', 1.06], mess: ['nh-mochi', 1.03], worried: ['nh-worried', 1.02], run: ['nh-brush', 1.01], wave: ['nh-wave', .99] },
+    end: 'eye', title: 'Mr Wobble\'s wish came true!', flip: ['throw'],
+    breakSnd: 'w-bamboo',
+    lines: {
+      start: 'Wibble wobble! Happy New Year! You want the lucky bags? Ha ha! You have to beat me first!', super: 'Wibble wobble... I can see ten daruma!', miss: 'Hey! You moved! That\'s not fair!', got: 'Wibble wobble! Got you!',
+      again: 'And one more!', bonk: 'Ouch! That was mine!', cool: 'Phew! Wibble wobble. That\'s better.',
+      hide: 'Ha ha! You can\'t hit me behind my bamboo!', broke: 'Oh no! My New Year bamboo!', low: 'One more hit, and I\'ll fall over!',   // his catchphrase, not crying: kept (16 Dec 2026)
+      move: 'What\'s that noise? Oh no. Oh no, no, no!', last: 'Wibble wobble! Are you tired? One last question!', win: 'Ha ha! I win! I never fall over! Do you want to try again?',
+      beaten: 'OK, OK! You win! Here are the lucky bags!', party: 'Thank you for painting my other eye! Happy New Year, everyone!',
+      // the kind ending: the hero paints his other eye, and his wish comes true
+      kind1: 'Huh? You\'re painting my other eye?', kind2: 'Wibble wobble! I can see with both eyes! My wish came true! I wished for lots of friends!'
+    },
+    combos: [
+      { id: 'w-stack', pair: ['mochi', 'kagami'], name: 'Mochi tower!', pose: 'c_stack', say: 'Wibble wobble! I\'m a giant New Year mochi stack!', pic: 'c-w-stack' },
+      { id: 'w-face', pair: ['brush', 'fukuwarai'], name: 'Silly face!', pose: 'c_face', say: 'Hey! Stop painting a funny face on me!', pic: 'c-w-face' },
+      { id: 'w-festival', pair: ['drum', 'lion'], name: 'Festival dance!', pose: 'c_festival', say: 'Boom, boom! The lion won\'t stop dancing with me!', pic: 'c-w-festival' },
+      { id: 'w-sky', pair: ['kite', 'hawk'], name: 'Kite flight!', pose: 'c_sky', say: 'Wibble wobble! Put me down, hawk! I\'m flying!', pic: 'c-w-sky' }
+    ]
+  }
+};
+
+/** Boss battle's recorded sounds and music (sounds/boss/, ElevenLabs), through the game's Web Audio. */
+const BossAudio = (() => {
+  const cache = {}, peaks = {}, MIX = { full: .38, soft: .18, low: .13 }; let mus = null, want = '', now = 'full', musOn = true;
+  function load(f) {
+    const a = Sfx.ac; if (!a) return Promise.reject(new Error('no audio'));
+    if (!cache[f]) cache[f] = fetch('sounds/boss/' + f + '.mp3?v=' + (typeof BUILD !== 'undefined' ? BUILD : '')).then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => a.decodeAudioData(b, res, rej))).catch(e => { delete cache[f]; throw e; });
+    return cache[f];
+  }
+  function play(f, v) {
+    if (!O.sound || !Sfx.ac) return;
+    load(f).then(b => {
+      const a = Sfx.ac; if (!O.sound) return; if (a.state !== 'running') a.resume();
+      const s = a.createBufferSource(), g = a.createGain(); if (!peaks[f]) { const d = b.getChannelData(0); let m = .01; for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > m) m = x; } peaks[f] = m; }
+      g.gain.value = Math.min(v || 1.5, .44 / peaks[f]); s.buffer = b;   // never loud enough to clip (Sfx.out adds x1.6): no harsh sounds
+      s.connect(g); g.connect(Sfx.out || a.destination); s.start();
+    }).catch(() => { /* no sound: the game goes on */ });
+  }
+  const level = () => (O.sound && musOn ? MIX[now] : 0.0001);
+  function stopMusic(fade) {
+    want = ''; const m = mus; mus = null; if (!m) return;
+    try { const t = Sfx.ac.currentTime, f = fade || .25; m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(.0001, t, f / 3); m.s.stop(t + f + .1); } catch (e) { /* ignore */ }
+  }
+  /** A track from its start; battle tracks then go round and round between their loop points. */
+  function music(k) {
+    if (want === k) return; stopMusic(.3); want = k; if (!musOn || !Sfx.ac) return;
+    load('music-' + k).then(b => {
+      if (want !== k) return; const a = Sfx.ac, s = a.createBufferSource(), g = a.createGain(), lp = BOSS_LOOPS[k];
+      s.buffer = b; if (lp) { s.loop = true; s.loopStart = lp[0]; s.loopEnd = lp[1]; }
+      g.gain.value = level(); s.connect(g); g.connect(Sfx.out || a.destination); s.start(); mus = { s, g };
+    }).catch(() => { /* no music */ });
+  }
+  /** Music volume: 'full', 'soft' (a question is open) or 'low' (someone is talking). */
+  function mix(k) { now = MIX[k] ? k : 'full'; if (mus) try { mus.g.gain.setTargetAtTime(level(), Sfx.ac.currentTime, .12); } catch (e) { /* ignore */ } }
+  return {
+    play, music, mix, stopMusic, setMusic(on) { musOn = on; },
+    preload(list) { if (Sfx.ac && O.sound) list.forEach(f => load(f).catch(() => {})); },
+    tick() { mix(now); },   // the sound button was tapped
+    free() { stopMusic(.3); Object.keys(cache).filter(k => /^music/.test(k)).forEach(k => delete cache[k]); }
+  };
+})();
+
+const BossBattle = { next: null,
+  /** Treasure hunt's finale: the same words, map and question types, a short battle, team scores carried over. */
+  finale(o) { this.next = o; if (!Runner.start('boss', o.set)) this.next = null; } };
+
+/* ----- weapon combos & persistent sticker book (saved in one localStorage key, keyed by class id) ----- */
+function bossAttack(boss, id) {
+  for (const k of ['safe', 'strong', 'lucky']) {
+    const a = (boss.attacks[k] || []).find(x => x.id === id);
+    if (a) return { kind: k, attack: a };
+  }
+  return null;
+}
+function findCombo(boss, aId, bId) {
+  if (!aId || !bId || aId === bId) return null;
+  return (boss.combos || []).find(co => co.pair.includes(aId) && co.pair.includes(bId)) || null;
+}
+function partnerFor(boss, id) {
+  if (!id) return null;
+  for (const co of boss.combos || []) {
+    if (!co.pair.includes(id)) continue;
+    const other = co.pair[0] === id ? co.pair[1] : co.pair[0];
+    const hit = bossAttack(boss, other);
+    if (hit) return { combo: co, partnerId: other, kind: hit.kind, attack: hit.attack };
+  }
+  return null;
+}
+function comboClue(boss, combo) {
+  const first = bossAttack(boss, combo.pair[0]);
+  return (first ? first.attack.name : '') + ' + ?';
+}
+function sparkleSvg() {
+  const e = h('i', { class: 'bb-spark', 'aria-hidden': 'true' });
+  e.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 1l2.8 7.6L22 12l-7.2 3.4L12 23l-2.8-7.6L2 12l7.2-3.4z"/></svg>';
+  return e;
+}
+
+const StickerBook = (() => {
+  const KEY = 'wg.bossStickers';
+  const imgSrc = k => BOSS_ART[k] || k;
+  const pic = (k, cls) => h('img', { src: imgSrc(k), class: cls || '', alt: '', draggable: 'false' });
+  function empty() { return { v: 1, classes: { default: { island: {}, snow: {}, shrine: {} } } }; }
+  function read() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return empty();
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || !d.classes || typeof d.classes !== 'object') return empty();
+      return d;
+    } catch (e) { return empty(); }
+  }
+  function write(d) {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* ignore storage errors */ }
+  }
+  function has(bossKey, comboId, cls = 'default') {
+    const d = read();
+    return !!(d.classes[cls] && d.classes[cls][bossKey] && d.classes[cls][bossKey][comboId]);
+  }
+  function unlock(bossKey, comboId, cls = 'default') {
+    const d = read();
+    if (!d.classes[cls] || typeof d.classes[cls] !== 'object') d.classes[cls] = {};
+    if (!d.classes[cls][bossKey] || typeof d.classes[cls][bossKey] !== 'object') d.classes[cls][bossKey] = {};
+    if (d.classes[cls][bossKey][comboId]) return false;
+    d.classes[cls][bossKey][comboId] = Date.now();
+    write(d);
+    return true;
+  }
+  function count(bossKey, cls = 'default') {
+    const list = (BOSSES[bossKey] && BOSSES[bossKey].combos) || [];
+    const got = list.filter(co => has(bossKey, co.id, cls)).length;
+    return { got, total: list.length };
+  }
+  function total(cls = 'default') {
+    let got = 0, tot = 0;
+    Object.keys(BOSSES).forEach(k => { const c = count(k, cls); got += c.got; tot += c.total; });
+    return { got, total: tot };
+  }
+  function reset(cls = 'default') {
+    const d = read();
+    d.classes[cls] = { island: {}, snow: {}, shrine: {} };
+    write(d);
+  }
+  function open(initialKey, onChange) {
+    const keys = Object.keys(BOSSES);
+    let cur = BOSSES[initialKey] ? initialKey : keys[0];
+    const back = h('div', { class: 'bb-book-back', onpointerdown: e => { if (e.target === back) close(); } });
+    const box = h('div', { class: 'bb-book', role: 'dialog', 'aria-label': 'Boss sticker book' });
+    const close = () => { back.remove(); if (typeof onChange === 'function') onChange(); };
+    function render() {
+      const tot = total(), boss = BOSSES[cur], combos = boss.combos || [];
+      const head = h('div', { class: 'bb-book-head' },
+        h('div', { class: 'bb-book-title' }, h('h2', null, 'Boss sticker book'), h('span', { class: 'bb-book-tot' }, tot.got + ' of ' + tot.total + ' stickers')),
+        h('button', { class: 'btn primary bb-book-done', onclick: close }, 'Done'));
+      const tabs = h('div', { class: 'bb-book-tabs' }, keys.map(k => {
+        const b = BOSSES[k], ct = count(k);
+        return h('button', { class: 'bb-book-tab' + (k === cur ? ' on' : ''), onclick: () => { cur = k; render(); } },
+          pic(b.pose.laugh[0], 'bb-tab-pic'),
+          h('span', { class: 'bb-tab-name' }, b.name),
+          h('b', { class: 'bb-tab-cnt' }, ct.got + '/' + ct.total));
+      }));
+      const grid = h('div', { class: 'bb-book-grid' }, combos.map(co => {
+        const got = has(cur, co.id);
+        const wA = bossAttack(boss, co.pair[0]), wB = bossAttack(boss, co.pair[1]);
+        const artEl = got
+          ? (co.pic
+            ? h('div', { class: 'bb-sticker-art has-pic' }, pic(co.pic, 'bb-st-full'))
+            : h('div', { class: 'bb-sticker-art' },
+              pic(boss.pose[co.pose] ? boss.pose[co.pose][0] : boss.pose.laugh[0], 'bb-st-boss'),
+              h('div', { class: 'bb-st-pair' }, wA && pic(wA.attack.pic), h('span', null, '+'), wB && pic(wB.attack.pic))))
+          : h('div', { class: 'bb-sticker-art locked' },
+            pic(boss.pose[co.pose] ? boss.pose[co.pose][0] : boss.pose.laugh[0], 'bb-st-boss no'),
+            h('div', { class: 'bb-st-pair' }, wA && pic(wA.attack.pic), h('span', null, '+'), wB && pic(wB.attack.pic, 'no')));
+        return h('div', { class: 'bb-sticker ' + (got ? 'got' : 'locked') },
+          got && h('span', { class: 'bb-st-tag' }, 'Found!'),
+          artEl,
+          h('b', { class: 'bb-st-name' }, got ? co.name : comboClue(boss, co)),
+          h('small', { class: 'bb-st-sub' }, got && wA && wB ? wA.attack.name + ' + ' + wB.attack.name : 'Combo hidden'));
+      }));
+      const foot = h('div', { class: 'bb-book-foot' },
+        h('button', { class: 'btn link bb-book-reset', onclick: async () => {
+          const ok = await modal({
+            title: 'Reset sticker book?',
+            body: 'Clear all saved stickers?',
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Reset', value: 1, kind: 'primary' }]
+          });
+          if (ok) { reset(); render(); }
+        } }, 'Reset book'));
+      box.replaceChildren(head, tabs, grid, foot);
+    }
+    back.append(box);
+    $('#modal-root').append(back);
+    render();
+  }
+  return { has, unlock, count, total, reset, open };
+})();
+BossBattle.stickers = StickerBook;
+
+
+/** The party page's sounds (sparkle, ice crack, heartbeat, children cheering, the thaw music), for the kind endings. */
+const BossFx = makeGameAudio('party', {});
+
+Games.register((() => {
+  let c = null, st = null, T = null;
+  const HP = { short: 20, normal: 36, long: 54 }, CHARGE = 5, RAGE = 3, KIND = { safe: '2', strong: '3', lucky: '1–5' };
+  const KINDS = [['flash', 'Quick flash'], ['blur', 'Blur reveal'], ['speed', 'Speed race'], ['order', 'Memory order'], ['say', 'Say it'], ['choose', 'Choose A–D'], ['spell', 'Write it'], ['unscramble', 'Unscramble'], ['sgap', 'Missing word'], ['sbridge', 'Rope bridge']];
+  const src = k => BOSS_ART[k] || k, B = () => st.boss;
+  const wait = ms => new Promise(r => c.later(r, ms));          // never ends if the game is closed, so nothing runs on
+  const NEVER = new Promise(() => {});                           // the same for someone who was talking when the game was closed
+  const img = (k, cls) => h('img', { src: src(k), class: cls || '', alt: '', draggable: 'false' });
+  const heart = () => { const d = h('i', { class: 'bb-heart' }); d.innerHTML = '<svg viewBox="0 0 32 29"><path d="M16 27C6 19 2 14 2 9a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 5-4 10-14 18z"/></svg>'; return d; };
+  const btn = (label, fn, cls) => h('button', { class: 'g-btn ' + (cls || ''), onclick: fn }, label);
+  /** Wait for one of these buttons: [[label, value, class], …]. */
+  const askBtns = (...list) => new Promise(r => { st.foot.replaceChildren(...list.filter(Boolean).map(([l, v, cls]) => btn(l, () => { st.foot.replaceChildren(); c.sfx('select'); r(v); }, cls))); });
+
+  /* ----- the boss ----- */
+  function pose(k, move) {
+    const p = B().pose[k] || B().pose.laugh, im = st.bossImg; st.poseK = k;
+    if (im.dataset.k !== k) { im.src = src(p[0]); im.dataset.k = k; im.style.height = p[1] * 100 + '%'; im.classList.toggle('flip', B().flip.includes(k)); }
+    st.bossEl.className = 'bb-boss' + (st.p3 && !st.anger ? ' scared' : ''); steam(0); if (st.hold) { st.hold.remove(); st.hold = null; }
+    if (move) { void st.bossEl.offsetWidth; st.bossEl.classList.add(move); }
+  }
+  /** Puffs of steam from his head: 0 none, 1 a little, 2 from both ears, 3 boiling over. */
+  function steam(n) {
+    if (!st.steamEl) { st.steamEl = h('div', { class: 'bb-steam' }, [0, 1, 2, 3].map(i => h('img', { src: src('steam'), alt: '', draggable: 'false', style: '--i:' + i }))); st.bossEl.append(st.steamEl); }
+    st.steamEl.dataset.n = n;
+  }
+  /* ----- the class's hero on the left (16 Dec 2026, from the Christmas party page): throws the attacks, ducks or jumps, gets splatted ----- */
+  function hero(k, move) {
+    const p = B().hero[k] || B().hero.ready; st.heroImg.src = src(p[0]); st.heroImg.style.height = p[1] * 100 + '%';
+    st.heroEl.className = 'bb-hero'; if (move) { void st.heroEl.offsetWidth; st.heroEl.classList.add(move); }
+  }
+  /** He says a line (bubble + recording). Resolves when he has finished. */
+  async function say(text) {
+    if (!text) return; const S = st, my = ++S.sayN; S.bub.textContent = text; S.bub.classList.remove('on'); void S.bub.offsetWidth; S.bub.classList.add('on'); BossAudio.mix('low');
+    await ChunkVoice.say(B().who, text);
+    if (st !== S) return NEVER; if (my !== S.sayN) return; BossAudio.mix(S.qOpen ? 'soft' : 'full');
+    c.later(() => { if (my === S.sayN) S.bub.classList.remove('on'); }, 1300);
+  }
+  const hush = () => { st.sayN++; st.bub.classList.remove('on'); ChunkVoice.stop(); BossAudio.mix(st.qOpen ? 'soft' : 'full'); };
+  const label = t => { const S = st; st.sayN++; return ChunkVoice.say('narrator', t).then(() => (st === S ? undefined : NEVER)); };
+  const turnAbout = list => { const k = list[0]; st.said[k] = (st.said[k] || 0) + 1; return list[(st.said[k] - 1) % list.length]; };
+  function msg(t) { st.msg.replaceChildren(...(t ? [T && st.showTeam ? h('b', { class: 'bb-team', style: '--tc:' + T.cols[T.turn] }, T.names[T.turn]) : '', h('span', null, t)] : [])); st.msg.classList.toggle('on', !!t); }
+  /** How he stands while the class chooses. */
+  function idle() {
+    const a = Math.min(2, st.anger); if (!a || st.shield) calm(); else pose((a === 1 ? 'cross' : 'red') + (1 + st.n % 2), a === 1 ? 'idle' : 'fume');
+    steam(a); hero('ready', 'idle');
+  }
+  function calm() { pose(st.shield ? 'hide' : st.p3 ? 'squirm' : st.p2 ? 'annoyed' : ['laugh', 'point', 'sneaky'][st.n % 3], 'idle'); }
+  function big(t, cls) { const e = h('div', { class: 'bb-big ' + (cls || '') }, t); st.scene.append(e); c.later(() => e.remove(), 1500); }
+
+  /* ----- his health (Mr Frost: his icy heart warming up), hearts, the super star, the angry thermometer ----- */
+  function draw() {
+    const pc = Math.max(0, st.hp / st.max);
+    if (B().heart) { const w = 1 - pc; st.bar.style.width = (w * 100).toFixed(1) + '%'; const k = w >= 1 ? 'heart-warm' : w >= .5 ? 'heart-crack' : 'heart-ice'; if (st.heartIc.dataset.k !== k) { st.heartIc.src = src(k); st.heartIc.dataset.k = k; } }
+    else { st.bar.style.width = pc * 100 + '%'; st.barWrap.dataset.lv = pc > 2 / 3 ? 'a' : pc > 1 / 3 ? 'b' : 'c'; st.hpTxt.textContent = Math.max(0, st.hp) + ' / ' + st.max; c.later(() => { if (st) st.ghost.style.width = pc * 100 + '%'; }, 450); }
+    if (st.heartsEl) [...st.heartsEl.children].forEach((e, i) => e.classList.toggle('off', i >= st.hearts));
+    st.starFill.style.setProperty('--f', Math.min(1, st.charge / CHARGE).toFixed(3)); st.starBox.classList.toggle('full', st.charge >= CHARGE);
+    const a = Math.min(RAGE, st.anger), tk = a ? 'therm-' + a : st.key === 'snow' ? 'therm-0' : 'therm-0w';   // no snowflakes for the pirate and the daruma
+    if (st.thermo.dataset.k !== tk) { st.thermo.src = src(tk); st.thermo.dataset.k = tk; st.thermo.classList.remove('pop'); void st.thermo.offsetWidth; st.thermo.classList.add('pop'); }
+    st.thermoBox.dataset.n = a;
+    st.undoBtn.hidden = !st.hist.length || !st.choosing;
+  }
+  function burst(x, y, n, own) {
+    const cols = own || ['#ffd23f', '#ffffff', '#ff8c1a', '#4cc9f0'], box = h('div', { class: 'bb-burst' + (own ? ' wet' : ''), style: 'left:' + x + '%;top:' + y + '%' });
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .4, d = 2.2 + Math.random() * 2.4; box.append(h('i', { style: 'background:' + cols[i % cols.length] + ';--x:calc(var(--su)*' + (Math.cos(a) * d).toFixed(2) + ');--y:calc(var(--su)*' + (Math.sin(a) * d).toFixed(2) + ')' })); }
+    st.scene.append(box); c.later(() => box.remove(), 800);
+  }
+  function damage(d, strong) {
+    st.hp = Math.max(0, st.hp - d); draw(); burst(BX, BY, strong ? 22 : 12);
+    const e = h('div', { class: 'bb-num' + (B().heart ? ' warm' : '') + (strong ? ' big' : '') }, (B().heart ? '+' : '−') + d); e.style.right = 3 + Math.random() * 4 + '%'; st.scene.append(e); c.later(() => e.remove(), 1300);
+    st.scene.classList.remove('shake', 'shake2'); void st.scene.offsetWidth; st.scene.classList.add(strong ? 'shake2' : 'shake');
+  }
+
+  /* ----- things that fly (Web Animations; positions in % of the scene). The hero is on the left (HX), the boss on the right (BX). ----- */
+  const BX = 82, BY = 48, HX = 11, FLOOR = 90, HAND = [HX + 3, 60];
+  function flyer(k, size, cls) { const e = h('div', { class: 'bb-fly ' + (cls || ''), style: '--s:' + size }, img(k)); st.scene.append(e); return e; }
+  /** Move e along points [[x, y, scale, turn°], …] (arc = extra height in the middle, in %), then take it away unless keep. */
+  function path(e, pts, ms, o) {
+    o = o || {}; const W = st.scene.clientWidth, H = st.scene.clientHeight, N = 14, fr = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(t)), f = t - a, p = pts[a], q = pts[a + 1], m = j => (p[j] === undefined ? (j === 2 ? 1 : 0) : p[j]) * (1 - f) + (q[j] === undefined ? (j === 2 ? 1 : 0) : q[j]) * f;
+      fr.push({ transform: 'translate(' + (m(0) * W / 100).toFixed(1) + 'px,' + ((m(1) - (o.arc || 0) * 4 * (i / N) * (1 - i / N)) * H / 100).toFixed(1) + 'px) translate(-50%,-50%) scale(' + (m(2) * (o.flip ? -1 : 1)).toFixed(3) + ',' + m(2).toFixed(3) + ') rotate(' + m(3).toFixed(0) + 'deg)' });
+    }
+    if (e.animate) e.animate(fr, { duration: ms, easing: o.ease || 'linear', fill: 'forwards' }); else e.style.transform = fr[N].transform;
+    if (!o.keep) c.later(() => e.remove(), ms + 20);
+    return wait(ms);
+  }
+  /** The attack's animation. Resolves at the moment it hits him. slow = the last hit, in slow motion. Thrown things leave the hero's hand. */
+  async function launch(a, slow) {
+    const z = slow ? 2.3 : 1, S = st; BossAudio.play('throw', 1.6);
+    if (['lob', 'slide', 'ring', 'plop', 'tickle', 'wrap', 'grow', 'shower', 'volley'].includes(a.fx)) { hero('throw', 'throw'); c.later(() => st === S && hero('ready', 'idle'), 650); }
+    if (slow) S.world.classList.add('zoom');
+    if (a.fx === 'lob') await path(flyer(a.pic, 2.4), [[HAND[0], HAND[1], .7, 0], [BX, 36, 1.15, a.spin === 0 ? 0 : a.spin ? 380 : 720]], 640 * z, { arc: 22 });
+    else if (a.fx === 'slide') await path(flyer(a.pic, 1.9), [[HX + 2, FLOOR, 1, -8], [46, FLOOR, 1, 8], [BX, FLOOR - 2, 1, 0]], 680 * z, { ease: 'ease-out' });
+    else if (a.fx === 'ring') {
+      const e = flyer(a.pic, 3); await path(e, [[HAND[0], HAND[1], .6], [BX - 14, 30, 1.15]], 480 * z, { arc: 12, keep: true });
+      path(e, [[BX - 14, 30, 1.15, -18], [BX - 14, 30, 1.15, 18], [BX - 14, 30, 1.15, -18], [BX - 14, 30, 1.15, 18], [BX - 14, 30, 1.15, 0]], 1100);
+    } else if (a.fx === 'volley') {        // a cannon (or paddle) beside the hero fires five little ones
+      const can = flyer(a.pic, 3.8); path(can, [[-12, 80], [25, 80]], 320, { keep: true, ease: 'ease-out' }); await wait(420);
+      for (let i = 0; i < 5; i++) c.later(() => { if (st !== S) return; path(flyer(a.shot, 1.5), [[31, 72, .8, 0], [BX + (i % 3 - 1) * 4, 34 + i * 7, 1, 360]], 520 * z, { arc: 14 }); can.classList.remove('kick'); void can.offsetWidth; can.classList.add('kick'); }, i * 130);
+      c.later(() => can.remove(), 1900 * z); await wait(500 * z);
+    } else if (a.fx === 'swarm') {
+      const e = flyer(a.pic, 4); await path(e, [[-12, 30], [BX - 4, 30]], 720 * z, { keep: true });
+      path(e, [[BX - 4, 30], [112, 12]], 420, { keep: true }).then(() => path(e, [[112, 34], [BX, 34], [30, 10], [-14, 4]], 1100, { flip: true }));
+    } else if (a.fx === 'rise') {
+      const e = flyer(a.pic, 5.6); await path(e, [[BX - 15, 128, 1], [BX - 11, 62, 1.1], [BX - 9, 66, 1.1]], 640 * z, { keep: true, ease: 'ease-out' });
+      path(e, [[BX - 9, 66, 1.1, -7], [BX - 9, 66, 1.1, 7], [BX - 9, 66, 1.1, -7], [BX - 9, 66, 1.1, 5]], 1100, { keep: true }).then(() => path(e, [[BX - 9, 66, 1.1], [BX - 12, 130, 1]], 420));
+    } else if (a.fx === 'run') {
+      const y = a.y || 78, e = flyer(a.pic, a.sz || 5.4, 'gallop'); await path(e, [[-18, y], [BX - 8, y]], 820 * z, { keep: true }); path(e, [[BX - 8, y], [125, y]], 480);
+    } else if (a.fx === 'walk') {          // runs up and stays with him (it's in his picture)
+      await path(flyer(a.pic, a.sz, 'gallop'), [[-18, a.y], [BX - 6, a.y]], 1000 * z);
+    } else if (a.fx === 'plop') {          // up, over, and down on his head
+      await path(flyer(a.pic, a.sz || 3), [[HAND[0], HAND[1], .6, 0], [60, 6, 1, 0], [BX, 4, 1.1, 0], [BX, 27, 1.1, 0]], 780 * z);
+    } else if (a.fx === 'tickle') {
+      const e = flyer(a.pic, 3); await path(e, [[HAND[0], HAND[1], .7, 0], [BX - 7, 56, 1.1, 20]], 460 * z, { arc: 10, keep: true });
+      await path(e, [[BX - 7, 56, 1.1, 20], [BX - 3, 60, 1.1, -25], [BX - 7, 64, 1.1, 20], [BX - 2, 56, 1.1, -25], [BX - 6, 60, 1.1, 10]], 620 * z);
+    } else if (a.fx === 'wrap') {
+      const e = flyer(a.pic, 3.2); await path(e, [[HAND[0], HAND[1], .6, 0], [BX - 10, 40, 1, 180]], 440 * z, { arc: 10, keep: true });
+      await path(e, [[BX - 10, 36, 1, 180], [BX + 10, 44, .8, 300], [BX - 10, 52, 1.1, 420], [BX + 10, 60, .8, 540], [BX - 8, 66, 1.1, 660], [BX, 60, 1, 720]], 760 * z);
+    } else if (a.fx === 'grow') {
+      await path(flyer(a.pic, 5), [[HAND[0], HAND[1], .2, 0], [50, 52, .6, 10], [BX - 3, 48, 1.25, 4]], 1050 * z, { ease: 'ease-in' });
+    } else if (a.fx === 'shower') {
+      for (let i = 0; i < 5; i++) c.later(() => st === S && path(flyer(a.shot || a.pic, 1.9), [[HAND[0], HAND[1], .7, 0], [BX + (i % 3 - 1) * 5, 30 + i * 8, 1, 300 + i * 60]], 540 * z, { arc: 18 }), i * 110);
+      await wait(580 * z);
+    } else if (a.fx === 'leap') {
+      path(flyer(a.pic, 6), [[8, 108, .9, -28], [34, 46, 1, -18], [58, 24, 1.05, 4], [BX, 40, 1.1, 34], [BX + 8, 120, 1.1, 60]], 1300 * z); await wait(950 * z);
+      const blue = ['#7cc8ee', '#ffffff', '#3b9fe0', '#bfe6fb']; burst(BX, 70, 26, blue); burst(BX - 8, 84, 20, blue); burst(BX + 8, 84, 20, blue);
+    } else if (a.fx === 'sneeze') {        // comes in from the left and blows at him (elephant, hairdryer, taiko)
+      const y = a.y || 64, x = 40, e = flyer(a.pic, a.sz); await path(e, [[-22, y], [x, y]], 620 * z, { keep: true, ease: 'ease-out' });
+      if (!a.air) await path(e, [[x, y, 1, 0], [x - 3, y, 1.04, -7], [x - 4, y, 1.06, -9]], 420 * z, { keep: true });
+      path(e, [[x, y, 1.05, 4], [x - 1, y, 1.05, -2], [x, y, 1.05, 4], [x - 1, y, 1.05, -2], [x, y, 1, 0]], 800, { keep: true }).then(() => path(e, [[x, y], [-26, y]], 520));
+      for (let i = 0; i < 7; i++) c.later(() => { if (st !== S) return; if (a.air) path(flyer('steam', 1.5), [[x + 14, y - 6, .4, 0], [BX, 34 + i % 3 * 12, 1.1, 60]], 380); else burst(x + 16 + i * 3, y - 8 + i % 3 * 3, 8, a.col); }, i * 70);
+      await wait(a.air ? 560 * z : 380 * z);
+    } else if (a.fx === 'flyby') {         // Santa flies over and drops presents on him
+      path(flyer(a.pic, 4.6), [[-18, 48, .9, -4], [40, 36, 1, 0], [BX, 33, 1, 0], [122, 22, .9, -10]], 1700 * z);
+      for (let i = 0; i < 6; i++) c.later(() => st === S && path(flyer(a.shot, 1.5), [[BX - 16 + i * 4, 40, .8, 0], [BX - 7 + i * 3, 62 + i % 2 * 12, 1.1, i % 2 ? 200 : -200]], 420, { ease: 'ease-in' }), (700 + i * 95) * z);
+      await wait(1180 * z);
+    } else {   // drop
+      const e = flyer(a.pic, 5.4); await path(e, [[BX, -30], [BX, 48]], 480 * z, { keep: true, ease: 'ease-in' });
+      path(e, [[BX, 48], [BX + 6, 30, 1, 25], [118, 60, 1, 160]], 800);
+    }
+    if (st === S && slow) c.later(() => S.world.classList.remove('zoom'), 700);
+  }
+
+  /* ----- choose an attack: three big cards, and a shiny 4th "Super star!" card when the star is full (the class sets it off) ----- */
+  /** One attack of each kind. Each kind has its own shuffled pile; a new pile starts with the ones the class hasn't used yet. */
+  function deal() {
+    const want = st.lastId ? partnerFor(B(), st.lastId) : null;
+    st.hand = ['safe', 'strong', 'lucky'].map(k => {
+      if (want && want.kind === k) {
+        const bag = st.bag[k] = st.bag[k] || [];
+        const idx = bag.indexOf(want.attack); if (idx >= 0) bag.splice(idx, 1);
+        st.lastOf[k] = [want.attack, ...(st.lastOf[k] || [])].slice(0, 2);
+        return Object.assign({ kind: k, combo: want.combo }, want.attack);
+      }
+      return Object.assign({ kind: k }, draw1(k, B().attacks[k], a => st.used.includes(a.id)));
+    });
+  }
+  function draw1(k, all, old) {
+    const bag = st.bag[k] = st.bag[k] || [];
+    if (!bag.length) { const l = shuffle(all.slice()); const late = st.lastOf[k] || []; if (old) l.sort((a, b) => old(a) - old(b)); l.sort((a, b) => late.includes(a) - late.includes(b)); bag.push(...l); }   // the last two wait longest
+    const a = bag.shift(); st.lastOf[k] = [a, ...(st.lastOf[k] || [])].slice(0, 2); return a;
+  }
+  const superOk = () => st.charge >= CHARGE && st.hp > 0 && (T || !st.limit || st.hearts > 0);
+  /** Shrink each card's name until it fits its box. */
+  function fitTitles() {
+    if (!st || !st.cards) return;
+    st.cards.querySelectorAll('.bb-card b').forEach(b => {
+      let s = .42; b.style.fontSize = '';
+      for (let i = 0; i < 14 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1); i++) { s -= .02; b.style.fontSize = 'calc(var(--su)*' + s.toFixed(2) + ')'; }
+    });
+  }
+  function choose() {
+    return new Promise(res => {
+      msg('Choose your attack!'); let done = false; st.choosing = true; if (T) st.bub.classList.remove('on');   // teams: less height, so his bubble would cover the message
+      const pick = (a, el) => {
+        if (done) return; done = true; st.choosing = false; c.sfx('select'); st.undoBtn.hidden = true;
+        [...st.cards.children].forEach(x => x.classList.add(x === el ? 'go' : 'bye')); hush();
+        c.later(() => { st.cards.replaceChildren(); msg(''); res(a); }, 380);
+      };
+      st.undoPick = () => { if (done) return; done = true; st.choosing = false; st.cards.replaceChildren(); msg(''); res('undo'); };
+      const list = st.hand.slice(); if (superOk()) list.push({ kind: 'super', name: 'Super star!', pic: 'star' });
+      st.cards.replaceChildren(...list.map((a, i) => {
+        const el = h('button', { class: 'bb-card k-' + a.kind + (a.combo ? ' is-combo' : ''), style: '--i:' + i, onclick: () => pick(a, el) },
+          a.combo && h('span', { class: 'bb-cbadge' }, sparkleSvg(), h('span', null, 'Combo!')),
+          h('b', null, a.name), img(a.pic), h('span', { class: 'bb-hit' + (a.kind === 'super' ? ' gold' : '') }, KIND[a.kind] || '★'));
+        return el;
+      }));
+      fitTitles(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
+      draw();
+    });
+  }
+
+  /* ----- the question: the same challenges as Treasure hunt ----- */
+  /** Safe = the easiest ticked type that suits the word, Strong = the hardest, Lucky = any. */
+  function kindFor(it, how) {
+    const env = { speak: c.canSpeak, pool: st.pool }, can = Object.values(TH_CHALLENGES).filter(ch => ch.word && ch.can(it, env)).map(ch => ch.id);
+    const want = [].concat(st.kinds).filter(k => can.includes(k)), rk = k => TH_CHALLENGES[k].rank || 1;
+    if (!want.length) return can.includes('say') ? 'say' : can[0] || 'read';
+    const r = want.map(rk), lo = Math.min(...r), hi = Math.max(...r);
+    let list = how === 'safe' ? want.filter(k => rk(k) === lo) : how === 'strong' ? want.filter(k => (hi > 1 ? rk(k) >= 2 : true)) : want;
+    if (list.length > 1) list = list.filter(k => k !== st.lastKind);
+    return (st.lastKind = list[rnd(list.length)]);
+  }
+  function nextWord() { if (!st.deck.length) { st.deck = shuffle(st.pool.slice()); if (st.deck.length > 1 && st.deck[st.deck.length - 1] === st.it) st.deck.reverse(); } return (st.it = st.deck.pop()); }
+  /** Resolves true (right), false (wrong) or null (back to the attacks). Big Wrong on the left, big Right on the right (the party page's buttons). */
+  function ask(a, how, o) {
+    o = o || {}; const S = st; S.qOpen = true; BossAudio.mix('soft'); c.sfx('open');
+    return new Promise(res => {
+      const it = a && a.item || nextWord(); if (a) a.item = it;
+      const q = {
+        c, it, w: c.word(it), pool: S.pool, x: { id: '', item: it, cat: { name: '', pool: S.pool } }, body: h('div', { class: 'jp-body' }), answer: h('div', { class: 'jp-answer' }), task: '', opts: [], extra: [], revealed: false,
+        team: T ? T.turn : -1, level: 5, stars: 0, mem: S.mem, eiken: false, mapClue: () => null, live: () => st === S && S.q === q,
+        timer(fn, ms) { if (S.qT) clearTimeout(S.qT); S.qT = fn ? c.later(fn, ms) : 0; },
+        setTask(t) { q.task = t; const e = q.head && q.head.querySelector('.jp-task'); if (e) e.textContent = t; },
+        gate: (k, go) => thStartGate(c, q.body, k, go)
+      };
+      q.reveal = () => {
+        if (q.revealed) return; q.revealed = true; if (q.stop) { const f = q.stop; q.stop = null; f(); }
+        if (q.onReveal) q.onReveal();
+        else { q.answer.textContent = q.w; q.opts.forEach(b => b.classList.add(b._ok ? 'good' : 'dim')); c.say(it); q.body.querySelectorAll('.th-hide').forEach(e => e.classList.remove('th-hide')); q.body.querySelectorAll('.th-blur').forEach(e => e.classList.add('clear')); }
+        if (q.showBtn) q.showBtn.remove();
+      };
+      q.done = t => { if (t != null) q.answer.textContent = t; q.revealed = true; if (q.showBtn) q.showBtn.remove(); };
+      S.q = q; (TH_CHALLENGES[o.kind || kindFor(it, how)] || TH_CHALLENGES.read).build(q);
+      const shut = v => { if (S.q !== q) return; q.timer(null); if (q.close) q.close(); Speech.stop(); over.remove(); S.q = null; S.qOpen = false; BossAudio.mix('full'); if (v !== null) c.record(it, v); res(v); };
+      q.showBtn = btn('Show the answer', q.reveal, 'pri bb-show');
+      q.head = h('div', { class: 'jp-head' }, o.noBack ? '' : btn('Back', () => shut(null), 'sm'), a && a.pic ? h('div', { class: 'bb-qa' }, img(a.pic), h('span', null, a.name)) : h('div', { class: 'bb-qa' }, h('span', null, o.title || '')),
+        h('div', { class: 'jp-task' }, q.task), T && h('b', { class: 'th-who', style: 'background:' + T.cols[T.turn] }, T.names[T.turn]));
+      q.foot = h('div', { class: 'jp-foot bb-qfoot' }, btn('Wrong', () => shut(false), 'bb-no'), h('div', { class: 'bb-qmid' }, q.extra, q.revealed ? null : q.showBtn), btn(o.yes || 'Right!', () => shut(true), 'bb-yes'));
+      const skin = S.key === 'snow' || S.key === 'shrine' || S.key === 'island' ? S.key : 'island';
+      const decor = skin === 'snow'
+        ? [
+            h('div', { class: 'qskin-snow', 'aria-hidden': 'true' }),
+            h('img', { class: 'qskin-holly l', src: TH_SNOW.holly, alt: '', draggable: 'false' }),
+            h('img', { class: 'qskin-holly r', src: TH_SNOW.holly, alt: '', draggable: 'false' })
+          ]
+        : [h('div', { class: 'qskin-trim', 'aria-hidden': 'true' })];
+      const over = h('div', { class: 'jp-q th-q bb-q ' + (q.cls || ''), 'data-skin': skin },
+        h('div', { class: 'qskin-board' }, decor, h('div', { class: 'qskin-inner' }, q.head, q.body, !q.opts.length && !q.noAnswer && q.answer, q.foot)));
+      S.area.append(over); if (q.shown) q.shown();
+    });
+  }
+
+  /* ----- right: hit him ----- */
+  /** Lucky attack: the number runs round 1–5 until someone taps Stop (or after 4 seconds). */
+  function spin() {
+    return new Promise(res => {
+      let n = 1 + rnd(5), on = true; const num = h('b', null, n), box = h('div', { class: 'bb-spin' }, num); st.scene.append(box); msg('Shout "Stop!"'); st.msg.classList.add('top');
+      const stop = () => { if (!on) return; on = false; st.foot.replaceChildren(); msg(''); st.msg.classList.remove('top'); box.classList.add('stop'); c.sfx('reelstop'); c.later(() => { box.remove(); res(n); }, 900); };
+      const step = () => { if (!on) return; n = n % 5 + 1; num.textContent = n; c.sfx('wtick'); c.later(step, 75); }; step(); if (+c.g.limit) c.later(stop, 4000);
+      st.foot.replaceChildren(btn('Stop!', stop, 'pri bb-stop'));
+    });
+  }
+  async function strike(a, bonus) {
+    if (!st.used.includes(a.id)) st.used.push(a.id);
+    const combo = !bonus && st.lastId ? findCombo(B(), st.lastId, a.id) : null;
+    let baseD = a.kind === 'safe' ? 2 : a.kind === 'strong' ? 3 : await spin();
+    const sup = !bonus && Math.random() < 1 / 6; if (sup) baseD *= 2;
+    const sh = st.shield; if (sh) baseD = Math.max(1, Math.floor(baseD / 2));
+    const bonusD = combo ? 2 : 0, totalD = baseD + bonusD;
+    const last = !bonus && totalD >= st.hp;
+    if (!combo) {
+      if (!bonus) st.lastId = a.id;
+      await launch(a, last);
+      BossAudio.play(sh ? B().breakSnd : a.snd, sh ? 0 : a.vol);
+      st.shield = false; pose(sh ? 'shock' : a.pose, 'hurt'); hero('cheer', 'cheer'); if (bonus) { big('+' + baseD); burst(BX, BY, 14); } else damage(baseD, sup || last || baseD >= 4);
+      if (T) T.add(T.turn, baseD);
+      if (last) { if (T) T.add(T.turn, 3); return; }
+      // a super hit no longer cuts the joke short: he keeps his funny reaction and says its line
+      if (sup) { await wait(350); big('Super hit!', 'gold'); BossAudio.play('super', 1.3); label('Super hit!'); await wait(900); }
+      // the funny reaction stays on screen while he talks, and 1.6 seconds after (Mark: "let the reactions stay longer")
+      const p = say(sh ? B().lines.broke : turnAbout(a.say)); await Promise.race([p.then(() => wait(1600)), wait(6500)]);
+      return;
+    }
+    st.lastId = null;
+    if (!st.combos.includes(combo.id)) st.combos.push(combo.id);
+    const isNew = StickerBook.unlock(st.key, combo.id);
+    await launch(a, last);
+    BossAudio.play(sh ? B().breakSnd : a.snd, sh ? 0 : a.vol);
+    st.shield = false; pose(sh ? 'shock' : a.pose, 'hurt'); hero('cheer', 'cheer');
+    damage(baseD, sup || baseD >= 4); if (T) T.add(T.turn, baseD);
+    await wait(450);
+    const wA = bossAttack(B(), combo.pair[0]), wB = bossAttack(B(), combo.pair[1]);
+    const banner = h('div', { class: 'bb-cbanner' }, sparkleSvg(), h('span', null, 'Combo!'), h('b', null, combo.name), h('em', null, '+2'));
+    const pop = h('div', { class: 'bb-combo-pop' },
+      isNew && h('span', { class: 'bb-cnew' }, 'New sticker!'),
+      h('div', { class: 'bb-cpop-pair' }, wA && img(wA.attack.pic), h('b', null, '+'), wB && img(wB.attack.pic)));
+    st.scene.append(banner, pop);
+    BossFx.play('sparkle', 1.4); BossAudio.play('super', 1.3);
+    burst(BX, BY, 24, ['#ffd23f', '#ffffff', '#ff8c1a', '#4cc9f0']);
+    burst(BX - 10, BY - 12, 16, ['#ffd23f', '#fff6a8']);
+    pose(combo.pose || a.pose, 'pop');
+    damage(bonusD, true); if (T) T.add(T.turn, bonusD);
+    const p = say(combo.say); await Promise.race([p.then(() => wait(1600)), wait(6500)]);
+    banner.remove(); pop.remove();
+    if (last) { if (T) T.add(T.turn, 3); return; }
+    if (sup) { await wait(250); big('Super hit!', 'gold'); BossAudio.play('super', 1.3); label('Super hit!'); await wait(800); }
+  }
+
+  /* ----- the angry thermometer, and how he fights back at the hero. No spoken "I'm angry" lines (Mark, 10 and 15 Dec) ----- */
+  /** Another hit: one step angrier. At the top he boils over and attacks. */
+  async function anger(n) {
+    if (st.hp <= 0) return; st.anger = Math.min(RAGE, st.anger + (n || 1)); draw();
+    if (st.anger >= RAGE) return attack(); BossAudio.play('steam1', 1.6);
+  }
+  /** Boiling over → throw at the hero (twice in the last third) → cool down. */
+  async function attack() {
+    const S = st, hid = S.shield; S.anger = RAGE; S.atk = S.n; draw(); S.boils++; hush(); BossAudio.play('steam2', 1.7);
+    pose(S.boils % 2 ? 'mad1' : 'mad2', 'rage'); steam(3); hero('worried', 'idle'); S.scene.classList.remove('shake'); void S.scene.offsetWidth; S.scene.classList.add('shake');
+    big('Look out!', 'gold'); if (S.boils === 1) await label('Look out! He\'s angry!'); else { c.later(() => BossAudio.play('stamp', 1.3), 250); await wait(1200); }
+    await fightBack(false); if (S.p3 && S.hp > 0 && (T || !S.limit || S.hearts > 0)) await fightBack(true);
+    S.anger = 0; S.shield = hid; draw(); pose('cool', 'sway'); BossAudio.play('cool', 1.6); await Promise.race([say(B().lines.cool), wait(3700)]);
+  }
+  const ARROW = up => { const d = h('i', { class: 'bb-arrow' }); d.innerHTML = '<svg viewBox="0 0 40 40"><path d="' + (up ? 'M20 4l15 17h-9v15H14V21H5z' : 'M20 36L5 19h9V4h12v15h9z') + '"/></svg>'; return d; };
+  async function fightBack(again) {
+    const w = draw1('throws', B().throws), H = st.bossEl.clientHeight, o = B().hold, fl = B().flip.includes('wind'); pose('wind', 'windup'); steam(2); hero('worried', 'idle');
+    st.hold = h('img', { class: 'bb-hold', src: src(w.pic), alt: '', draggable: 'false', style: 'left:' + (fl ? -o[0] : o[0]) * H + 'px;bottom:' + o[1] * 100 + '%;height:' + o[2] * 100 + '%' }); st.bossEl.append(st.hold);
+    const talk = say(again ? B().lines.again : w.say); await Promise.race([talk, wait(again ? 1100 : 1500)]);
+    msg('Duck or jump?');
+    const ch = await new Promise(r => { st.cards.replaceChildren(...['duck', 'jump'].map(k => h('button', { class: 'bb-dodge ' + k, onclick: () => { st.cards.replaceChildren(); r(k); } }, ARROW(k === 'jump'), k === 'duck' ? 'Duck!' : 'Jump!'))); });
+    hush(); msg(''); big(ch === 'duck' ? 'Duck!' : 'Jump!', 'gold'); label(ch === 'duck' ? 'Duck!' : 'Jump!'); await wait(1000);
+    const low = Math.random() < .5, safe = (ch === 'jump') === low, y = low ? 86 : 62, e = flyer(w.pic, 2.6, 'front');
+    pose('throw', 'lunge'); BossAudio.play('throw', 1.6);
+    c.later(() => { if (st) hero(ch, ch); }, 240);   // the hero ducks or jumps just before it arrives
+    await path(e, [[BX - 10, 42, .5, 0], [HX + 2, y, 1.1, -300]], 560, { keep: true, arc: low ? 0 : 6 });
+    if (safe) {   // it misses, bounces back and bonks him
+      path(e, [[HX + 2, y, 1.1, -300], [-12, y + (low ? 2 : -6), 1.2, -480]], 380); BossAudio.play('dodge', 1.8); big('Missed!', 'gold');
+      pose('annoyed', 'stamp'); await wait(500); hero('cheer', 'cheer'); c.sfx('boing');
+      await path(flyer(w.pic, 2.4, 'front'), [[-10, low ? 80 : 20, 1.3, 0], [BX, 34, .8, 620]], 560, { arc: 14 });
+      BossAudio.play('bonk', 1.8); pose('ears', 'hurt'); if (st.hp > 1) { damage(1); if (T) T.add(T.turn, 1); } else burst(BX, BY, 10);   // never the last hit: that's the class's
+      await wait(250); await Promise.race([say(st.bonks++ % 2 ? B().lines.miss : B().lines.bonk), wait(3800)]);
+    } else {      // splat! the hero gets it (a heart for the whole class, a point for a team)
+      BossAudio.play('squelch', 2); e.remove(); const cols = B().splat[w.mess ? 'mess' : 'hit']; burst(HX, y - 6, 18, cols); burst(HX + 2, y - 14, 10, cols);
+      hero(w.mess ? 'mess' : 'hit', 'hit'); big('Splat!', 'gold'); st.scene.classList.remove('shake'); void st.scene.offsetWidth; st.scene.classList.add('shake');
+      if (T) T.add(T.turn, -1); else if (st.limit) { st.hearts = Math.max(0, st.hearts - 1); draw(); }
+      await wait(400); pose(st.p3 ? 'laugh' : 'happy', 'dance'); await Promise.race([say(B().lines.got), wait(3000)]); await wait(900);
+    }
+    hero('ready', 'idle'); await wait(200);
+  }
+
+  /* ----- his health changes him: at 2/3 he hides, at 1/3 he squirms and the music gets faster (no begging, no crying: Mark, 11 Dec) ----- */
+  async function phases() {
+    if (st.hp <= 0) return;
+    if (!st.p3 && st.hp <= st.max / 3) {
+      st.p2 = st.p3 = true; st.shield = false; BossAudio.music(st.key + '-fast'); pose('squirm', 'shiver'); await wait(900); if (st.atk !== st.n) await attack();
+    } else if (!st.p2 && st.hp <= st.max * 2 / 3) { st.p2 = true; st.shield = true; pose('hide', 'pop'); c.sfx('boing'); await say(B().lines.hide); }
+  }
+  /* ----- the super star: everyone names three pictures in 12 seconds; the hero throws one thing for each ----- */
+  async function superMove() {
+    st.charge = 0; draw(); BossFx.play('sparkle', 1.4); BossAudio.play('charge', 1.5); big('Super star!', 'gold'); pose('squirm', 'shiver'); hero('cheer', 'cheer'); label('Super move!'); await wait(1300); await Promise.race([say(B().lines.move), wait(4700)]);
+    const S = st, vis = S.pool.filter(hasPic), list = shuffle((vis.length >= 3 ? vis : S.pool).slice()).slice(0, 3), SECS = +c.g.limit || 0;
+    const hits = await new Promise(res => {
+      let i = -1, n = 0, on = false, over = false; const bar = h('i'), pips = h('div', { class: 'gm-pips' }, list.map(() => h('i'))), view = h('div', { class: 'bb-sview' }), foot = h('div', { class: 'jp-foot bb-qfoot' });
+      const card = h('div', { class: 'jp-q bb-super' }, h('div', { class: 'bb-stop-row' }, pips, h('div', { class: 'bb-clock' + (SECS ? '' : ' none') }, bar)), view, foot); S.area.append(card); S.qOpen = true; BossAudio.mix('soft');
+      const end = () => { if (over) return; over = true; S.qOpen = false; view.replaceChildren(h('div', { class: 'bb-sres' }, n + ' / ' + list.length)); foot.replaceChildren(); c.sfx(n ? 'fanfare' : 'aww'); c.later(() => { card.remove(); BossAudio.mix('full'); res(n); }, 1000); };
+      const show = () => { if (++i >= list.length) return end(); const it = list[i]; on = true; view.replaceChildren(hasPic(it) ? pic(it, 'pfill') : h('div', { class: 'q-word' }, clueText(it) || c.word(it))); c.sfx('swish'); };
+      const mark = ok => { if (!on || over) return; on = false; if (ok) { n++; pips.children[i].classList.add('on'); c.sfx('correct'); } else c.sfx('back'); show(); };
+      view.append(h('div', { class: 'bb-sgate' }, h('b', null, 'Super star!'), h('p', null, SECS ? 'Everyone! Say three words in ' + SECS + ' seconds.' : 'Everyone! Say three words!')));
+      foot.append(btn('Go!', () => {
+        foot.replaceChildren(btn('Skip', () => mark(false), 'bb-no'), btn('Right!', () => mark(true), 'bb-yes'));
+        if (SECS) { bar.style.transition = 'width ' + SECS + 's linear'; requestAnimationFrame(() => { bar.style.width = '0%'; }); c.later(end, SECS * 1000); } show();
+      }, 'bb-yes bb-go'));
+    });
+    if (hits === list.length && !T && st.limit && st.hearts < st.limit) { st.hearts++; draw(); BossAudio.play('heart', 1.6); big('+1 heart!', 'gold'); const e = st.heartsEl.children[st.hearts - 1]; e.classList.add('new'); c.later(() => e.classList.remove('new'), 1500); await label('Perfect! One more heart!'); await wait(200); }
+    if (!hits) { pose('laugh', 'dance'); hero('worried', 'idle'); await wait(900); return draw(); }
+    const all = shuffle(Object.values(B().attacks).flat().filter(a => a.fx === 'lob'));
+    for (let i = 0; i < hits && st.hp > 0; i++) {
+      const a = all[i % all.length], d = st.shield ? 1 : 2, last = d >= st.hp; hero('throw', 'throw');
+      await path(flyer(a.pic, 2.8), [[HAND[0], HAND[1], .7], [BX, 38, 1.2, 420]], last ? 1300 : 450, { arc: 18 });
+      BossAudio.play(st.shield ? B().breakSnd : a.snd); st.shield = false; pose(i % 2 ? 'ears' : a.pose, 'hurt'); damage(d, true); if (T) T.names.forEach((_, t) => T.add(t, d)); await wait(380);
+    }
+    draw(); hero('cheer', 'cheer'); if (st.hp > 0) { pose('dizzy', 'sway'); await Promise.race([say(B().lines.super), wait(3500)]); await wait(400); }
+  }
+
+  /* ----- the endings ----- */
+  async function lastChance() {
+    pose('laugh', 'dance'); hero('worried', 'idle'); big('Last chance!', 'gold'); label('Last chance!'); await wait(1200); await Promise.race([say(B().lines.last), wait(4600)]); hush();
+    const ok = await ask(null, 'safe', { noBack: true, title: 'Last chance!', yes: 'Right!' });
+    if (ok) { st.hearts = 2; draw(); BossAudio.play('cheer', 1.4); big('2 hearts!', 'gold'); pose('shock', 'hurt'); hero('cheer', 'cheer'); await wait(1600); return true; }
+    BossAudio.stopMusic(.6); pose('happy', 'dance'); c.sfx('aww'); msg(B().name + ' wins!'); say(B().lines.win);
+    if (await askBtns(['Finish', 'end'], ['Try again', 'again', 'pri']) === 'end') { c.finish(); return false; }
+    hush(); msg(''); st.hearts = st.limit; st.hist = []; BossAudio.music(st.key + (st.p3 ? '-fast' : '')); draw(); return true;
+  }
+  /** Teams that have had fewer turns get one last shot while he runs away. */
+  async function lastShots() {
+    const most = Math.max(...st.turns); let left = st.turns.map((n, i) => (n < most ? i : -1)).filter(i => i >= 0); if (!left.length) return;
+    left = T.names.map((_, i) => (T.turn + 1 + i) % T.n).filter(i => left.includes(i));
+    for (const i of left) {
+      st.lastId = null; T.setTurn(i); st.showTeam = true; pose('run', 'runaway'); BossAudio.play('scamper', 1.6); big('One last shot!', 'gold'); await wait(1550); deal(); const a = await pickLast(); if (await ask(a, a.kind, { noBack: true })) await strike(a, true); else { c.sfx('aww'); pose('run', 'runaway'); await wait(900); }
+    }
+    hush();
+  }
+  const pickLast = async () => { st.hist = []; st.charge = 0; const a = await choose(); return a; };
+  async function victory() {
+    const S = st, boss = B(); S.hist = []; draw(); BossAudio.stopMusic(1.2); await wait(700); pose('dizzy', 'sway'); hero('cheer', 'cheer'); await wait(1100);
+    if (T) await lastShots();
+    S.showTeam = false; msg('');
+    // the kind ending (16 Dec 2026): Skip goes straight to the party
+    S.foot.replaceChildren(btn('Skip', () => { if (S.skip) return; S.skip = true; S.foot.replaceChildren(); party(); }, 'sm bb-skip'));
+    const go = () => st === S && !S.skip;
+    await ENDINGS[boss.end](S, go);
+    if (go()) { S.foot.replaceChildren(); party(); }
+  }
+  /** Two characters in one picture (the hero giving him something): hides both of them while it shows. */
+  function pair(k, hgt, x) { st.heroEl.classList.add('gone'); st.bossEl.classList.add('gone'); const e = h('div', { class: 'bb-pair', style: '--h:' + hgt + '%;left:' + x + '%' }, img(k)); st.scene.append(e); return e; }
+  function unpair(e) { e.remove(); st.heroEl.classList.remove('gone'); st.bossEl.classList.remove('gone'); }
+  function prizeIn(k) { const p = h('div', { class: 'bb-prize' }, img(k)); st.scene.append(p); c.sfx('jackpot'); burst(48, 70, 20); return p; }
+  const ENDINGS = {
+    /* Mr Frost: the party page's Thaw. The icy heart cracks and turns warm, and the hero pops the Christmas jumper on him. */
+    async thaw(S, go) {
+      pose('drip', 'hurt'); const flash = h('div', { class: 'bb-flash' }); S.scene.append(flash); c.later(() => flash.remove(), 1300); await wait(900); if (!go()) return;
+      const ht = h('div', { class: 'bb-bigheart' }, img('heart-ice')); S.scene.append(ht); await wait(1000); if (!go()) return ht.remove();
+      BossFx.play('icecrack', 1.6); ht.firstChild.src = src('heart-crack'); ht.classList.add('crack'); await wait(1100); if (!go()) return ht.remove();
+      burst(50, 48, 30, ['#cfe9ff', '#ffffff', '#9fd0ff', '#e8f6ff']); burst(50, 48, 20, ['#cfe9ff', '#ffffff']);
+      ht.firstChild.src = src('heart-warm'); ht.classList.remove('crack'); ht.classList.add('warm'); BossFx.play('heartbeat', 1.6); BossFx.music('xp-thaw');
+      S.scene.classList.add('golden'); await wait(1500); ht.classList.add('bye'); c.later(() => ht.remove(), 700); if (!go()) return;
+      pose('shy', 'idle'); await Promise.race([say(B().lines.kind1), wait(7000)]); if (!go()) return;
+      hero('run', 'run'); await wait(1000); if (!go()) return;
+      const p = pair('x-pullover', 58, 78); BossAudio.play('jumper', 1.4); await wait(1500); unpair(p); if (!go()) return;
+      pose('jumperopen', 'dance'); hero('cheer', 'cheer'); BossFx.play('kidscheer', 1.4); burst(BX, 40, 30); burst(HX, 50, 20); await wait(2200);
+    },
+    /* Captain Grumble: he gives up the treasure, the hero shares a gold coin with him, and he learns that sharing is best. */
+    async share(S, go) {
+      pose('beaten', 'fall'); c.sfx('drop'); await wait(450); const chest = prizeIn('i-chest'); await Promise.race([say(B().lines.beaten), wait(5200)]); if (!go()) return;
+      hero('run', 'run'); await wait(1000); if (!go()) return;
+      const p = pair('x-gcoin', 60, 70); BossFx.play('sparkle', 1.4); burst(70, 52, 14, ['#ffd23f', '#fff6a8', '#f2b705']);
+      await Promise.race([say(B().lines.kind1), wait(7000)]); unpair(p); if (!go()) return;
+      pose('coin', 'pop'); hero('cheer', 'cheer'); burst(BX - 4, 30, 16, ['#ffd23f', '#fff6a8', '#f2b705']);
+      await Promise.race([say(B().lines.kind2), wait(6000)]); if (!go()) return;
+      chest.querySelector('img').src = src('i-chestopen'); pose('share', 'idle'); BossFx.play('sparkle', 1.2);
+      for (let i = 0; i < 6; i++) c.later(() => st === S && path(flyer('n-coin', 1.1, 'front'), [[36, 74, .6, 0], [HX + 2 + i % 3 * 2, 58 + i % 2 * 8, 1, 540]], 620, { arc: 22 }), i * 160);
+      await wait(1400); hero('cheer', 'cheer'); BossFx.play('kidscheer', 1.3); pose('pdance', 'dance'); await wait(2000);
+    },
+    /* Mr Wobble: the hero paints his other eye, and his wish comes true. */
+    async eye(S, go) {
+      pose('beaten', 'fall'); c.sfx('drop'); await wait(450); const bags = prizeIn('n-bags'); await Promise.race([say(B().lines.beaten), wait(5200)]); bags.remove(); if (!go()) return;
+      pose('laugh', 'pop'); hero('run', 'run'); await wait(1000); if (!go()) return;
+      const p = pair('x-weye', 50, 70); BossAudio.play('w-brush', 1.2);
+      await Promise.race([say(B().lines.kind1), wait(5000)]); if (!go()) return unpair(p);
+      const flash = h('div', { class: 'bb-flash' }); S.scene.append(flash); c.later(() => flash.remove(), 1300); BossFx.play('sparkle', 1.6); await wait(350); unpair(p);
+      pose('amazed', 'pop'); hero('cheer', 'cheer'); S.scene.classList.add('golden'); burst(BX, 36, 24, ['#ffd23f', '#ffffff', '#ef4444']); await wait(700); if (!go()) return;
+      pose('happy2', 'dance'); await Promise.race([say(B().lines.kind2), wait(8500)]); if (!go()) return;
+      pose('dance2', 'dance'); BossFx.play('kidscheer', 1.3); burst(BX, 40, 30); burst(HX, 50, 20); await wait(2000);
+    }
+  };
+  function party() {
+    const S = st, boss = B(); hush(); if (S.fw) S.fw(); if (S.partyEl) S.partyEl.remove(); S.foot.replaceChildren(); BossFx.stopMusic(.4);
+    const cv = h('canvas', { class: 'bb-fw' }), title = h('div', { class: 'bb-title' }, boss.title || 'You beat ' + boss.name + '!'), bub = h('div', { class: 'bb-pbub' }, boss.lines.party), all = Object.values(boss.attacks).flat(), got = all.filter(a => S.used.includes(a.id)).length;
+    // what the class has used; the rest stay shadows (a reason to play again)
+    const combos = boss.combos || [], gotC = combos.filter(co => StickerBook.has(S.key, co.id)).length;
+    const cshelf = combos.length ? h('button', { type: 'button', class: 'bb-cshelf', onclick: () => StickerBook.open(S.key) },
+      h('b', null, 'Combos found: ' + gotC + ' of ' + combos.length),
+      h('div', { class: 'bb-cgrid' }, combos.map((co, i) => {
+        const found = StickerBook.has(S.key, co.id), now = S.combos.includes(co.id);
+        const wA = bossAttack(boss, co.pair[0]), wB = bossAttack(boss, co.pair[1]);
+        return h('div', { class: 'bb-ctile' + (found ? ' got' : ' no') + (now ? ' now' : ''), style: '--i:' + i },
+          found && co.pic
+            ? h('div', { class: 'bb-cimgs' }, img(co.pic, 'full'))
+            : h('div', { class: 'bb-cimgs' }, wA && img(wA.attack.pic), h('em', null, '+'), wB && img(wB.attack.pic, found ? '' : 'no')),
+          h('span', null, found ? co.name : comboClue(boss, co)));
+      }))) : null;
+    const shelf = h('div', { class: 'bb-shelf' }, h('b', null, got === all.length ? 'You used all ' + all.length + ' weapons!' : 'You used ' + got + ' of ' + all.length + ' weapons!'), h('div', null, all.map((a, i) => h('i', { class: S.used.includes(a.id) ? '' : 'no', style: '--i:' + i }, img(a.pic)))));
+    const prow = h('div', { class: 'bb-prow' }, shelf), foot = h('div', { class: 'bb-pfoot' }, cshelf, prow);
+    const conf = h('div', { class: 'bb-conf' }, Array.from({ length: 46 }, (_, i) => h('i', { style: 'left:' + rnd(100) + '%;background:' + ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#fff', '#ec4899'][i % 6] + ';animation-delay:' + (Math.random() * 3).toFixed(2) + 's;animation-duration:' + (2.6 + Math.random() * 2).toFixed(2) + 's' })));
+    const el = h('div', { class: 'bb-party' }, h('div', { class: 'bb-pbg', style: 'background-image:url(' + src('end-' + S.key) + ')' }), cv, conf, title, boss.heart ? h('div', { class: 'bb-pheart' }, img('heart-warm')) : null, bub, foot); S.partyEl = el; S.area.append(el);
+    BossAudio.music(S.key + '-end'); BossAudio.play('cheer', 1.6); c.later(() => BossAudio.play('cheer', 1.1), 3400);
+    S.fw = fireworks(cv);
+    c.later(() => { if (st !== S) return; bub.classList.add('on'); BossAudio.mix('low'); ChunkVoice.say(boss.who, boss.lines.party).then(() => { if (st === S) BossAudio.mix('full'); }); }, 2200);
+    c.later(() => { if (st !== S) return; prow.prepend(btn('Watch again', () => { el.remove(); S.partyEl = null; party(); })); prow.append(btn('Sticker book', () => StickerBook.open(S.key)), btn(T ? 'Scores' : 'Finish', () => c.finish(), 'pri')); }, 3200);
+  }
+  /** Silent fireworks on a canvas. Returns the function that stops them. */
+  function fireworks(cv) {
+    const x = cv.getContext('2d'), COL = ['#ff5d5d', '#ffd23f', '#4ade80', '#60a5fa', '#f472b6', '#ffffff']; let on = true, sp = [], next = 0, last = performance.now();
+    const frame = now => {
+      if (!on || !cv.isConnected) return; const W = cv.clientWidth, H = cv.clientHeight, dt = Math.min(.05, (now - last) / 1000); last = now; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H; x.clearRect(0, 0, W, H);
+      if (now > next) { next = now + 420 + Math.random() * 420; const cx = W * (.08 + Math.random() * .84), cy = H * (.08 + Math.random() * .24), col = COL[rnd(6)]; for (let i = 0; i < 54; i++) { const a = i / 54 * 6.283, v = H * (.14 + Math.random() * .16); sp.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1.3 + Math.random() * .5, col }); } }
+      sp = sp.filter(p => { p.l -= dt; if (p.l <= 0) return false; p.vy += H * .16 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = Math.min(1, p.l); x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, Math.max(2, W / 300), 0, 6.283); x.fill(); return true; }); x.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame); return () => { on = false; };
+  }
+
+  /* ----- the battle ----- */
+  const KEEP = ['hp', 'hearts', 'charge', 'p2', 'p3', 'shield', 'chance', 'n', 'anger', 'lastId'];
+  function snap() { const s = {}; KEEP.forEach(k => { s[k] = st[k]; }); s.turns = st.turns.slice(); s.used = st.used.slice(); s.combos = st.combos.slice(); s.hand = (st.hand || []).slice(); if (T) { s.scores = T.scores.slice(); s.turn = T.turn; } return s; }
+  function undo() {
+    const s = st.hist.pop(); if (!s) return; KEEP.forEach(k => { st[k] = s[k]; }); st.turns = s.turns.slice(); st.used = s.used.slice(); st.combos = s.combos.slice(); if (s.hand && s.hand.length) st.hand = s.hand.slice(); if (T) { T.scores = s.scores.slice(); T.setTurn(s.turn); }
+    BossAudio.music(st.key + (st.p3 ? '-fast' : '')); c.sfx('back'); draw();
+  }
+  async function battle() {
+    const S = st; await S.ready; if (st !== S) return; S.scene.classList.remove('wait'); pose('laugh', 'enter'); hero('ready', 'enter'); await wait(500); say(B().lines.start);
+    await askBtns(['Fight!', 1, 'bb-start bb-start-' + S.key]);   // a festive Fight! button for each boss
+    hush(); BossAudio.music(S.key); S.showTeam = true; deal(); idle(); let first = true;
+    while (st === S) {
+      idle(); if (S.p3 && S.hp <= 5 && !S.low && B().lines.low) { S.low = true; say(B().lines.low); } else if (first) label('Choose your attack!');
+      first = false; const a = await choose(); if (a === 'undo') { undo(); continue; }
+      if (a.kind === 'super') {   // the class sets off the super star when they like; it isn't a team's turn
+        S.hist.push(S.before = snap()); await superMove(); await phases(); if (S.hp <= 0) return victory(); deal(); continue;
+      }
+      const ok = await ask(a, a.kind); if (ok === null) continue;
+      S.hist.push(S.before = snap()); if (S.hist.length > 30) S.hist.shift(); S.n++; if (T) S.turns[T.turn]++;
+      if (ok) {
+        if (S.charge < CHARGE) { S.charge++; draw(); if (S.charge >= CHARGE) { BossFx.play('sparkle', 1.2); big('Super star ready!', 'gold'); } }
+        await strike(a); const was = S.p3; await phases(); if (S.p3 === was) await anger(); await phases();
+      } else { S.lastId = null; await attack(); await phases(); }
+      if (S.hp <= 0) return victory();
+      if (!T && S.limit && S.hearts <= 0 && !await lastChance()) return;
+      if (T) T.nextTurn(); deal();
+    }
+  }
+
+  return {
+    id: 'boss', name: 'Boss battle', icon: '', minItems: 4, allItems: true, noScore: true, noTimer: true, teamTricks: false,
+    blurb: 'Choose an attack and answer its question. Right: your hero throws it at the boss! Watch his thermometer. When he boils over, shout Duck! or Jump!',
+    options: [
+      { key: 'boss', label: 'Boss', choices: [['island', 'Captain Grumble'], ['snow', 'Mr Frost'], ['shrine', 'Mr Wobble']], def: 'island' },
+      { key: 'teams', label: 'Play as', choices: [['off', 'Whole class'], ['on', 'Teams']], def: 'off' },
+      { key: 'len', label: 'Length', choices: [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']], def: 'normal' },
+      { key: 'kinds', label: 'Question types', multi: true, choices: KINDS, def: ['flash', 'blur', 'speed', 'order', 'say', 'choose'] },
+      { key: 'hearts', label: 'Hearts', choices: [['3', '3'], ['5', '5'], ['off', 'The class can’t lose']], def: '5', show: g => g.teams !== 'on', more: true },
+      { key: 'orderN', label: 'Memory order: cards', choices: [['3', '3'], ['4', '4'], ['5', '5']], def: '3', show: g => [].concat(g.kinds).includes('order'), more: true },
+      { key: 'limit', label: 'Time limit (super star)', choices: [['off', 'None'], ['12', '12 seconds'], ['20', '20 seconds'], ['30', '30 seconds']], def: 'off' },
+      { key: 'music', label: 'Battle music', choices: [['on', 'On'], ['off', 'Off']], def: 'on', more: true }
+    ],
+    hubExtra(set, rerender) {
+      const tot = StickerBook.total();
+      return h('div', { class: 'bb-hub-book' },
+        h('button', { type: 'button', class: 'btn', onclick: () => StickerBook.open(gopt('boss').boss || 'island', rerender) },
+          sparkleSvg(), h('span', null, 'Sticker book'), h('b', { class: 'bb-hub-cnt' }, tot.got + ' / ' + tot.total)));
+    },
+    init(ctx) {
+      c = ctx; const F = BossBattle.next; BossBattle.next = null;
+      const g = c.g = F ? Object.assign({}, c.g, { boss: F.boss, teams: F.scores ? 'on' : 'off', len: 'short', kinds: F.kinds, orderN: F.orderN }) : c.g;
+      T = g.teams === 'on' ? c.teams(0, { step: 1 }) : null;
+      const key = BOSSES[g.boss] ? g.boss : 'island', limit = T || g.hearts === 'off' ? 0 : +g.hearts || 5, pool = ThMini.unique(F && F.items && F.items.length >= 4 ? F.items : c.pool, c);
+      st = { key, boss: BOSSES[key], pool: pool.length >= 2 ? pool : c.pool, kinds: g.kinds, max: HP[g.len] || HP.normal, limit, hearts: limit, charge: 0, p2: false, p3: false, shield: false, n: 0, anger: 0, boils: 0, bonks: 0, atk: -1, bag: {}, lastOf: {}, used: [], lastId: null, combos: [], turns: T ? T.names.map(() => 0) : [0], deck: [], mem: { used: {} }, hist: [], said: {}, sayN: 0, qT: 0 };
+      st.hp = st.max; const boss = st.boss;
+      // his bar: Mr Frost's icy heart warms up; the others have a health bar
+      if (boss.heart) { st.bar = h('i', { class: 'bb-warm' }); st.heartIc = img('heart-ice', 'bb-hic'); st.barWrap = h('div', { class: 'bb-hbar' }, st.heartIc, h('div', { class: 'bb-track' }, st.bar, h('b', null, boss.name + '\'s heart'))); }
+      else { st.bar = h('i', { class: 'bb-hp' }); st.ghost = h('i', { class: 'bb-ghost' }); st.hpTxt = h('span', { class: 'bb-hpt' }); st.barWrap = h('div', { class: 'bb-bar' }, st.ghost, st.bar, h('em', { style: 'left:33.33%' }), h('em', { style: 'left:66.67%' }), h('b', null, boss.name), st.hpTxt); }
+      st.heartsEl = limit ? h('div', { class: 'bb-hearts', 'aria-label': 'Hearts' }, Array.from({ length: limit }, heart)) : null;
+      st.starFill = h('div', { class: 'bb-star' }, img('star', 'bg'), img('star', 'fg')); st.starBox = h('div', { class: 'bb-starbox' }, st.starFill, h('small', null, 'Super star'));
+      st.thermo = img(key === 'snow' ? 'therm-0' : 'therm-0w', 'bb-therm'); st.thermoBox = h('div', { class: 'bb-thermbox' }, st.thermo, h('small', null, 'Angry'));
+      st.undoBtn = h('button', { class: 'g-btn sm bb-undo', hidden: true, onclick: () => st.undoPick && st.undoPick() }, 'Undo');
+      st.bossImg = h('img', { alt: boss.name, draggable: 'false' }); st.bossEl = h('div', { class: 'bb-boss' }, st.bossImg);
+      st.heroImg = h('img', { alt: '', draggable: 'false', src: src(boss.hero.ready[0]) }); st.heroEl = h('div', { class: 'bb-hero' }, st.heroImg);
+      st.bub = h('div', { class: 'bb-bub' }); st.msg = h('div', { class: 'bb-msg' }); st.cards = h('div', { class: 'bb-cards' }); st.foot = h('div', { class: 'bb-foot' });
+      st.world = h('div', { class: 'bb-world' }, h('div', { class: 'bb-bg', style: 'background-image:url(' + src('bg-' + key) + ')' }), st.heroEl, st.bossEl);
+      st.scene = h('div', { class: 'bb-scene bb-' + key + (T ? ' bb-tm' : '') }, st.world, st.bub, st.barWrap, h('div', { class: 'bb-status' }, st.starBox, st.heartsEl, st.undoBtn), st.thermoBox, st.msg, st.cards, st.foot);
+      st.area = h('div', { class: 'tm-area bb-area' }, st.scene); c.stage.append(h('div', { class: 'tm-wrap' }, T && T.el, st.area));
+      if (T) { if (F && F.scores) { T.scores = T.names.map((_, i) => F.scores[i] || 0); } T.setTurn(F && F.turn >= 0 ? F.turn % T.n : 0); }
+      const pre = k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(k); });
+      st.scene.classList.add('wait'); st.ready = Promise.race([Promise.all([pre('bg-' + key), pre(boss.pose.laugh[0]), pre(boss.hero.ready[0])]), wait(6000)]);   // the scene first, then everything else
+      st.ready.then(() => st && [...Object.values(boss.pose).map(p => p[0]), ...Object.values(boss.hero).map(p => p[0]), ...Object.values(boss.attacks).flat().map(a => a.pic), ...boss.throws.map(w => w.pic), ...Object.values(boss.attacks).flat().map(a => a.shot).filter(Boolean),
+        ...(boss.combos || []).map(co => co.pic).filter(Boolean),
+        'steam', 'star', 'therm-1', 'therm-2', 'therm-3', boss.prize, 'end-' + key, 'heart-ice', 'heart-crack', 'heart-warm', 'x-pullover', 'x-gcoin', 'i-chestopen', 'x-weye', 'n-coin'].forEach(pre));
+      st.snd = () => c && c.later(() => BossAudio.tick(), 30); $('#g-sound').addEventListener('click', st.snd);
+      BossAudio.setMusic(g.music !== 'off'); BossAudio.mix('full');
+      BossAudio.preload(['throw', 'steam1', 'steam2', 'stamp', 'bonk', 'cool', 'heart', 'super', 'squelch', 'dodge', 'charge', 'cheer', 'jumper', st.boss.breakSnd, ...Object.values(st.boss.attacks).flat().map(a => a.snd)].concat(g.music === 'off' ? [] : ['music-' + key, 'music-' + key + '-fast', 'music-' + key + '-end']));
+      BossFx.open(g.music !== 'off', ['sparkle', 'kidscheer'].concat(key === 'snow' ? ['icecrack', 'heartbeat', 'music-xp-thaw'] : []));
+      ChunkVoice.preload(['bb-' + st.boss.who, 'th-' + st.boss.who]); ChunkVoice.preload('bb-narrator'); if (key === 'snow') ChunkVoice.preload(['frost-mood', 'xp-frost']);
+      if ([].concat(st.kinds).some(k => k === 'sgap' || k === 'sbridge')) EikenKit.loadAll();
+      draw();
+    },
+    start() { battle(); },
+    destroy() { if (st) { if (st.q && st.q.close) st.q.close(); if (st.fw) st.fw(); $('#g-sound').removeEventListener('click', st.snd); } BossAudio.free(); BossFx.close(); ChunkVoice.stop(); c = null; st = null; T = null; }
+  };
+})());

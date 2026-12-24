@@ -12,6 +12,7 @@ tools/bump_build.py runs this file by itself after it has changed index.html.
 import datetime, json, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import pdg_patches
 
 root = Path(__file__).resolve().parent.parent
 VER = root / 'js/pdg/version.json'
@@ -47,6 +48,7 @@ def build(bump=False):
     last = f'<script src="js/core/boot.js?v={build_no}"></script>\n'
     put(last, js('data.js') + js('screens.js') + js('sounds.js') + js('show.js') + js('spin-the-wheel.js') + js('memory-pairs.js') + js('quick-flash.js') +
         js('image-quiz.js') + js('noughts-crosses.js') + js('bingo.js') + last)
+    html = pdg_patches.make(root, html, build_no, ver)   # the test page's own copies of a few games (js/pdg/games/)
     (root / 'new.html').write_text(html, encoding='utf-8')
     return ver, build_no
 

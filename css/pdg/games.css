@@ -215,3 +215,8 @@
 .pdg .pdg-photo-b button{--k:1;--b:7px;--r:.8;position:relative;width:250px;height:122px;padding:0 20px 0 118px;border:7px solid #000;border-radius:36px 28px 40px 30px;background:#fff;font-size:30px;line-height:1.02;font-weight:700}
 .pdg .pdg-photo-b img{position:absolute;left:-18px;bottom:0;height:126px;width:auto;max-width:none}
 @media print{.pg-line,.pg-nod{display:none}}
+
+/* no time limit: the clocks of these games are hidden (tools/pdg_patches.py) */
+.gs-ring.none,.gm-clock.none,.bb-clock.none{display:none}
+.gm-stop{margin-left:auto}
+.gm-clock.off~.gm-stop{display:none}
