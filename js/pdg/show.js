@@ -4,10 +4,11 @@
    init is wrapped here.
    - The top bar gets a line of friends. Every right answer (ctx.record(item, true), which most games already call)
      makes Ding pop down from the bar, and a new friend joins the line.
-   - Games with pdg: true (Spin the wheel, Bingo, Memory pairs, Quick flash, Image quiz, Noughts & Crosses) are drawn
-     in the new look and end with the class photo (who won and the scores are on it).
+   - Games with pdg: true (Spin the wheel, Bingo, Memory pairs, Quick flash, Image quiz, Noughts & Crosses, Anagram,
+     Spelling test) are drawn in the new look and end with the class photo (who won and the scores are on it).
    Parts for the new-look games: PdgShow.go() (Go, with legs that run), PdgShow.wheel() (the wheel he runs on),
-   PdgShow.host() (Pop on his own, with a speech bubble), PdgShow.teams(T) (the team chips in the new colours). */
+   PdgShow.host() (Pop on his own, with a speech bubble), PdgShow.asker(c) (Pop, the word's picture and the small buttons
+   on top of a spelling game), PdgShow.teams(T) (the team chips in the new colours). */
 const PdgShow = (() => {
   const CAST = ['arms', 'bean', 'bigeye', 'blob', 'cloud', 'cyclops', 'flip', 'hotdog', 'kidney', 'lolly', 'pear', 'plank', 'potato', 'red', 'runner', 'shaggy', 'sun', 'tall', 'teeth', 'three', 'waver', 'worm'];
   const COLS = ['#FFD430', '#6BA2FF', '#FF74B4', '#5BC763', '#FF9130', '#FF7A72'];
@@ -26,10 +27,10 @@ const PdgShow = (() => {
   const FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 300, fx = PdgSounds.play, ready = () => PdgSounds.ready(Object.values(FILE));
   const voice = (who, v) => PdgSounds.voice(FILE[who], LOUD[who] * (v || 1)), bell = v => fx('ding', v || .2), cork = (v, r) => fx('pop', v || .2, r);   // cork = a small pop
   ready(); window.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true });   // sounds can only be fetched after the first tap
-  /** A new friend jumps into the line, from an element on the screen (or from under the bar). */
-  function friend(from) {
-    if (!queue.length) queue = shuffle(CAST.slice()); const who = queue.pop(), e = h('span', { class: 'pg-friend' }, img('cast/' + who));
-    here.push(who); line.append(e);
+  /** A new friend jumps into the line, from an element on the screen (or from under the bar). one = this creature (else a new one). */
+  function friend(from, one) {
+    if (!queue.length) queue = shuffle(CAST.slice()); const who = one || queue.pop(), e = h('span', { class: 'pg-friend' }, img('cast/' + who));
+    queue = queue.filter(x => x !== who); here.push(who); line.append(e);
     const to = e.getBoundingClientRect(), f = (from || line).getBoundingClientRect(), dx = f.left + f.width / 2 - to.left - to.width / 2, dy = (from ? f.top + f.height / 2 : to.bottom + 60) - to.top - to.height / 2;
     if (e.animate) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (from ? 2.4 : 1.2) + ')', easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: 'translate(' + dx * .25 + 'px,-14px) scale(1.25) rotate(-14deg)', offset: .7, easing: 'ease-in' }, { transform: 'scale(1.12,.8)', offset: .86 }, { transform: 'none' }], { duration: from ? 750 : 520 });
   }
@@ -55,13 +56,19 @@ const PdgShow = (() => {
   ['show', 'showPlain', 'showTeams'].forEach(k => { const old = End[k]; End[k] = function (run, reason, t) { if (!run.game.pdg || line.hidden) return old.call(this, run, reason, t); PDG.photo(run, here.slice(), reason); }; });
 
   /* ---------- Go: one picture cut into a body and two legs ---------- */
-  function go() {
-    const P = p => 'polygon(' + p.map(([x, y]) => (x / 6.41).toFixed(1) + '% ' + (y / 6.75).toFixed(1) + '%').join(',') + ')';
-    const part = (clip, x, y) => { const e = img('go'); e.style.webkitClipPath = e.style.clipPath = P(clip); e.style.transformOrigin = x / 6.41 + '% ' + y / 6.75 + '%'; return e; };
-    const back = part([[0, 500], [78, 500], [140, 590], [204, 512], [262, 540], [250, 590], [160, 675], [0, 675]], 232, 545);
-    const front = part([[296, 505], [345, 520], [450, 505], [480, 520], [570, 590], [570, 675], [400, 675], [372, 588], [300, 566]], 380, 540);
-    const body = part([[0, 0], [641, 0], [641, 505], [470, 505], [452, 540], [372, 566], [306, 556], [250, 582], [222, 552], [204, 527], [130, 540], [100, 500], [0, 500]], 300, 400);
-    const el = h('div', { class: 'pg-go' }, back, front, body), A = { el, mode: 'home', home: { x: 0, y: 0, h: 100 }, top: () => A.home, speed: 0 };
+  /* Everybody who can run: how big the picture is, where his feet are (the middle), and the outlines of the two legs and the body, each with the point it turns on. */
+  const RUNS = {
+    go: { w: 641, h: 675, foot: 310, back: [[[0, 500], [78, 500], [140, 590], [204, 512], [262, 540], [250, 590], [160, 675], [0, 675]], 232, 545], front: [[[296, 505], [345, 520], [450, 505], [480, 520], [570, 590], [570, 675], [400, 675], [372, 588], [300, 566]], 380, 540],
+      body: [[[0, 0], [641, 0], [641, 505], [470, 505], [452, 540], [372, 566], [306, 556], [250, 582], [222, 552], [204, 527], [130, 540], [100, 500], [0, 500]], 300, 400] },
+    monkey: { w: 683, h: 760, foot: 350, back: [[[0, 600], [120, 598], [170, 612], [236, 600], [250, 585], [285, 560], [330, 590], [335, 640], [240, 715], [150, 760], [0, 760]], 290, 595], front: [[[395, 575], [430, 545], [470, 550], [683, 620], [683, 760], [530, 760], [480, 665], [400, 628]], 430, 585],
+      body: [[[0, 0], [683, 0], [683, 540], [462, 540], [456, 558], [440, 580], [418, 600], [416, 622], [326, 632], [305, 612], [262, 596], [236, 600], [170, 600], [120, 596], [0, 596]], 340, 450] }
+  };
+  /** who = 'go', or 'monkey' (the thief in What's missing?): the same moves for both. */
+  function go(who) {
+    const R = RUNS[who = who || 'go'], P = p => 'polygon(' + p.map(([x, y]) => (x / R.w * 100).toFixed(1) + '% ' + (y / R.h * 100).toFixed(1) + '%').join(',') + ')', fx0 = R.foot / R.h * 200;
+    const part = ([clip, x, y]) => { const e = img(who); e.style.webkitClipPath = e.style.clipPath = P(clip); e.style.transformOrigin = x / R.w * 100 + '% ' + y / R.h * 100 + '%'; return e; };
+    const back = part(R.back), front = part(R.front), body = part(R.body);
+    const el = h('div', { class: 'pg-go', style: 'width:' + (R.w / R.h * 200).toFixed(1) + 'px;margin-left:' + (-fx0).toFixed(1) + 'px;transform-origin:' + fx0.toFixed(1) + 'px 200px' }, back, front, body), A = { el, mode: 'home', home: { x: 0, y: 0, h: 100 }, top: () => A.home, speed: 0 };
     let t = 0, leg = 0, from = null, then = null, wob = 0;
     const legs = s => { back.style.transform = 'rotate(' + (-58 * s) + 'deg)'; front.style.transform = 'rotate(' + (46 * s) + 'deg)'; };
     const put = (p, r, sx, sy) => { const k = p.h / 200; A.pos = p; el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + (r || 0).toFixed(1) + 'deg) scale(' + (k * (sx || 1) * (p.face || 1)).toFixed(3) + ',' + (k * (sy || 1)).toFixed(3) + ')'; };
@@ -74,8 +81,15 @@ const PdgShow = (() => {
     A.drop = () => { if (A.mode === 'hop' && !A.down) A.down = Math.max(.34, t); };
     /** Run in a straight line from a to b ({x, y, h}, his feet), also uphill or down a wall; cb at the end. He stays at b. */
     A.dash = (a, b, secs, cb) => { from = a; A.home = b; A.secs = secs; A.mode = 'dash'; t = 0; leg = 0; then = cb; };
+    /** One leap from where he is now to {x, y, h}: secs long, arc = how high (pixels), spin = how many times he turns over; cb when he lands. He stays there. */
+    A.leap = (to, secs, arc, cb, spin) => { from = Object.assign({}, A.pos || A.home); A.home = to; A.secs = secs; A.arc = arc; A.spin = spin || 0; A.mode = 'leap'; t = 0; then = cb; };
     A.frame = dt => {
       t += dt;
+      if (A.mode === 'leap') {
+        const u = Math.min(1, t / A.secs), to = A.home, face = to.x < from.x - 1 ? -1 : 1, up = Math.sin(u * Math.PI);
+        put({ x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - 4 * A.arc * u * (1 - u), h: from.h + (to.h - from.h) * u, face }, face * (A.spin * 360 * u * u * (3 - 2 * u) + 9 * up * (1 - 2 * u)), 1 - .05 * up, 1 + .08 * up); legs(.8 * up);
+        if (u >= 1) { A.mode = 'home'; wob = .55; if (then) { const f = then; then = null; f(); } } return;
+      }
       if (A.mode === 'crouch') { const u = Math.min(1, t / .16); put(from, 0, 1 + .16 * u, 1 - .3 * u); legs(0); if (u >= 1) { A.mode = 'jump'; t = 0; if (A.to === 'up') fx('zip'); } return; }
       if (A.mode === 'hop') {
         const u = Math.min(1, t / .14), q = clamp((t - .14) / .2, 0, 1); if (q <= 0) { put(from, -9 * u, 1 + .14 * u, 1 - .26 * u); legs(0); return; }
@@ -204,6 +218,28 @@ const PdgShow = (() => {
     A.frame = dt => { t += dt; if (g > 0) g = Math.max(0, g - dt * 1.7); const q = (g > 0 ? Math.sin(g * 9) * g * .16 : 0) + (chew ? Math.sin(t * 11) * .035 : Math.sin(t * 2.3) * .008) + squash(dt); el.style.transform = 'translate(' + A.x.toFixed(1) + 'px,' + (A.foot - A.popH - A.air * A.popH).toFixed(1) + 'px) scale(' + (1 + q).toFixed(3) + ',' + (1 - q).toFixed(3) + ')'; };
     return A;
   }
+  /* ---------- the top of a spelling game (Anagram, Spelling test) ---------- */
+  const TUNE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];   // every right letter plays the next note
+  const note = i => fx('note', .24, Math.pow(2, TUNE[i % TUNE.length] / 12));
+  /** Pop on the left: his speech bubble is the Listen button. The word's picture comes out of his mouth (tap it to hide or show it). On the right the small
+      buttons (more = extra ones). set(item) = a new word, at(x, y, w, h) = the place for it all, show() = the picture can always be seen now (the word is done). */
+  function asker(c, on, more) {
+    const A = { pop: host(), pics: on, wide: 0 }, ear = h('button', { type: 'button', class: 'pg-ear', 'aria-label': 'Listen', onclick: () => { if (A.item) { A.pop.gulp(); c.say(A.item); } } }, h('img', { src: GAME_ART.sound, alt: '' }));
+    const flip = () => { if (A.open) return; A.pics = !A.pics; fx('flip'); A.frame.classList.toggle('shut', !A.pics); }, tap = small('Picture', flip);
+    A.frame = h('button', { type: 'button', class: 'pg-qf', 'aria-label': 'Picture', onclick: flip }); A.tools = h('div', { class: 'pg-tools' }, tap, more);
+    ear.innerHTML += '<svg viewBox="0 0 60 50"><path d="M52 4C30 8 16 18 6 34C22 34 40 32 54 26" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'; ear.hidden = !c.canSpeak;
+    A.els = [A.pop.el, ear, A.frame, A.tools];
+    A.set = item => { A.item = item; A.open = false; const see = hasVisual(item); tap.hidden = !see; tap.textContent = hasPic(item) || !see ? 'Picture' : 'Clue'; A.frame.hidden = !see; A.frame.className = 'pg-qf' + (A.pics ? '' : ' shut'); A.frame.replaceChildren(hasPic(item) ? pic(item) : h('div', { class: 'pg-qc' }, clueText(item)), h('b', { class: 'pg-qv' }, '?')); };
+    A.show = () => { A.open = true; A.frame.classList.remove('shut'); };
+    A.at = (x, y, w, hh, u) => {
+      const ph = Math.min(hh, u * 3.7), pw = ph * .845, p = n => n.toFixed(1) + 'px', f = Math.min(hh, u * 4.6), ex = x + pw * 1.03, ew = Math.min(u * 2, w * .13); A.pop.at(x, y + hh, ph); A.mid = x + w / 2 - A.wide / 2;
+      Object.assign(ear.style, { left: p(ex), top: p(y + hh - ph * .98), width: p(ew), height: p(Math.min(ew * .84, hh * .6)) });
+      const fx0 = Math.max(ex + (ear.hidden ? 0 : ew + u * .35), A.mid - f / 2); Object.assign(A.frame.style, { left: p(fx0), top: p(y + hh - f), width: p(f), height: p(f) }); A.right = fx0 + f; A.foot = y + hh;
+      Object.assign(A.tools.style, { right: p(u * .45), top: p(y) });
+      const cl = A.frame.querySelector('.pg-qc'); if (cl) { let z = u * .62; cl.style.fontSize = z + 'px'; for (let i = 0; i < 24 && cl.scrollHeight > f * .86; i++) cl.style.fontSize = (z *= .93) + 'px'; }
+    };
+    return A;
+  }
   /** The team chips in the colours of this look (the shared scoreboard, T.el). */
   const TCOL = ['#FF7A72', '#6BA2FF', '#5BC763', '#FF74B4'];
   function teams(T) {
@@ -224,7 +260,7 @@ const PdgShow = (() => {
   function outOfPop(el, wh, root) {
     wh.gulp(); fx('pop', .42); const m = wh.mouth(), r = el.getBoundingClientRect(), b = root.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2;
     if (el.animate) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.04)', easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-10px) scale(1.05) rotate(-1.5deg)', offset: .72 }, { transform: 'none' }], { duration: 480 });
-    const w = h('b', { class: 'pg-word', style: 'left:' + m.x + 'px;top:' + (m.y - wh.popH * .5) + 'px' }, 'Pop!'); root.append(w); setTimeout(() => w.remove(), 1100);
+    const w = h('b', { class: 'pg-word', style: 'left:' + m.x + 'px;top:' + Math.max(m.y - wh.popH * .5, b.height * .125) + 'px' }, 'Pop!'); root.append(w); setTimeout(() => w.remove(), 1100);
   }
   const long = w => String(w).length > 18;   // a sentence, not a word
   /** Make the word on a card small enough: never split in the middle, two lines at most. */
@@ -237,5 +273,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, host, teams, deal, cork, wrap, remake, friend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, host, asker, note, teams, deal, cork, wrap, remake, friend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();
