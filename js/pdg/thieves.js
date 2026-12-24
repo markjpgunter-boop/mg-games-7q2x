@@ -41,21 +41,30 @@ const PdgThieves = (() => {
     a.walk(K.mid, .45, 3, u * .4, () => {
       for (let i = 0; i < 5; i++) K.later(() => S.fx('hop', .2, 1 + (i % 3) * .2), .1 + i * .17);
       K.tween(.95, (e, v) => { const g = Math.min(1, v / .24), s = g * g * (3 - 2 * g); a.r = Math.sin(v * 24) * 4; a.sy = 1 + Math.sin(v * 48) * .03; cards.forEach((c, i) => { const h = K.home(c), p = ring(i, v * 1.15); K.card(c, lerp(h.x, p.x, s), lerp(h.y, p.y, s), lerp(1, k, s), p.r * s, 8); }); }, () => {
-        a.r = 0; const from = cards.map((c, i) => ring(i, 1.15)), back = () => ({ x: a.x, y: K.floor - u * 1.35 }); S.fx('swish');
-        K.tween(.34, e => cards.forEach((c, i) => { const h = c === d ? back() : K.home(c), f = from[i]; K.card(c, lerp(f.x, h.x, e), lerp(f.y, h.y, e), lerp(k, c === d ? K.size(.95) : 1, e), f.r * (1 - e), c === d ? 6 : 5); }), () => { S.fx('whistle', .24); a.walk(-u * 3, .65, 4, u * .15, K.done, () => { const b = back(); K.card(d, b.x, b.y, K.size(.95), 0, 6); }); });
+        a.r = 0; const from = cards.map((c, i) => ring(i, 1.15)), back = () => ({ x: a.x + u * 1.2, y: K.floor - u * 1.75 }); S.fx('swish');
+        K.tween(.34, e => cards.forEach((c, i) => { const h = c === d ? back() : K.home(c), f = from[i]; K.card(c, lerp(f.x, h.x, e), lerp(f.y, h.y, e), lerp(k, c === d ? K.size(1.7) : 1, e), c === d ? lerp(f.r, 14, e) : f.r * (1 - e), c === d ? 6 : 5); }), () => { S.fx('whistle', .24); a.walk(-u * 3, .65, 4, u * .15, K.done, () => { const b = back(); K.card(d, b.x, b.y, K.size(1.7), 14, 6); }); });
       });
     });
   }, give(K) {
-    const { u, S, d, go: G } = K, a = K.actor(['cast/arms'], 604 / 512, u * 3.2), hold = () => K.card(d, a.x, K.floor - u * 1.35, K.size(.95), 0, 6); a.x = -u * 2.5; hold(); S.fx('zip'); G.leap({ x: K.mid + u * 2.5, y: K.floor, h: u * 2.5 }, .45, u);
-    a.walk(K.mid, .45, 3, u * .2, () => { S.fx('tickle'); K.tween(.55, (e, v) => { a.r = Math.sin(v * 44) * 9; a.sy = 1 + Math.sin(v * 60) * .05; G.home.x = K.mid + u * (2.1 + .25 * Math.sin(v * 44)); hold(); }, () => { a.r = 0; S.fx('swish'); K.tween(.24, e => K.card(d, a.x, K.floor - u * (1.35 + 3.4 * e), lerp(K.size(.95), K.size(2), e), 360 * e, 9), K.found); }); }, hold);
+    const { u, S, d, go: G } = K, a = K.actor(['cast/arms'], 604 / 512, u * 3.2), hold = () => K.card(d, a.x - u * 1.2, K.floor - u * 1.75, K.size(1.7), -14, 6); a.x = -u * 2.5; hold(); S.fx('zip'); G.leap({ x: K.mid + u * 2.5, y: K.floor, h: u * 2.5 }, .45, u);
+    a.walk(K.mid, .45, 3, u * .2, () => { S.fx('tickle'); K.tween(.55, (e, v) => { a.r = Math.sin(v * 44) * 9; a.sy = 1 + Math.sin(v * 60) * .05; G.home.x = K.mid + u * (2.1 + .25 * Math.sin(v * 44)); hold(); }, () => { a.r = 0; S.fx('swish'); K.tween(.24, e => K.card(d, a.x - u * 1.2 * (1 - e), K.floor - u * (1.75 + 3 * e), lerp(K.size(1.7), K.size(2), e), -14 + 374 * e, 9), K.found); }); }, hold);
   } };
 
-  /* The trapdoor: two cards wobble, then a hole opens under the third. Go jumps in after it. */
+  /** White puffs of dust that fly apart. */
+  const dust = (K, x, y, w) => { const { u } = K, e = layer(K, 8), l = Array.from({ length: 8 }, (_, i) => ({ a: i / 8 * Math.PI * 2 + Math.random() * .5, s: .26 + Math.random() * .2 })); K.tween(.42, (q, v) => { e.innerHTML = l.map(o => '<circle cx="' + (x + Math.cos(o.a) * w * (.55 + .6 * q)) + '" cy="' + (y + Math.sin(o.a) * w * (.5 + .45 * q)) + '" r="' + Math.max(0, o.s * u * Math.sin(Math.min(1, v * 1.1 + .15) * Math.PI)) + '" fill="#fff" stroke="#000" stroke-width="' + u * .08 + '"/>').join(''); }, () => { e.innerHTML = ''; }); };
+  /** Two big eyes on a card. down = how far they look down, 0 to 1. */
+  const eyes = d => { const e = svg('', '0 0 100 100'); e.setAttribute('class', 'pg-bite'); const q = d.el.querySelector('b'); q.style.visibility = 'hidden'; d.el.append(e); e.bye = () => { e.remove(); q.style.visibility = ''; }; e.look = down => { e.innerHTML = [31, 69].map(x => '<circle cx="' + x + '" cy="30" r="17" fill="#fff" stroke="#000" stroke-width="5"/><circle cx="' + x + '" cy="' + (26 + 13 * down) + '" r="7.5"/>').join('') + '<ellipse cx="50" cy="70" rx="' + (7 + 4 * down) + '" ry="' + (3 + 11 * down) + '"/>'; }; e.look(0); return e; };
+
+  /* The trapdoor: two cards wobble, then a hole opens under the third. It hangs in the air for a moment, looks down, and falls. The hole
+     slams shut and all the cards jump. Go jumps in after it. */
   const trap = { name: 'The trapdoor', take(K) {
     const { u, S, d } = K, two = K.rest.slice().sort(() => Math.random() - .5).slice(0, 2), h = K.home(d); let i = 0;
-    const next = () => { if (i < 2) { const x = two[i++], p = K.home(x); S.fx('tick'); return K.tween(.24, (e, v) => K.card(x, p.x, p.y, 1 + .04 * Math.sin(v * Math.PI), Math.sin(v * 19) * 7 * (1 - v)), next); }
-      S.fx('open'); const a = K.actor([HOLE()], d.w / d.h * 1.05, d.h * 1.1); a.el.style.zIndex = 4; d.el.style.zIndex = 5; a.x = h.x; const size = v => { a.sx = a.sy = v; a.y = h.y + a.h * v / 2; }; size(.01);
-      K.tween(.16, e => size(Math.max(.01, e)), () => { K.later(() => S.fx('fall'), .05); K.tween(.12, (e, v) => K.card(d, h.x, h.y - u * .2 * Math.sin(v * Math.PI), 1, Math.sin(v * 12) * 5, 5), () => K.tween(.42, e => K.card(d, h.x, h.y + u * .1, 1 - .97 * e, 170 * e, 5), () => { K.hide(d); K.tween(.16, e => size(Math.max(.01, 1 - e)), K.done); })); }); };
+    const next = () => { if (i < 2) { const x = two[i++], p = K.home(x); S.fx('tick'); return K.tween(.22, (e, v) => K.card(x, p.x, p.y, 1 + .04 * Math.sin(v * Math.PI), Math.sin(v * 19) * 7 * (1 - v)), next); }
+      S.fx('open'); const a = K.actor([HOLE()], d.w / d.h * 1.2, d.h * 1.25); a.el.style.zIndex = 5; d.el.style.zIndex = 6; a.x = h.x; const size = v => { a.sx = a.sy = v; a.y = h.y + a.h * v / 2; }; size(.01);
+      const ey = eyes(d), up = u * .55; K.tween(.18, e => { size(Math.max(.01, e)); K.card(d, h.x, h.y - up * e, lerp(1, .8, e), 0, 6); }, () => {
+        K.tween(.62, (e, v) => { ey.look(v < .4 ? 0 : Math.min(1, (v - .4) * 7)); K.card(d, h.x, h.y - up, .8, v < .6 ? 0 : Math.sin(v * 60) * 6, 6); }, () => { S.fx('fall');
+          K.tween(.5, (e, v) => K.card(d, h.x, h.y - up + (up + u * .1) * Math.min(1, v * 2), lerp(.8, .02, v * v), 260 * v * v, 6), () => { K.hide(d); ey.bye();
+            K.tween(.1, e => size(Math.max(.01, 1 - e)), () => { S.fx('thump'); dust(K, h.x, h.y, d.w * .5); const at = K.rest.map(K.home); K.tween(.34, (e, v) => K.rest.forEach((c, n) => K.card(c, at[n].x, at[n].y - Math.sin(v * Math.PI) * u * .4, 1, Math.sin(v * Math.PI * 2) * (n % 2 ? 4 : -4))), K.done); }); }); }); }); };
     next();
   }, give(K) {
     const { u, S, d, go: G } = K, p = K.place, a = K.actor([HOLE()], 1.1, u * 2.7), size = v => { a.sx = a.sy = v; a.y = p.y + a.h * v / 2; }; a.el.style.zIndex = 5; a.x = p.x; size(.01); S.fx('open'); K.tween(.16, e => size(Math.max(.01, e))); S.fx('zip');
@@ -63,14 +72,14 @@ const PdgThieves = (() => {
   } };
 
   /* The frog's tongue snaps it up. */
-  const TONGUE = (e, m, p, u) => { const l = w => 'M' + m.x + ' ' + m.y + 'L' + p.x + ' ' + p.y + '" stroke-width="' + w; e.innerHTML = '<path fill="none" stroke-linecap="round" stroke="#000" d="' + l(u * .62) + '"/><path fill="none" stroke-linecap="round" stroke="#FF74B4" d="' + l(u * .38) + '"/>'; };
+  const TONGUE = (e, m, p, u) => { const l = w => 'M' + m.x + ' ' + m.y + 'L' + p.x + ' ' + p.y + '" stroke-width="' + w; e.innerHTML = '<path fill="none" stroke-linecap="round" stroke="#000" d="' + l(u * .62) + '"/><path fill="none" stroke-linecap="round" stroke="#FF74B4" d="' + l(u * .38) + '"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + u * .5 + '" fill="#FF74B4" stroke="#000" stroke-width="' + u * .12 + '"/>'; };
   const FROG = { ar: .975, x: .66, y: .42 };   // the picture's shape, and where his mouth is
   const frog = { name: 'The frog', take(K) {
-    const { u, S, d } = K, h = K.home(d), left = h.x < K.tx + K.tw * .4, a = K.actor(['frog', 'frog-open'], FROG.ar, u * 3), t = layer(K, 8); a.x = -u * 2.5; S.fx('ribbit');
+    const { u, S, d } = K, h = K.home(d), left = h.x < K.tx + K.tw * .4, a = K.actor(['frog', 'frog-open'], FROG.ar, u * 3.6), t = layer(K, 8); a.x = -u * 2.5; S.fx('ribbit');
     a.walk(left ? K.tx + K.tw * .8 : K.tx + u * 1.3, left ? .65 : .5, left ? 3 : 2, u * 1.1, () => { a.face = left ? -1 : 1; a.pic(1); S.fx('tongue'); const m = a.at(FROG.x, FROG.y), k = K.size(1.1);
-      K.tween(.13, e => TONGUE(t, m, { x: lerp(m.x, h.x, e), y: lerp(m.y, h.y, e) }, u), () => K.tween(.24, e => { const p = { x: lerp(h.x, m.x, e), y: lerp(h.y, m.y, e) }; TONGUE(t, m, p, u); K.card(d, p.x, p.y, lerp(1, k, e), 60 * e, 7); }, () => { t.innerHTML = ''; K.hide(d); a.pic(0); S.fx('chomp', .24); K.tween(.24, (e, v) => { a.sx = 1 + .2 * Math.sin(v * Math.PI); a.sy = 1 - .12 * Math.sin(v * Math.PI); }, () => { S.fx('ribbit'); a.walk(-u * 3, left ? .7 : .45, left ? 3 : 2, u, K.done); }); })); });
+      K.tween(.13, e => TONGUE(t, m, { x: lerp(m.x, h.x, e), y: lerp(m.y, h.y, e) }, u), () => { S.fx('place'); K.tween(.36, (e, v) => { const q = Math.sin(v * Math.PI * 3) * (v < 1 ? 1 : 0), p = { x: lerp(h.x, m.x, .07 * Math.abs(q)), y: lerp(h.y, m.y, .07 * Math.abs(q)) }; a.sx = 1 - .08 * Math.abs(q); TONGUE(t, m, p, u); K.card(d, p.x, p.y, 1, q * 9, 7); }, () => K.tween(.22, e => { a.sx = 1; const p = { x: lerp(h.x, m.x, e), y: lerp(h.y, m.y, e) }; TONGUE(t, m, p, u); K.card(d, p.x, p.y, lerp(1, k, e), 60 * e, 7); }, () => { t.innerHTML = ''; K.hide(d); a.pic(0); S.fx('chomp', .24); K.tween(.42, (e, v) => { const w = Math.sin(v * Math.PI * 4) * (1 - v); a.sx = 1 + .32 * Math.min(1, v * 4) + .12 * w; a.sy = 1 - .1 * w; }, () => { S.fx('ribbit'); a.walk(-u * 3.5, left ? .7 : .5, left ? 3 : 2, u, K.done); }); })); }); });
   }, give(K) {
-    const { u, S, d } = K, a = K.actor(['frog', 'frog-open'], FROG.ar, u * 3), t = layer(K, 8); a.x = -u * 2.5; S.fx('ribbit'); a.walk(K.tx + u * 1.3, .45, 2, u, () => { a.pic(1); S.fx('tongue'); const m = a.at(FROG.x, FROG.y); K.tween(.24, e => { const p = { x: lerp(m.x, K.mid, e), y: lerp(m.y, K.cy, e) }; TONGUE(t, m, p, u); K.card(d, p.x, p.y, lerp(.1, K.size(2.4), e), 40 * (1 - e), 9); }, () => { t.innerHTML = ''; K.found(); }); });
+    const { u, S, d } = K, a = K.actor(['frog', 'frog-open'], FROG.ar, u * 3.6), t = layer(K, 8); a.x = -u * 2.5; a.sx = 1.32; S.fx('ribbit'); a.walk(K.tx + u * 1.5, .45, 2, u, () => { a.pic(1); a.sx = 1; S.fx('tongue'); const m = a.at(FROG.x, FROG.y); K.tween(.24, e => { const p = { x: lerp(m.x, K.mid, e), y: lerp(m.y, K.cy, e) }; TONGUE(t, m, p, u); K.card(d, p.x, p.y, lerp(.1, K.size(2.4), e), 40 * (1 - e), 9); }, () => { t.innerHTML = ''; K.found(); }); });
   } };
 
   /* The UFO beams it up and flies off with the card hanging in its beam (Mark, 24 Dec, 16:18). */
@@ -86,13 +95,21 @@ const PdgThieves = (() => {
     a.to({ x: K.mid, y: u * 3.1 }, .7, () => K.tween(.3, e => { BEAM(b, a, K.mid, lerp(a.y + u * 2.65, K.floor, e), lerp(u * 1.55, u * 1.9, e)); K.card(d, K.mid, lerp(a.y + u * 1.25, y1, e), lerp(K.size(1.9), K.size(2.4), e), 360 * e, 9); }, () => { b.innerHTML = ''; K.found(); }), (e, v) => { a.r = 9 * Math.sin(v * Math.PI); hang(K, a, b, v * .7, 1 - e); });
   } };
 
-  /* The ghost says boo, and it's gone. */
-  const GHOST = { ar: .86 }, blink = (K, d, out, cb) => K.tween(.42, (e, v) => { const on = Math.floor(v * 6) % 2 === 0; d.el.style.opacity = out ? (v >= 1 ? 0 : on ? 1 - v * .5 : .1) : (v >= 1 ? 1 : on ? .1 : .5 + v * .5); }, cb);
+  /* The ghost says boo and dives into the card. It shakes, the others are afraid, and then it's haunted: his arms and his eyes come out, and it
+     flies a loop and away. After Go! the haunted card comes back, and he jumps out of it. */
+  const GHOST = { ar: .86 }, HAUNT = (K, a, x, y, t) => { const { u, d } = K, r = Math.sin(t * 8) * 9; a.x = x; a.y = y + a.h * .3; a.r = r; K.card(d, x, y, K.size(1.75), r, 8); };
   const ghost = { name: 'The ghost', take(K) {
-    const { u, S, d } = K, h = K.home(d), a = K.actor(['ghost'], GHOST.ar, u * 3.3), side = h.x > K.tx + K.tw * .4 ? -1 : 1, x = h.x + side * u * 2.5, y = Math.min(K.floor, Math.max(u * 3.6, h.y + u * 1.6)); a.x = -u * 3; a.y = y; S.fx('ghost');
-    K.tween(.85, (e, v) => { a.x = lerp(-u * 3, x, e); a.y = y + Math.sin(v * 9) * u * .3; a.r = Math.sin(v * 9) * 7; }, () => { a.face = -side; S.fx('magic'); a.to({ sx: 1.25, sy: 1.25 }, .12, () => a.to({ sx: 1, sy: 1 }, .2)); blink(K, d, true, () => { K.hide(d); d.el.style.opacity = ''; a.to({ x: a.x - u * 1.5, y: -u * 1.2, r: -12 }, .5, K.done); }); });
+    const { u, S, d } = K, h = K.home(d), a = K.actor(['ghost'], GHOST.ar, u * 3.9), side = h.x > K.tx + K.tw * .4 ? -1 : 1, x = h.x + side * u * 2.4, y = Math.min(K.floor, Math.max(u * 4, h.y + u * 1.8)), at = K.rest.map(K.home), afraid = v => K.rest.forEach((c, n) => K.card(c, at[n].x + Math.sin(v * 70 + n) * u * .09, at[n].y, 1, Math.sin(v * 60 + n * 2) * 3)); a.x = -u * 3; a.y = y; S.fx('ghost');
+    K.tween(.65, (e, v) => { a.x = lerp(-u * 3, x, e); a.y = y + Math.sin(v * 9) * u * .3; a.r = Math.sin(v * 9) * 7; }, () => { a.face = -side; a.r = 0;
+      K.tween(.24, (e, v) => { const k = Math.sin(v * Math.PI); a.sx = a.sy = 1 + .28 * k; K.card(d, h.x, h.y - k * u * .7, 1, k * 8, 6); }, () => { S.fx('swish'); d.el.style.zIndex = 6;
+        K.tween(.24, (e, v) => { a.x = lerp(x, h.x, e); a.y = lerp(y, h.y, e) - Math.sin(v * Math.PI) * u * .8; a.sx = a.sy = lerp(1, .08, e); a.r = 200 * e; }, () => { a.el.style.visibility = 'hidden';
+          K.tween(.42, (e, v) => { K.card(d, h.x + Math.sin(v * 62) * u * .14, h.y, 1 + .14 * e, Math.sin(v * 55) * 9, 8); afraid(v); }, () => { a.el.style.visibility = ''; a.el.style.zIndex = 7; a.face = 1; S.fx('magic'); const c = Math.max(u * 4.2, h.y - u * .4);
+            K.tween(.2, e => { a.sx = a.sy = lerp(.3, 1, e); HAUNT(K, a, h.x, lerp(h.y, c, e), 0); K.card(d, h.x, lerp(h.y, c, e), lerp(1.14, K.size(1.75), e), 0, 8); }, () => { S.fx('ghost', .26, 1.12);
+              K.tween(1.15, (_, v) => { const g = v * v * (3 - 2 * v), w = v * Math.PI * 2, x1 = lerp(h.x, -u * 3.5, Math.pow(v, 2.2)), y1 = lerp(c, u * 4, g); HAUNT(K, a, x1 + Math.sin(w) * u * 1.7 * (1 - v * .5), y1 - (1 - Math.cos(w)) * u * .5, v * 1.15); if (v < 1) afraid(v); else K.rest.forEach((q, n) => K.card(q, at[n].x, at[n].y, 1, 0)); }, () => { K.hide(d); K.done(); });
+            }); }); }); }); });
   }, give(K) {
-    const { u, S, d } = K, p = K.place, a = K.actor(['ghost'], GHOST.ar, u * 3.3), side = p.x > K.tx + K.tw * .4 ? -1 : 1; a.y = Math.min(K.floor, Math.max(u * 3.6, p.y + u * 1.6)); a.x = -u * 3; S.fx('ghost'); a.to({ x: p.x + side * u * 2.5 }, .55, () => { a.face = -side; S.fx('magic'); a.to({ sx: 1.25, sy: 1.25 }, .12); K.card(d, p.x, p.y, K.gap ? 1 : K.size(2.4), 0, 8); blink(K, d, false, () => { d.el.style.opacity = ''; K.found(); }); }, (e, v) => { a.r = Math.sin(v * 9) * 7; });
+    const { u, S, d } = K, a = K.actor(['ghost'], GHOST.ar, u * 3.9), y = Math.max(u * 3.2, K.cy); S.fx('ghost'); HAUNT(K, a, -u * 3, y, 0);
+    K.tween(.7, (e, v) => HAUNT(K, a, lerp(-u * 3, K.mid, e), y - Math.sin(v * Math.PI * 2) * u * .7, v * .7), () => { S.fx('magic'); const y0 = a.y; K.tween(.32, (e, v) => { a.x = K.mid - u * 2.6 * e; a.y = y0 - Math.sin(v * Math.PI) * u * 1.6; a.r = -14 * e; a.sx = a.sy = 1 + .2 * e; K.card(d, K.mid, y, lerp(K.size(1.75), K.size(2.4), e), 360 * e, 8); }, K.found); });
   } };
   return { hungry, juggler, trap, frog, ufo, ghost };
 })();
