@@ -329,15 +329,27 @@ const PDG = (() => {
   /* ---------- 5. the class photo: the end of a new-look game ---------- */
   let shot = null;
   function photoScreen() {
-    const { run, friends } = shot, at = (src, x, bottom, tall) => { const e = img(src); e.style.cssText = 'left:' + x.toFixed(1) + '%;bottom:' + bottom + 'px;height:' + tall + 'px'; return e; };
+    const { run, friends, reason } = shot, T = run.teams, list = T || run.game.noScore ? [] : run.items.filter(i => run.results.has(i.id)), right = list.filter(i => run.results.get(i.id).correct).length, at = (src, x, bottom, tall) => { const e = img(src); e.style.cssText = 'left:' + x.toFixed(1) + '%;bottom:' + bottom + 'px;height:' + tall + 'px'; return e; };
     const row = (list, a, b, bottom, tall) => list.map((n, i) => at('cast/' + n, a + (b - a) * (i + .5) / list.length, bottom + (i % 2) * 14, tall + (i % 3) * 12));
     const n = friends.length, few = n < 7, back = friends.slice(0, few ? 0 : Math.ceil(n * .55)), low = few ? 190 - n * 8 : 132, front = friends.slice(back.length), half = Math.ceil(front.length / 2);
     const to = (label, pic, w, col, on) => h('button', { type: 'button', class: 'pdg-b pdg-w pdg-w' + w, style: '--c:' + col, onclick: () => { PdgShow.voice(pic); on(); } }, img(pic), label);
-    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' }, h('h1', null, 'You did it!'), img('star')),
-      h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, h('div', { class: 'pdg-photo-in' }, row(back, 4, 96, 150, 170), at('pop', 38, -4, 232), at('go', 63, -4, 216), at('ding', 50, -6, 226), row(front.slice(0, half), 2, 28, -4, low), row(front.slice(half), 73, 98, -4, low))),
+    // who won (teams), or the score (games with points): on the photo's top line
+    const best = T ? Math.max(...T.scores) : 0, won = T ? T.names.filter((x, i) => T.winner != null ? T.winner === i : T.scores[i] === best) : [], late = reason === 'time';
+    const title = T ? (won.length === 1 ? won[0] + (/s$/i.test(won[0]) ? ' win!' : ' wins!') : 'It’s a draw!') : late ? 'Time’s up!' : 'You did it!';
+    const pill = (col, a, b) => h('div', { class: 'pdg-photo-s', style: '--tc:' + col }, a, h('b', null, b));
+    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
+      list.length > 0 && [h('div', { class: 'pdg-photo-s' }, img('star'), h('b', null, run.score)), h('button', { type: 'button', class: 'pdg-photo-s', onclick: () => results(run, list) }, 'Right', h('b', null, right + ' / ' + list.length))]),
+      h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, T && h('div', { class: 'pdg-photo-t' }, T.names.map((x, i) => pill(T.cols[i], h('span', null, x), T.scores[i]))), h('div', { class: 'pdg-photo-in' }, row(back, 4, 96, 150, 170), at('pop', 38, -4, 232), at('go', 63, -4, 216), at('ding', 50, -6, 226), row(front.slice(0, half), 2, 28, -4, low), row(front.slice(half), 73, 98, -4, low))),
       h('div', { class: 'pdg-photo-b' }, to('Play again', 'go', 1, GREEN, () => Runner.start(run.game.id, run.set)), to('New game', 'ding', 5, YELLOW, () => go('games')), to('New words', 'pop', 8, BLUE, () => go('words'))));
   }
-  function photo(run, friends) { shot = { run, friends }; go('photo'); Sfx.play('win'); }
+  /** Every word of the game: right or wrong, and what the class answered. */
+  function results(run, list) {
+    closePanel(); const x = h('button', { type: 'button', class: 'btn', onclick: closePanel }, 'Close');
+    panel = h('div', { class: 'pdg-back', onclick: e => { if (e.target === panel) closePanel(); } }, h('section', { class: 'pdg-pan', 'aria-label': 'The words' }, h('div', { class: 'pdg-pan-h' }, h('h2', null, 'The words'), x),
+      h('div', { class: 'pdg-pan-b pdg-res' }, list.map(it => { const r = run.results.get(it.id); return h('div', { class: r.correct ? 'y' : 'n' }, hasPic(it) && pic(it), h('div', null, h('b', null, caseWord(norm(it.word))), h('small', null, r.correct ? 'Right' : r.note || 'Wrong'))); }))));
+    stage.append(panel);
+  }
+  function photo(run, friends, reason) { shot = { run, friends, reason }; go('photo'); Sfx.play('win'); }
 
   /* ---------- moving between screens ---------- */
   const SCREENS = { home, words: wordsScreen, games: gamesScreen, start: startScreen, photo: photoScreen };

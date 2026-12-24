@@ -4,8 +4,10 @@
    init is wrapped here.
    - The top bar gets a line of friends. Every right answer (ctx.record(item, true), which most games already call)
      makes Ding pop down from the bar, and a new friend joins the line.
-   - Games with pdg: true (Spin the wheel, Bingo) are drawn in the new look and end with the class photo.
-   Parts for the new-look games: PdgShow.go() (Go, with legs that run), PdgShow.wheel() (the wheel he runs on). */
+   - Games with pdg: true (Spin the wheel, Bingo, Memory pairs, Quick flash, Image quiz, Noughts & Crosses) are drawn
+     in the new look and end with the class photo (who won and the scores are on it).
+   Parts for the new-look games: PdgShow.go() (Go, with legs that run), PdgShow.wheel() (the wheel he runs on),
+   PdgShow.host() (Pop on his own, with a speech bubble), PdgShow.teams(T) (the team chips in the new colours). */
 const PdgShow = (() => {
   const CAST = ['arms', 'bean', 'bigeye', 'blob', 'cloud', 'cyclops', 'flip', 'hotdog', 'kidney', 'lolly', 'pear', 'plank', 'potato', 'red', 'runner', 'shaggy', 'sun', 'tall', 'teeth', 'three', 'waver', 'worm'];
   const COLS = ['#FFD430', '#6BA2FF', '#FF74B4', '#5BC763', '#FF9130', '#FF7A72'];
@@ -20,8 +22,8 @@ const PdgShow = (() => {
   let queue = [], here = [], last = 0, nodT = 0;
   /* They say their names (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use, with its number on the listening page (a new take needs a new file name, or iPads keep the old one).
      LOUD = how loud; the most is .44. AFTER = how long to wait after Pop says "Pop!" before the recorded word, so they never talk at the same time. */
-  const Snd = makeGameAudio('pdg', {}), FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, ready = () => Snd.open(false, Object.values(FILE).concat('ding-2'));
-  const voice = (who, v) => Snd.play(FILE[who], LOUD[who] * (v || 1)), bell = v => voice('ding', (v || .2) * 5), chime = v => Snd.play('ding-2', v || .3);   // chime = only the ring, for when nobody should talk
+  const Snd = makeGameAudio('pdg', {}), FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, ready = () => Snd.open(false, Object.values(FILE).concat('ding-2', 'pop-4'));
+  const voice = (who, v) => Snd.play(FILE[who], LOUD[who] * (v || 1)), bell = v => voice('ding', (v || .2) * 5), chime = v => Snd.play('ding-2', v || .3), cork = (v, r) => Snd.play('pop-4', v || .2, r);   // chime = only the ring, cork = only a small pop, for when nobody should talk
   ready(); window.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true });   // sounds can only be fetched after the first tap
   /** A new friend jumps into the line, from an element on the screen (or from under the bar). */
   function friend(from) {
@@ -49,8 +51,7 @@ const PdgShow = (() => {
   const wrap = g => { const init = g.init; g.init = function (ctx) { begin(g, ctx); return init.call(this, ctx); }; };
   /** Put a new-look version in the place of a game: same id, name and options; the old one stays on the normal page. */
   function remake(id, make) { const i = Games.list.findIndex(g => g.id === id); if (i >= 0) Games.list[i] = Object.assign({}, Games.list[i], { pdg: true }, make(Games.list[i])); }
-  const plain = End.showPlain;
-  End.showPlain = function (run, reason, t) { if (!run.game.pdg) return plain.call(this, run, reason, t); PDG.photo(run, here.slice()); };
+  ['show', 'showPlain', 'showTeams'].forEach(k => { const old = End[k]; End[k] = function (run, reason, t) { if (!run.game.pdg || line.hidden) return old.call(this, run, reason, t); PDG.photo(run, here.slice(), reason); }; });
 
   /* ---------- Go: one picture cut into a body and two legs ---------- */
   function go() {
@@ -62,13 +63,21 @@ const PdgShow = (() => {
     const el = h('div', { class: 'pg-go' }, back, front, body), A = { el, mode: 'home', home: { x: 0, y: 0, h: 100 }, top: () => A.home, speed: 0 };
     let t = 0, leg = 0, from = null, then = null, wob = 0;
     const legs = s => { back.style.transform = 'rotate(' + (-58 * s) + 'deg)'; front.style.transform = 'rotate(' + (46 * s) + 'deg)'; };
-    const put = (p, r, sx, sy) => { const k = p.h / 200; el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + (r || 0).toFixed(1) + 'deg) scale(' + (k * (sx || 1)).toFixed(3) + ',' + (k * (sy || 1)).toFixed(3) + ')'; };
+    const put = (p, r, sx, sy) => { const k = p.h / 200; A.pos = p; el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + (r || 0).toFixed(1) + 'deg) scale(' + (k * (sx || 1) * (p.face || 1)).toFixed(3) + ',' + (k * (sy || 1)).toFixed(3) + ')'; };
     /** Jump to the top of the wheel ('up') or back to the button ('home'); cb when he lands. */
     A.jump = (where, cb) => { from = Object.assign({}, A.mode === 'home' ? A.home : A.top()); A.to = where; A.mode = 'crouch'; t = 0; then = cb; };
     A.stop = () => { wob = 1; };
+    /** Run in a straight line from a to b ({x, y, h}, his feet), also uphill or down a wall; cb at the end. He stays at b. */
+    A.dash = (a, b, secs, cb) => { from = a; A.home = b; A.secs = secs; A.mode = 'dash'; t = 0; leg = 0; then = cb; };
     A.frame = dt => {
       t += dt;
       if (A.mode === 'crouch') { const u = Math.min(1, t / .16); put(from, 0, 1 + .16 * u, 1 - .3 * u); legs(0); if (u >= 1) { A.mode = 'jump'; t = 0; if (A.to === 'up') voice('go'); } return; }
+      if (A.mode === 'dash') {
+        const u = Math.min(1, t / A.secs), dx = A.home.x - from.x, dy = A.home.y - from.y, face = dx < -1 ? -1 : 1, an = Math.atan2(dy * face, Math.abs(dx)), hh = from.h + (A.home.h - from.h) * u;
+        leg += dt * 27; legs((1 - Math.cos(leg)) / 2); const up = Math.abs(Math.sin(leg / 2 + 1.57)) * hh * .07;
+        put({ x: from.x + dx * u + Math.sin(an) * up * face, y: from.y + dy * u - Math.cos(an) * up, h: hh, face }, an * 57.3 + face * (5 + Math.sin(leg) * 3));
+        if (u >= 1) { A.mode = 'home'; wob = .5; if (then) { const f = then; then = null; f(); } } return;
+      }
       if (A.mode === 'jump') {
         const up = A.to === 'up', u = Math.min(1, t / (up ? .52 : .46)), to = up ? A.top() : A.home, dy = Math.abs(from.y - to.y), hop = up ? dy * .31 : dy * .1 + 60;
         put({ x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u - 4 * hop * u * (1 - u), h: from.h + (to.h - from.h) * u }, (up ? -360 : 360) * u * u * (3 - 2 * u), .94, 1.1); legs(.55);
@@ -161,6 +170,36 @@ const PdgShow = (() => {
     if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { need = true; }).catch(() => {});
     return Wh;
   }
+  /** Pop on his own, with a speech bubble. at(x, foot, height) = his left edge and his feet, in pixels on the stage. */
+  function host() {
+    const el = h('div', { class: 'pg-pop pg-host' }, img('pop')), txt = h('span'), bub = h('div', { class: 'pg-bub', 'aria-live': 'polite' }), A = { el, bub, x: 0, foot: 0, popH: 100 }; let g = 0, t = 0, chew = 0;
+    bub.innerHTML = '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'; bub.prepend(txt);
+    A.at = (x, foot, hh) => { Object.assign(A, { x, foot, popH: hh }); el.style.height = hh + 'px'; A.frame(0); };
+    A.gulp = () => { g = 1; }; A.chew = on => { chew = on ? 1 : 0; };
+    A.mouth = () => ({ x: A.x + A.popH * .5, y: A.foot - A.popH * .46 });
+    /** The words as big as they can be in the bubble, never split in the middle. Call it again after a change of size. */
+    A.fit = () => { if (bub.hidden) return; txt.style.fontSize = ''; const w = bub.clientWidth * .9, hh = bub.clientHeight * .9; let f = parseFloat(getComputedStyle(bub).fontSize); for (let i = 0; i < 26 && w > 9 && (txt.scrollWidth > Math.min(w, txt.clientWidth + 1) || txt.offsetHeight > hh); i++) txt.style.fontSize = (f *= .93) + 'px'; };
+    /** Say something in the bubble; '' = no bubble. */
+    A.say = (s, col) => { txt.textContent = s; bub.hidden = !s; bub.classList.toggle('short', String(s).length < 14); A.fit(); bub.style.setProperty('--bc', col || '#fff'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in'); };
+    A.frame = dt => { t += dt; if (g > 0) g = Math.max(0, g - dt * 1.7); const q = (g > 0 ? Math.sin(g * 9) * g * .16 : 0) + (chew ? Math.sin(t * 11) * .035 : Math.sin(t * 2.3) * .008); el.style.transform = 'translate(' + A.x.toFixed(1) + 'px,' + (A.foot - A.popH).toFixed(1) + 'px) scale(' + (1 + q).toFixed(3) + ',' + (1 - q).toFixed(3) + ')'; };
+    return A;
+  }
+  /** The team chips in the colours of this look (the shared scoreboard, T.el). */
+  const TCOL = ['#FF7A72', '#6BA2FF', '#5BC763', '#FF74B4'];
+  function teams(T) {
+    T.cols = TCOL.slice(0, T.n); [...T.el.children].forEach((e, i) => e.style.setProperty('--tc', T.cols[i]));
+    /** Long team names get smaller letters: call it at the end of the game's layout. */
+    T.fit = () => T.el.querySelectorAll('.tm-name').forEach(e => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); for (let i = 0; i < 9 && e.clientWidth && e.scrollWidth > e.clientWidth; i++) e.style.fontSize = (f *= .92) + 'px'; });
+    return T;
+  }
+  /** Cards fly out of Pop's mouth to their places, one after another; cb when the last one is down. */
+  function deal(els, who, root, ctx, gap, cb) {
+    const b = root.getBoundingClientRect(); voice('pop'); els.forEach(e => { e.style.visibility = 'hidden'; });
+    els.forEach((e, i) => ctx.later(() => {
+      const m = who.mouth(), r = e.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2; e.style.visibility = ''; who.gulp(); if (i && i % 2 === 0) cork(.13, .9 + Math.random() * .35);
+      if (e.animate) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.05) rotate(-60deg)', zIndex: 7, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-8px) scale(1.06) rotate(2deg)', offset: .78, zIndex: 7 }, { transform: 'none', zIndex: 7 }], { duration: 430 });
+    }, 200 + i * gap)); ctx.later(cb, 200 + (els.length - 1) * gap + 440);
+  }
   /** Something comes out of Pop's mouth and grows to its place. */
   function outOfPop(el, wh, root) {
     wh.gulp(); voice('pop'); const m = wh.mouth(), r = el.getBoundingClientRect(), b = root.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2;
@@ -178,5 +217,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, wrap, remake, friend, ding, bell, chime, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, host, teams, deal, cork, wrap, remake, friend, ding, bell, chime, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();

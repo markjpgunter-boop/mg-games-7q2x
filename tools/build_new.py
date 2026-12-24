@@ -45,7 +45,8 @@ def build(bump=False):
     first = f'<script src="js/core/options.js?v={build_no}"></script>\n'
     put(first, js('keep-apart.js') + first)
     last = f'<script src="js/core/boot.js?v={build_no}"></script>\n'
-    put(last, js('data.js') + js('screens.js') + js('show.js') + js('spin-the-wheel.js') + js('bingo.js') + last)
+    put(last, js('data.js') + js('screens.js') + js('show.js') + js('spin-the-wheel.js') + js('memory-pairs.js') + js('quick-flash.js') +
+        js('image-quiz.js') + js('noughts-crosses.js') + js('bingo.js') + last)
     (root / 'new.html').write_text(html, encoding='utf-8')
     return ver, build_no
 
