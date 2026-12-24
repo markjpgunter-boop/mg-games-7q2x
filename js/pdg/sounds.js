@@ -13,6 +13,8 @@ const PdgSounds = (() => {
     // taps and cards
     place: ['tap', .4, 1, .05], select: ['tap', .4, 1.25, .04], back: ['back', .34, 1, .03], pass: ['pass', .42, 1, .05], flip: ['flip', .44, 1, .06], deal: ['deal', .44, 1, .1], flash: ['flash', .44],
     stamp: ['land', .42, 1, .05], bounce: ['bounce', .4, 1, .05], swish: ['swish', .26, 1, .05], lock: ['lock', .44], reelstop: ['reelstop', .44], pop: ['../pop-4', .3, 1, .1], drop: ['../pop-4', .13, 1.9, .25],
+    // the characters inside the games: only sounds, no voices (Mark, 24 Dec). zip = Go jumps, run = Go runs, bubble = Pop blows bubbles, thump = Pop lands and the cards rattle
+    zip: ['../go-3', .3, 1, .06], run: ['../go-2', .3, 1, .04], bubble: ['../pop-1', .32, 1, .08], thump: ['thump', .4, 1, .05],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner

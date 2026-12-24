@@ -47,7 +47,7 @@ PdgShow.remake('imagequiz', old => {
     const all = shuffle(Array.from({ length: total }, (_, i) => ({ col: i % cols, row: Math.floor(i / cols), dx: (Math.random() - .5) * .14, dy: (Math.random() - .5) * .14, k: rnd(8), wait: Math.random(), gone: false })));
     const q = st.cur = { item, cols, rows, all, left: shuffle(all.slice()), total, phase: 'in', in: 0, points: 0, draw: true };
     st.frame.className = 'pg-frame wait'; st.frame.replaceChildren(hasPic(item) ? pic(item) : h('div', { class: 'pg-fclue' }, clueText(item))); st.ding.hidden = true; st.ans.hidden = true; st.ans.replaceChildren(); st.buzz.hidden = false; st.buzz.classList.add('off'); st.buzz.classList.remove('ring', 'in');
-    layout(); q.phase = 'reveal'; worth(q); q.phase = 'in'; st.pop.say(''); S.voice('pop'); st.pop.gulp();
+    layout(); q.phase = 'reveal'; worth(q); q.phase = 'in'; st.pop.say(''); S.fx('bubble'); st.pop.gulp();
   }
   function ready(q) { q.phase = 'reveal'; st.frame.classList.remove('wait'); st.buzz.classList.remove('off'); st.pop.say('What is it?'); tick(q); }
   function tick(q) {

@@ -1,6 +1,7 @@
 'use strict';
 /* ===================== QUICK FLASH, new look (24 Dec 2026; a real flash since the afternoon) =====================
-   A big card stands on the screen, face down. Go! = Go jumps and flips it: the picture flashes and is gone. It never
+   A big card stands on the screen, face down. Go! = Go jumps and flips it: the picture flashes. He stays in
+   the air, flips it back, and only then comes down. The card never
    moves across the screen (Mark: "it flashes on screen and it goes"). The class shouts what it was. Again = one more
    flash. Pop! = Pop spits the picture out, big, with the word. Then Ding! = right (a new friend joins the line) or Next.
    Same id and options as js/games/quick-flash.js, which the normal page still uses, plus "Super fast". */
@@ -30,8 +31,8 @@ PdgShow.remake('flash', old => {
     c.later(() => { e.classList.toggle('up', up); if (e.animate) e.animate([{ transform: 'scaleX(.02) skewY(3deg)' }, { transform: 'none' }], { duration: 45, easing: 'ease-out' }); c.later(cb, 45); }, 42);
   }
   function run() {
-    if (!st || st.busy) return; st.busy = true; Sfx.unlock(); st.cur.runs++; [st.goBtn, st.popBtn].forEach(b => b.classList.add('off')); st.again.hidden = true; st.pop.say(''); S.voice('go'); st.go.hop();
-    c.later(() => { S.fx('flash'); flip(true, () => c.later(() => { S.fx('flash', .26, 1.2); flip(false, () => c.later(() => { st.busy = false; main(st.popBtn); st.again.hidden = false; st.pop.say('What was it?'); }, 250)); }, Math.max(60, (+c.g.speed || 300) - 70))); }, 340);   // 340 = he is at the top of his hop; 70 = the time the card needs to turn
+    if (!st || st.busy) return; st.busy = true; Sfx.unlock(); st.cur.runs++; [st.goBtn, st.popBtn].forEach(b => b.classList.add('off')); st.again.hidden = true; st.pop.say(''); S.fx('zip', .28); st.go.hop();
+    c.later(() => { S.fx('flash'); flip(true, () => c.later(() => { st.go.drop(); S.fx('flash', .26, 1.2); flip(false, () => c.later(() => { st.busy = false; main(st.popBtn); st.again.hidden = false; st.pop.say('What was it?'); }, 300)); }, Math.max(60, (+c.g.speed || 300) - 70))); }, 340);   // 340 = he is at the top of his hop; 70 = the time the card needs to turn
   }
   function show() {
     if (!st || st.busy || !st.cur) return; st.busy = true; const it = st.cur.it, p = hasPic(it), w = c.word(it); st.again.hidden = true; st.pop.say('');

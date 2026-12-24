@@ -21,10 +21,10 @@ const PdgShow = (() => {
   $('.gbar .gtitle').after(line); $('#scr-game .gbar').after(nod);
   let queue = [], here = [], last = 0, nodT = 0;
   /* They say their names (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use, with its number on the listening page (a new take needs a new file name, or iPads keep the old one).
-     LOUD = how loud; the most is .44. AFTER = how long to wait after Pop says "Pop!" before the recorded word, so they never talk at the same time.
-     Ding's voice is only for the menus: a right answer comes so often that it is a soft ding (Mark, 24 Dec). All other sound effects: sounds.js. */
-  const FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, fx = PdgSounds.play, ready = () => PdgSounds.ready(Object.values(FILE));
-  const voice = (who, v) => PdgSounds.voice(FILE[who], LOUD[who] * (v || 1)), bell = v => fx('ding', v || .2), cork = (v, r) => fx('pop', v || .2, r);   // cork = only a small pop, for when nobody should talk
+     LOUD = how loud; the most is .44. The voices are ONLY for the menus, the start screen and the class photo. Inside a game nobody says his name, because it
+     comes too often (Mark, 24 Dec): Go is 'zip' or 'run', Pop is 'pop' or 'bubble', Ding is the soft 'ding' (sounds.js). AFTER = the recorded word waits this long after the pop. */
+  const FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 300, fx = PdgSounds.play, ready = () => PdgSounds.ready(Object.values(FILE));
+  const voice = (who, v) => PdgSounds.voice(FILE[who], LOUD[who] * (v || 1)), bell = v => fx('ding', v || .2), cork = (v, r) => fx('pop', v || .2, r);   // cork = a small pop
   ready(); window.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true });   // sounds can only be fetched after the first tap
   /** A new friend jumps into the line, from an element on the screen (or from under the bar). */
   function friend(from) {
@@ -69,16 +69,20 @@ const PdgShow = (() => {
     A.jump = (where, cb) => { from = Object.assign({}, A.mode === 'home' ? A.home : A.top()); A.to = where; A.mode = 'crouch'; t = 0; then = cb; };
     A.stop = () => { wob = 1; };
     /** Crouch, then hop on the spot and swing his arm, as if he hits something next to him (he is highest after .36 s). */
-    A.hop = () => { from = Object.assign({}, A.home); A.mode = 'hop'; t = 0; then = null; };
+    A.hop = () => { from = Object.assign({}, A.home); A.mode = 'hop'; A.down = 0; t = 0; then = null; };
+    /** He swings back (the card goes over again) and only then comes down. */
+    A.drop = () => { if (A.mode === 'hop' && !A.down) A.down = Math.max(.34, t); };
     /** Run in a straight line from a to b ({x, y, h}, his feet), also uphill or down a wall; cb at the end. He stays at b. */
     A.dash = (a, b, secs, cb) => { from = a; A.home = b; A.secs = secs; A.mode = 'dash'; t = 0; leg = 0; then = cb; };
     A.frame = dt => {
       t += dt;
-      if (A.mode === 'crouch') { const u = Math.min(1, t / .16); put(from, 0, 1 + .16 * u, 1 - .3 * u); legs(0); if (u >= 1) { A.mode = 'jump'; t = 0; if (A.to === 'up') voice('go'); } return; }
+      if (A.mode === 'crouch') { const u = Math.min(1, t / .16); put(from, 0, 1 + .16 * u, 1 - .3 * u); legs(0); if (u >= 1) { A.mode = 'jump'; t = 0; if (A.to === 'up') fx('zip'); } return; }
       if (A.mode === 'hop') {
-        const u = Math.min(1, t / .16), q = clamp((t - .16) / .42, 0, 1); if (q <= 0) { put(from, -9 * u, 1 + .14 * u, 1 - .26 * u); legs(0); return; }
-        put({ x: from.x + Math.sin(q * Math.PI) * from.h * .1, y: from.y - Math.sin(q * Math.PI) * from.h * .42, h: from.h }, -9 + 40 * Math.sin(Math.min(1, q * 1.5) * Math.PI / 2) - 31 * q * q, .96, 1.08); legs(.7 * Math.sin(q * Math.PI));
-        if (q >= 1) { A.mode = 'home'; wob = .6; c0('bounce'); } return;
+        const u = Math.min(1, t / .14), q = clamp((t - .14) / .2, 0, 1); if (q <= 0) { put(from, -9 * u, 1 + .14 * u, 1 - .26 * u); legs(0); return; }
+        const up = Math.sin(q * Math.PI / 2), hang = Math.max(0, t - .34), swing = A.down ? clamp((t - A.down) / .11, 0, 1) : 0, f = A.down ? clamp((t - A.down - .09) / .23, 0, 1) : 0;   // up, stay in the air with running legs, swing back, down
+        leg = hang * 24; const air = up * (1 - f * f), kick = hang ? (1 - Math.cos(leg)) / 2 : up;
+        put({ x: from.x + air * from.h * .1, y: from.y - air * from.h * .5 + (hang && !A.down ? Math.sin(hang * 9) * from.h * .012 : 0), h: from.h }, -9 + 31 * up - 44 * swing + 22 * f, .97, 1.06); legs(.75 * kick * (1 - f));
+        if (f >= 1) { A.mode = 'home'; wob = .6; c0('bounce'); } return;
       }
       if (A.mode === 'dash') {
         const u = Math.min(1, t / A.secs), dx = A.home.x - from.x, dy = A.home.y - from.y, face = dx < -1 ? -1 : 1, an = Math.atan2(dy * face, Math.abs(dx)), hh = from.h + (A.home.h - from.h) * u;
@@ -181,15 +185,23 @@ const PdgShow = (() => {
   /** Pop on his own, with a speech bubble. at(x, foot, height) = his left edge and his feet, in pixels on the stage. */
   function host() {
     const el = h('div', { class: 'pg-pop pg-host' }, img('pop')), txt = h('span'), bub = h('div', { class: 'pg-bub', 'aria-live': 'polite' }), A = { el, bub, x: 0, foot: 0, popH: 100 }; let g = 0, t = 0, chew = 0;
-    bub.innerHTML = '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'; bub.prepend(txt);
+    bub.innerHTML = '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'; bub.prepend(txt); let j = -1, land = null;
     A.at = (x, foot, hh) => { Object.assign(A, { x, foot, popH: hh }); el.style.height = hh + 'px'; A.frame(0); };
+    /** He jumps, h = how high (a share of his height); cb when he lands. */
+    A.jump = (cb, hh) => { j = 0; land = cb; A.jh = hh || .3; };
     A.gulp = () => { g = 1; }; A.chew = on => { chew = on ? 1 : 0; };
     A.mouth = () => ({ x: A.x + A.popH * .5, y: A.foot - A.popH * .46 });
     /** The words as big as they can be in the bubble, never split in the middle. Call it again after a change of size. */
     A.fit = () => { if (bub.hidden) return; txt.style.fontSize = ''; const w = bub.clientWidth * .9, hh = bub.clientHeight * .9; let f = parseFloat(getComputedStyle(bub).fontSize); for (let i = 0; i < 26 && w > 9 && (txt.scrollWidth > Math.min(w, txt.clientWidth + 1) || txt.offsetHeight > hh); i++) txt.style.fontSize = (f *= .93) + 'px'; };
     /** Say something in the bubble; '' = no bubble. */
     A.say = (s, col) => { txt.textContent = s; bub.hidden = !s; bub.classList.toggle('short', String(s).length < 14); A.fit(); bub.style.setProperty('--bc', col || '#fff'); bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in'); };
-    A.frame = dt => { t += dt; if (g > 0) g = Math.max(0, g - dt * 1.7); const q = (g > 0 ? Math.sin(g * 9) * g * .16 : 0) + (chew ? Math.sin(t * 11) * .035 : Math.sin(t * 2.3) * .008); el.style.transform = 'translate(' + A.x.toFixed(1) + 'px,' + (A.foot - A.popH).toFixed(1) + 'px) scale(' + (1 + q).toFixed(3) + ',' + (1 - q).toFixed(3) + ')'; };
+    A.air = 0;
+    function squash(dt) {
+      if (j < 0) return 0; j += dt; A.air = 0; if (j < .15) return .2 * j / .15;   // down …
+      const u = (j - .15) / .42; if (u < 1) { A.air = 4 * u * (1 - u) * A.jh; return .2 * Math.max(0, 1 - u * 5) - .08 * Math.sin(u * Math.PI); }   // up …
+      if (land) { const f = land; land = null; f(); } const d = j - .57; if (d > .5) j = -1; return Math.exp(-d * 9) * Math.cos(d * 26) * .22;   // and bump
+    }
+    A.frame = dt => { t += dt; if (g > 0) g = Math.max(0, g - dt * 1.7); const q = (g > 0 ? Math.sin(g * 9) * g * .16 : 0) + (chew ? Math.sin(t * 11) * .035 : Math.sin(t * 2.3) * .008) + squash(dt); el.style.transform = 'translate(' + A.x.toFixed(1) + 'px,' + (A.foot - A.popH - A.air * A.popH).toFixed(1) + 'px) scale(' + (1 + q).toFixed(3) + ',' + (1 - q).toFixed(3) + ')'; };
     return A;
   }
   /** The team chips in the colours of this look (the shared scoreboard, T.el). */
@@ -200,9 +212,9 @@ const PdgShow = (() => {
     T.fit = () => T.el.querySelectorAll('.tm-name').forEach(e => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); for (let i = 0; i < 9 && e.clientWidth && e.scrollWidth > e.clientWidth; i++) e.style.fontSize = (f *= .92) + 'px'; });
     return T;
   }
-  /** Cards fly out of Pop's mouth to their places, one after another; cb when the last one is down. quiet = he doesn't say "Pop!". */
+  /** Cards fly out of Pop's mouth to their places, one after another; cb when the last one is down. quiet = no pop before the first one. */
   function deal(els, who, root, ctx, gap, cb, quiet) {
-    const b = root.getBoundingClientRect(); if (!quiet) voice('pop'); els.forEach(e => { e.style.visibility = 'hidden'; });
+    const b = root.getBoundingClientRect(); if (!quiet) cork(.34); els.forEach(e => { e.style.visibility = 'hidden'; });
     els.forEach((e, i) => ctx.later(() => {
       const m = who.mouth(), r = e.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2; e.style.visibility = ''; who.gulp(); fx('deal');
       if (e.animate) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.05) rotate(-60deg)', zIndex: 7, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-8px) scale(1.06) rotate(2deg)', offset: .78, zIndex: 7 }, { transform: 'none', zIndex: 7 }], { duration: 430 });
@@ -210,7 +222,7 @@ const PdgShow = (() => {
   }
   /** Something comes out of Pop's mouth and grows to its place. */
   function outOfPop(el, wh, root) {
-    wh.gulp(); voice('pop'); const m = wh.mouth(), r = el.getBoundingClientRect(), b = root.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2;
+    wh.gulp(); fx('pop', .42); const m = wh.mouth(), r = el.getBoundingClientRect(), b = root.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2;
     if (el.animate) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.04)', easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-10px) scale(1.05) rotate(-1.5deg)', offset: .72 }, { transform: 'none' }], { duration: 480 });
     const w = h('b', { class: 'pg-word', style: 'left:' + m.x + 'px;top:' + (m.y - wh.popH * .5) + 'px' }, 'Pop!'); root.append(w); setTimeout(() => w.remove(), 1100);
   }

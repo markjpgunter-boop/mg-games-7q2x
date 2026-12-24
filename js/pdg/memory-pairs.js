@@ -1,7 +1,8 @@
 'use strict';
 /* ===================== MEMORY PAIRS, new look (24 Dec 2026) =====================
    Pop spits the cards onto the table. Turn two over. A pair: Ding rings, a new friend joins the line, everybody hears
-   the word, and Go runs past and carries the two cards away. When the table is empty: the class photo.
+   the word, and Go runs past and carries the two cards away. Not a pair: Pop jumps, and when he lands the table shakes
+   and the two cards flip back. When the table is empty: the class photo.
    Same id and options as js/games/memory-pairs.js, which the normal page still uses. */
 PdgShow.remake('pairs', old => {
   let c = null, st = null, T = null; const S = PdgShow, px = x => x.toFixed(1) + 'px';
@@ -18,13 +19,14 @@ PdgShow.remake('pairs', old => {
   }
   /** A word on a card: as big as it can be, never split in the middle. */
   function fitText(d) { const e = d.face.querySelector('span'); if (!e || !d.w) return; let f = Math.min(d.w, d.h) * .3; e.style.fontSize = f + 'px'; for (let i = 0; i < 30 && e.clientWidth && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > d.face.clientHeight * .94); i++) e.style.fontSize = (f *= .92) + 'px'; }
-  function turnCard(d, up, now) {
+  /** hop = the card jumps up while it turns (the table shakes). */
+  function turnCard(d, up, now, hop) {
     d.up = up; const swap = () => { d.el.classList.toggle('up', up); if (up) fitText(d); }; if (now || !d.el.animate) return swap();
-    d.el.animate([{ transform: 'none' }, { transform: 'scaleX(.03) translateY(-3%)' }], { duration: 110, easing: 'ease-in' }); c.later(() => { swap(); d.el.animate([{ transform: 'scaleX(.03) translateY(-3%)' }, { transform: 'scale(1.05)', offset: .7 }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); }, 105);
+    const y = hop ? ' translateY(-20%)' : ' translateY(-3%)'; d.el.animate([{ transform: 'none' }, { transform: 'scaleX(.03)' + y }], { duration: 110, easing: hop ? 'ease-out' : 'ease-in' }); c.later(() => { swap(); d.el.animate([{ transform: 'scaleX(.03)' + y }, { transform: hop ? 'scale(1.04,.96) rotate(1.5deg)' : 'scale(1.05)', offset: .7 }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); }, 105);
   }
   function flip(d) {
     if (!st || st.busy || d.up || d.done) return; Sfx.unlock(); S.fx('flip'); turnCard(d, true); st.open.push(d); if (st.open.length < 2) return;
-    const [a, b] = st.open; st.open = []; st.busy = true; if (a.it === b.it) c.later(() => pair(a, b), 620); else c.later(() => miss(a, b), 1500);
+    const [a, b] = st.open; st.open = []; st.busy = true; if (a.it === b.it) c.later(() => pair(a, b), 620); else c.later(() => miss(a, b), 1150);
   }
   function pair(a, b) {
     a.done = b.done = true; [a, b].forEach(d => d.el.classList.add('yes')); st.found++; const last = st.found >= st.pairs; if (last) c.stopClock();
@@ -33,14 +35,19 @@ PdgShow.remake('pairs', old => {
     c.later(() => c.say(a.it), 720);
     c.later(() => { st.runs.push([a, b]); if (!st.run) next(); if (!last) { st.busy = false; if (T) c.later(() => { if (st && !st.open.length && !st.busy) st.pop.say(T.names[T.turn] + ': go again!', T.cols[T.turn]); }, 1500); } }, 1500);
   }
+  /** Pop jumps (Ding, who stands over him, is lifted too). His landing makes every card on the table jump, and the two turn back. */
   function miss(a, b) {
-    S.fx('flip', .3, .85); turnCard(a, false); turnCard(b, false); st.busy = false;
-    if (T) { T.nextTurn(); st.pop.say(T.names[T.turn] + ': your turn!', T.cols[T.turn]); } else st.pop.say('Not a pair!');
+    const u = st.k; st.pop.say(''); if (st.ding.animate) st.ding.animate([{ transform: 'none', easing: 'cubic-bezier(.3,.6,.6,1)' }, { transform: 'translateY(' + -u * 1.15 + 'px) rotate(-7deg)', offset: .5, easing: 'cubic-bezier(.4,0,.7,.4)' }, { transform: 'none' }], { duration: 440, delay: 150 });
+    st.pop.jump(() => {
+      if (!st) return; S.fx('thump'); turnCard(a, false, false, true); turnCard(b, false, false, true);
+      st.cards.forEach(d => { if (d.gone || d.done || d === a || d === b || !d.el.animate) return; const r = () => Math.random() * 2 - 1; d.el.animate([{ transform: 'none' }, { transform: 'translate(' + px(r() * u * .06) + ',' + px(-u * (.1 + Math.random() * .12)) + ') rotate(' + (r() * 3.2).toFixed(1) + 'deg)', offset: .3 }, { transform: 'translateY(' + px(u * .03) + ') rotate(' + (r() * 1.4).toFixed(1) + 'deg)', offset: .65 }, { transform: 'none' }], { duration: 330, easing: 'ease-out' }); });
+      if (T) { T.nextTurn(); st.pop.say(T.names[T.turn] + ': your turn!', T.cols[T.turn]); } else st.pop.say('Not a pair!'); c.later(() => { st.busy = false; }, 240);
+    });
   }
   /** Go runs along the bottom; the two cards jump onto his hands as he goes by. */
   function next() {
     const two = st.runs.shift(); st.run = null; if (!two) { if (st.found >= st.pairs) c.later(() => c.finish(), 350); return; }
-    const { W, H } = c.size(), u = st.k, y = H - u * .1, h = u * 2.9; st.run = two.map((d, i) => ({ d, i, t: -1 })); two.forEach(d => { d.el.style.zIndex = 9; }); S.voice('go');
+    const { W, H } = c.size(), u = st.k, y = H - u * .1, h = u * 2.9; st.run = two.map((d, i) => ({ d, i, t: -1 })); two.forEach(d => { d.el.style.zIndex = 9; }); S.fx('run', .3, .9);
     st.go.el.hidden = false; st.go.dash({ x: -u * 2, y, h }, { x: W + u * 3, y, h }, (W + u * 5) / (u * 12), () => { two.forEach(d => { d.gone = true; d.el.style.visibility = 'hidden'; }); st.go.el.hidden = true; next(); });
   }
   function carry(dt) {

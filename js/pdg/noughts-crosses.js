@@ -54,7 +54,7 @@ PdgShow.remake('noughts', old => {
   }
   function win(t, line) {
     buttons(false); st.over = true; st.line = line; st.busy = true; T.add(t, 1); T.setTurn(-1); say(T.names[t] + (/s$/i.test(T.names[t]) ? ' win!' : ' wins!'), t); const [p, e] = drawLine(0), hh = st.u * 2.1, secs = .95;
-    S.voice('go'); st.go.el.hidden = false; st.run = { t: 0, secs }; st.go.dash(Object.assign({ h: hh }, p), Object.assign({ h: hh }, e), secs, () => {
+    S.fx('run', .28); st.go.el.hidden = false; st.run = { t: 0, secs }; st.go.dash(Object.assign({ h: hh }, p), Object.assign({ h: hh }, e), secs, () => {
       st.run = null; drawLine(1); c.sfx('fanfare'); line.forEach((k, i) => { st.cells[k].style.setProperty('--n', i); st.cells[k].classList.add('line'); }); st.grid.classList.add('won'); T.el.children[t].classList.add('party'); c.later(() => { st.go.el.hidden = true; st.svg.classList.add('bye'); }, 900);   // then the line goes, so everybody can see them dance
       c.later(() => { st.busy = false; ends(); }, 700);
     });
