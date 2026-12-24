@@ -5,7 +5,7 @@
      Pop (left) has all the cards in his tummy and spits them out, one at a time.
      Swipe left, or Again = the card goes back into Pop's mouth and comes back at the end. He gets a little fatter for every card he keeps.
      Swipe up or down, or Got it! = the class knows it: a new friend joins the line, and the climber (right) goes one step up. Every step is a
-       higher note and gets its colour. CLIMBS = Go on a ladder to Ding, the monkey in a banana tree, a rocket to a planet (a surprise each time).
+       higher note and gets its colour. CLIMBS = Go on a ladder to Ding, the monkey in a banana tree, Go in a rocket (a surprise each time).
      Swipe right, or Undo = one step back. Tap the card = hide or show the word (Word only: the picture). Pop's speech bubble = Listen.
    No cards left: all the words together in one picture, to say them once more. Again = Pop eats them all and starts again, Finish = the class photo.
    Same id, options (Show, Order) and swipes as js/games/presentation-magic.js, which the normal page still uses (Magic cards too). */
@@ -39,31 +39,14 @@ PdgShow.remake('present', old => {
         return s;
       }
     },
-    space: {
-      name: 'The rocket to the planet', who: 'rocket', size: 2.3, near: 1.12, lean: t => Math.sin(t * Math.PI * 2) * .22, goal: () => [h('img', { src: 'pics/pdg/race/planet.svg', class: 'pf-planet', alt: '', draggable: 'false' }), S.img('ding', 'pf-ding small')], top: 1.75,
-      steps(n, y0, y1, u, r) {
-        const g = (y0 - y1) / n; let s = '';
-        for (let i = 0; i < n; i++) { const t = (i + .5) / n, R = Math.min(g * .6, u * .42) * (1 + r() * .2), x = this.lean(t) * u + (i % 2 ? 1 : -1) * Math.max(0, u * .42 - g * .3), y = y0 - g * (i + .5), a0 = r() * .7 - Math.PI / 2; s += step(bent(Array.from({ length: 10 }, (_, k) => { const q = R * (k % 2 ? .46 : 1), a = a0 + k * Math.PI / 5; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), r, u * .03), COLS[i % 6], u, .075, .045); }
-        return s;
-      }
-    }
+    space: { name: 'Go in the rocket', flight: true }   // js/pdg/flight.js
   };
-  /** The rocket moves like Go and the monkey do: home = where it is, leap() = fly to the next place. */
-  function rocket() {
-    const el = h('div', { class: 'pf-rocket' }, h('img', { src: 'pics/pdg/race/flame.svg', class: 'pf-fire', alt: '' }), h('img', { src: 'pics/pdg/race/rocket.svg', alt: '' }), h('span', null, S.img('cast/bigeye'))), A = { el, home: { x: 0, y: 0, h: 100 } }; let from = null, t = 0, k = 0, secs = 1, on = 0;
-    A.leap = (to, s, arc, cb, spin) => { from = Object.assign({}, A.pos || A.home); A.home = to; t = 0; secs = s; k = spin || 0; on = 1; A.cb = cb; el.classList.add('fly'); };
-    A.frame = dt => {
-      t += dt; const u = on ? Math.min(1, t / secs) : 1, e = u * u * (3 - 2 * u), a = on ? from : A.home, b = A.home, p = A.pos = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, h: a.h + (b.h - a.h) * e };
-      el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + (p.y + (on ? 0 : Math.sin(t * 2.4) * p.h * .012)).toFixed(1) + 'px) rotate(' + (k * 360 * e + (on ? Math.sin(u * 28) * 3 * (1 - u) : 0)).toFixed(1) + 'deg) scale(' + (p.h / 228).toFixed(3) + ')';
-      if (on && u >= 1) { on = 0; t = 0; k = 0; el.classList.remove('fly'); if (A.cb) A.cb(); }
-    }; return A;
-  }
   const share = () => st.total ? st.known.length / st.total : 0;
   /** Where the climber stands when the class knows a share t of the words. */
   function spot(t) { const K = st.climb, y0 = st.y0, y1 = st.y1 + st.ch * (K.near || .9); return { x: st.rx + K.lean(t * .8) * st.u, y: y0 + (y1 - y0) * t, h: st.ch }; }
   function paint(fresh) { const n = st.steps.length, on = Math.floor(share() * n + .001); st.steps.forEach((e, i) => { const was = e.classList.contains('on'); e.classList.toggle('on', i < on); e.classList.toggle('new', !!fresh && i < on && !was); }); }
   function climb(up, end) {
-    if (!st.climb) return; paint(up); const half = st.total >= 6 && st.known.length === Math.ceil(st.total / 2);   // halfway: a somersault
+    if (!st.climb) return; if (st.fly) { const k = st.known.length; if (up) st.fly.go(k, st.total >= 6 && k === Math.ceil(st.total / 2)); else st.fly.back(k); return; } paint(up); const half = st.total >= 6 && st.known.length === Math.ceil(st.total / 2);   // halfway: a somersault
     st.who.leap(spot(share()), end ? .6 : .42, st.u * (up ? .42 : .15), () => { if (st && up) S.fx('bounce', .14); }, up && half ? 1 : 0);
   }
 
@@ -76,7 +59,8 @@ PdgShow.remake('present', old => {
     st.base = Math.min(bw * 1.06, u * 3.6); st.popX = lx; st.popY = foot - u * 1.5 + u * .06; const ew = Math.min(u * 1.9, bw * .66), eh = ew * .78; st.eh = eh; fat(0, true);
     Object.assign(st.ear.style, { left: px(lx - ew * .42), width: px(ew), height: px(eh) });
     Object.assign(st.undoBtn.style, { left: px(lx - bw / 2), top: px(top) });
-    if (st.climb) {
+    if (st.fly) { const pw = Math.min(side - u * .6, u * 4.2); st.fly.layout({ x: Math.min(rx - pw / 2, W - u * .3 - pw), y: top, w: pw, h: foot - u * 1.75 - u * .3 - top, u }); }
+    else if (st.climb) {
       const K = st.climb, n = Math.min(12, st.total * (st.total < 4 ? 3 : st.total < 7 ? 2 : 1) || 1), w = side - u * .5; st.y0 = foot - u * 1.75 + u * .05; st.y1 = top + u * K.top; st.ch = u * K.size;
       const r = dice(7); st.svg.innerHTML = '<svg viewBox="' + [-w / 2, 0, w, H].map(v => v.toFixed(1)).join(' ') + '">' + K.steps(n, st.y0, st.y1, u, r) + '</svg>'; Object.assign(st.svg.style, { left: px(rx - w / 2), top: 0, width: px(w), height: px(H) }); st.steps = [...st.svg.querySelectorAll('.pf-step')]; if (K.down) st.steps.reverse(); paint();
       Object.assign(st.goal.style, { left: px(rx + K.lean(1) * u), top: px(st.y1) }); st.who.home = spot(share()); st.who.pos = null;
@@ -168,7 +152,7 @@ PdgShow.remake('present', old => {
   function over() {
     st.busy = true; const m = st.pop.mouth(), all = [...st.all.children], gap = Math.min(70, 900 / all.length); st.pop.chew(true); S.fx('chomp', .3); c.later(() => S.fx('chomp', .3), 420);
     all.forEach((e, i) => { const x = m.x - e.offsetLeft - e.offsetWidth / 2, y = m.y - e.offsetTop - e.offsetHeight / 2; if (e.animate) e.animate([{ transform: 'none', easing: 'ease-in' }, { transform: 'translate(' + px(x) + ',' + px(y) + ') scale(.03) rotate(-60deg)' }], { duration: 300, delay: i * gap, fill: 'both' }); });
-    wait(() => { st.pop.chew(false); st.all.remove(); st.all = null; st.gotBtn.querySelector('span').textContent = 'Got it!'; st.ear.hidden = !c.canSpeak; reset(); layout(); climb(false); show(); free(250); }, 420 + all.length * gap);
+    wait(() => { st.pop.chew(false); st.all.remove(); st.all = null; st.gotBtn.querySelector('span').textContent = 'Got it!'; st.ear.hidden = !c.canSpeak; reset(); if (st.climb && !st.fly) layout(); climb(false); show(); free(250); }, 420 + all.length * gap);
   }
   function done() { st.busy = true; st.known.forEach(e => { const a = st.again.get(e.it.id) || 0; c.record(e.it, true, a ? 'again ' + plural(a, 'time') : ''); }); c.finish(); }
   function onKey(ev) {
@@ -183,10 +167,10 @@ PdgShow.remake('present', old => {
       st = { pop: S.host(), climb: K, token: 0, busy: true, fat: 1, steps: [], deck: [], known: [], hist: [], u: c.size().su };
       st.againBtn = S.button('Again', '#FFD430', 5, () => again()); st.gotBtn = S.button('Got it!', '#5BC763', 1, () => got()); [st.againBtn, st.gotBtn].forEach(b => b.classList.add('n', 'pf-b')); st.undoBtn = S.small('Undo', undo, 'pf-undo off');
       st.ear = h('button', { type: 'button', class: 'pg-ear pf-ear', 'aria-label': 'Listen', onclick: () => { const e = !st.fin && st.deck[0]; if (e) { st.pop.gulp(); c.say(e.it); } } }, h('img', { src: GAME_ART.sound, alt: '' })); st.ear.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'); st.ear.hidden = !c.canSpeak;
-      if (K) { st.who = K.who === 'rocket' ? rocket() : S.go(K.who); st.svg = h('div', { class: 'pf-svg' }); st.goal = h('div', { class: 'pf-goal' }, K.goal()); }
-      c.stage.append(st.root = h('div', { class: 'pg-root' }, st.svg, st.goal, st.againBtn, st.gotBtn, st.undoBtn, st.pop.el, st.ear, st.who && st.who.el)); reset(); c.onResize(layout); layout(); document.addEventListener('keydown', onKey);
+      if (K && K.flight) st.fly = PdgFlight(S.fx); else if (K) { st.who = S.go(K.who); st.svg = h('div', { class: 'pf-svg' }); st.goal = h('div', { class: 'pf-goal' }, K.goal()); }
+      c.stage.append(st.root = h('div', { class: 'pg-root' }, st.svg, st.goal, st.againBtn, st.gotBtn, st.undoBtn, st.pop.el, st.ear, st.who && st.who.el, st.fly && st.fly.el)); reset(); if (st.fly) st.fly.begin(st.total); c.onResize(layout); layout(); document.addEventListener('keydown', onKey);
     },
-    start() { c.loop(dt => { if (!st) return; fat(dt); st.pop.frame(dt); if (st.who) st.who.frame(dt); }); wait(() => { show(); free(200); }, 250); },
+    start() { c.loop(dt => { if (!st) return; fat(dt); st.pop.frame(dt); if (st.who) st.who.frame(dt); if (st.fly) st.fly.frame(dt); }); wait(() => { show(); free(200); }, 250); },
     destroy() { document.removeEventListener('keydown', onKey); c = null; st = null; }
   };
 });
