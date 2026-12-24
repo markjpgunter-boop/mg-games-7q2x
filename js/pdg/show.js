@@ -266,9 +266,6 @@ const PdgShow = (() => {
     if (el.animate) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.04)', easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-10px) scale(1.05) rotate(-1.5deg)', offset: .72 }, { transform: 'none' }], { duration: 480 });
     const w = h('b', { class: 'pg-word', style: 'left:' + m.x + 'px;top:' + Math.max(m.y - wh.popH * .5, b.height * .125) + 'px' }, 'Pop!'); root.append(w); setTimeout(() => w.remove(), 1100);
   }
-  /** Mixed-up letters must never spell a rude word on the classroom TV ("this" can). Used by every game on this page that mixes letters. */
-  const RUDE = /shit|fuck|cunt|cock|dick|prick|piss|arse|ass|tits|twat|wank|slut|whore|fag|cum|crap|poo|porn|sex|anus|turd|damn|hell|rape|nazi|nig|spic|dyke|homo|puss|boob|bum|kill|die/i, rude = s => RUDE.test(s);
-  { const mix = scrambleParts; scrambleParts = words => { let r = mix(words); for (let i = 0; i < 80 && r.some(w => rude(w.map(x => x.ch).join(''))); i++) r = mix(words); return r; }; }   // Jeopardy board and Treasure hunt
   const long = w => String(w).length > 18;   // a sentence, not a word
   /** Make the word on a card small enough: never split in the middle, two lines at most. */
   function fit(card) {
@@ -280,5 +277,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, rude, host, asker, note, teams, deal, cork, wrap, remake, friend, unfriend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, host, asker, note, teams, deal, cork, wrap, remake, friend, unfriend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();

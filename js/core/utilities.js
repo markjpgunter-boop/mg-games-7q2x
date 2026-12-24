@@ -19,6 +19,10 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/** Mixed-up letters must never spell a rude word on the screen ("this" can). Every game that mixes letters asks this one: Anagram, and scrambleParts()
+    (Jeopardy board, Treasure hunt), also on the homework site. The list is in ROT13, so nobody can read it in the homework site's code. */
+const RUDE_MIX = new RegExp('fuvg|shpx|phag|pbpx|qvpx|cevpx|cvff|nefr|nff|gvgf|gjng|jnax|fyhg|juber|snt|phz|penc|cbb|cbea|frk|nahf|gheq|qnza|uryy|encr|anmv|avt|fcvp|qlxr|ubzb|chff|obbo|ohz|xvyy|qvr'.replace(/[a-z]/g, ch => String.fromCharCode((ch.charCodeAt(0) - 84) % 26 + 97)), 'i');
+const rudeMix = letters => RUDE_MIX.test(letters);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mod = (a, n) => ((a % n) + n) % n;

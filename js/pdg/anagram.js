@@ -13,8 +13,8 @@ PdgShow.remake('anagram', old => {
   const parts = text => text.split(' ').filter(Boolean).map(w => [...w].map(ch => ({ ch, fixed: !isLetter(ch) })));
   function scramble(words, within) {   // never the right order, when that is possible
     const groups = words.map(w => w.filter(x => !x.fixed).map(x => x.ch)), flat = groups.flat(), orig = flat.join('\u0001');
-    for (let i = 0; i < 40; i++) { const r = within ? groups.map(g => shuffle(g.slice())).flat() : shuffle(flat.slice()); if (r.join('\u0001') !== orig && (i > 30 || !S.rude(r.join('')))) return r; }
-    return flat.slice().reverse();
+    for (let i = 0; i < 200; i++) { const r = within ? groups.map(g => shuffle(g.slice())).flat() : shuffle(flat.slice()); if (r.join('\u0001') !== orig && !rudeMix(r.join(''))) return r; }
+    const rev = flat.slice().reverse(); return rudeMix(rev.join('')) ? flat : rev;
   }
 
   /* ---------- where everything stands ---------- */

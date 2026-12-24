@@ -101,13 +101,14 @@ function fitBox(el, parent, ratio) {
 /* ----- letters (same rules as Anagram: spaces split words, punctuation stays put) ----- */
 const isLetterCh = ch => /[\p{L}\p{N}]/u.test(ch);
 const wordParts = text => text.split(' ').map(w => [...w].map(ch => ({ ch, fixed: !isLetterCh(ch) })));
-/** Scrambled copy of wordParts (each word mixed separately); never the correct order when avoidable. */
+/** Scrambled copy of wordParts (each word mixed separately); never the correct order when avoidable, and never a rude word (rudeMix in utilities.js). */
 function scrambleParts(words) {
   const flat = ws => ws.map(w => w.map(x => x.ch).join('')).join(' '), orig = flat(words);
   let out = words;
-  for (let t = 0; t < 40; t++) {
-    out = words.map(w => { const mov = shuffle(w.filter(x => !x.fixed).map(x => x.ch)); let k = 0; return w.map(x => x.fixed ? x : { ch: mov[k++], fixed: false }); });
-    if (flat(out) !== orig) break;
+  for (let t = 0; t < 200; t++) {
+    const mixed = words.map(w => { const mov = shuffle(w.filter(x => !x.fixed).map(x => x.ch)); let k = 0; return w.map(x => x.fixed ? x : { ch: mov[k++], fixed: false }); });
+    if (mixed.some(w => rudeMix(w.filter(x => !x.fixed).map(x => x.ch).join('')))) continue;
+    out = mixed; if (flat(out) !== orig) break;
   }
   return out;
 }

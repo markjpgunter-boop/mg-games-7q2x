@@ -5,15 +5,15 @@ Games.register((() => {
   const isLetter = ch => /[\p{L}\p{N}]/u.test(ch);
   /** "ice-cream van" -> [[{ch,fixed}...],[...]]  Spaces split words; punctuation stays fixed. */
   const parts = text => text.split(' ').map(w => [...w].map(ch => ({ ch, fixed: !isLetter(ch) })));
-  /** Scramble the movable letters; never return them in the correct order (when that is possible). */
+  /** Scramble the movable letters; never return them in the correct order (when that is possible), and never a rude word. */
   function scramble(words, within) {
     const groups = words.map(w => w.filter(x => !x.fixed).map(x => x.ch)), flat = groups.flat(), orig = flat.join('\u0001');
-    for (let t = 0; t < 40; t++) {
+    for (let t = 0; t < 200; t++) {
       const r = within ? groups.map(g => shuffle(g.slice())).flat() : shuffle(flat.slice());
-      if (r.join('\u0001') !== orig) return r;
+      if (r.join('\u0001') !== orig && !rudeMix(r.join(''))) return r;
     }
     const rev = flat.slice().reverse();
-    return rev.join('\u0001') !== orig ? rev : flat;
+    return rev.join('\u0001') !== orig && !rudeMix(rev.join('')) ? rev : flat;
   }
   function layout() {
     const q = st && st.cur; if (!q) return;
