@@ -52,6 +52,7 @@ sets) are kept apart, so it never changes the normal page. The games are the sha
 | `js/pdg/show.js` | the characters inside the games (`PdgShow`): the line of friends in the top bar, Ding's nod on a right answer (from `ctx.record(item, true)`), Go who runs, the wheel, Pop, the big buttons |
 | `js/pdg/spin-the-wheel.js`, `js/pdg/bingo.js` | new-look versions of those two games, for this page only (`PdgShow.remake`). `bingo.js`: `rng`, `card` and `lines` must stay the same as in `js/games/bingo.js`, and its last line must stay last of the new-look games |
 | `css/pdg/games.css` | the top bar, the nod, the new-look games, the class photo |
+| `sounds/pdg/` | Pop's, Ding's and Go's own sounds (ElevenLabs). To change one: add the new file under a new name and change `FILE` in `js/pdg/show.js` |
 | `js/pdg/version.json` | the new look's own number, so the normal page isn't offered an update |
 
 After a change to `css/pdg/` or `js/pdg/`: `python3 tools/build_new.py --bump` (not `bump_build.py`), commit, push.

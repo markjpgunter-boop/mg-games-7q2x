@@ -151,7 +151,7 @@ const PDG = (() => {
   function home() {
     const set = deck(), g = Games.get(S.game) || Games.get(favourites(set)[0]), pics = set ? set.items.filter(hasPic).slice(0, 4) : [];
     const box = (n, r, col, ...kids) => h('span', { class: 'pdg-box pdg-f pdg-w pdg-w' + n, style: 'border-radius:' + r + ';--c:' + col }, kids);
-    const step = (pic, cls, on, b) => h('button', { type: 'button', class: 'pdg-g pdg-hstep ' + cls, onclick: on }, img(pic), b);
+    const step = (pic, cls, on, b) => h('button', { type: 'button', class: 'pdg-g pdg-hstep ' + cls, onclick: () => { PdgShow.voice(pic); on(); } }, img(pic), b);
     const words = Object.keys(PDG_HOME).filter(id => Games.get(id));
     return h('div', { class: 'pdg-home pdg-scroll' },
       h('header', { class: 'pdg-top' },
@@ -293,7 +293,7 @@ const PDG = (() => {
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
           h('div', { class: 'pdg-gap' }),
           no || !set ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || 'Pop needs some words'), h('span', null, set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
-            : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: play }, img('go'), 'Go!'))));
+            : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: () => { PdgShow.voice('go'); play(); } }, img('go'), 'Go!'))));
   }
   /** Every option this game has, and the settings for every game. */
   function choices(g) {
@@ -332,7 +332,7 @@ const PDG = (() => {
     const { run, friends } = shot, at = (src, x, bottom, tall) => { const e = img(src); e.style.cssText = 'left:' + x.toFixed(1) + '%;bottom:' + bottom + 'px;height:' + tall + 'px'; return e; };
     const row = (list, a, b, bottom, tall) => list.map((n, i) => at('cast/' + n, a + (b - a) * (i + .5) / list.length, bottom + (i % 2) * 14, tall + (i % 3) * 12));
     const n = friends.length, few = n < 7, back = friends.slice(0, few ? 0 : Math.ceil(n * .55)), low = few ? 190 - n * 8 : 132, front = friends.slice(back.length), half = Math.ceil(front.length / 2);
-    const to = (label, pic, w, col, on) => h('button', { type: 'button', class: 'pdg-b pdg-w pdg-w' + w, style: '--c:' + col, onclick: on }, img(pic), label);
+    const to = (label, pic, w, col, on) => h('button', { type: 'button', class: 'pdg-b pdg-w pdg-w' + w, style: '--c:' + col, onclick: () => { PdgShow.voice(pic); on(); } }, img(pic), label);
     return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' }, h('h1', null, 'You did it!'), img('star')),
       h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, h('div', { class: 'pdg-photo-in' }, row(back, 4, 96, 150, 170), at('pop', 38, -4, 232), at('go', 63, -4, 216), at('ding', 50, -6, 226), row(front.slice(0, half), 2, 28, -4, low), row(front.slice(half), 73, 98, -4, low))),
       h('div', { class: 'pdg-photo-b' }, to('Play again', 'go', 1, GREEN, () => Runner.start(run.game.id, run.set)), to('New game', 'ding', 5, YELLOW, () => go('games')), to('New words', 'pop', 8, BLUE, () => go('words'))));
