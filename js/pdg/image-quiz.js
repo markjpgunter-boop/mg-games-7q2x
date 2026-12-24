@@ -1,7 +1,8 @@
 'use strict';
 /* ===================== IMAGE QUIZ, new look (24 Dec 2026) =====================
    Pop blows bubbles all over the picture. They burst one by one, and the points go down. Buzz! = choose the word.
-   Right: all the bubbles burst, Ding rings and a new friend joins the line.
+   Right: Ding rings, a new friend joins the line, and the bubbles that are left go pop, pop, pop, one after another (Mark, 24 Dec);
+   then the word is said. Wrong: they all burst at once, without the pops.
    Same id, options, speed and points as js/games/image-quiz.js, which the normal page still uses ("Squares" = bubbles),
    but it starts on 48 bubbles, and when they are all gone it waits for Buzz! (no time limit; Mark, 24 Dec). */
 PdgShow.remake('imagequiz', old => {
@@ -39,6 +40,12 @@ PdgShow.remake('imagequiz', old => {
     if (!st.fx2.length && !st.dirty) return; const x = st.fxv.getContext('2d'); x.clearRect(0, 0, st.W, st.H); st.dirty = st.fx2.length > 0; x.lineCap = 'round'; x.strokeStyle = '#000';
     st.fx2 = st.fx2.filter(f => (f.t += dt / .2) < 1); st.fx2.forEach(f => { x.lineWidth = clamp(f.r * .2, 1.5, st.u * .1) * (1 - f.t * .6); x.beginPath(); for (let i = 0; i < 6; i++) { const a = (i + f.a) * Math.PI / 3, r0 = f.r * (.55 + .6 * f.t), r1 = f.r * (.95 + .5 * f.t); x.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0); x.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); } x.stroke(); });
   }
+  /** Right answer: one pop for each bubble that is left, at most 35 (with more bubbles, a few burst on each pop). Returns how long it takes, in ms. */
+  function popAll(q) { const n = Math.min(35, q.left.length); if (!n) return 0; q.pops = { n, gap: clamp(2.1 / n, .06, .12), t: .35 }; return 350 + n * q.pops.gap * 1000; }
+  function popping(q, dt) {
+    const f = q.pops; f.t -= dt; if (f.t > 0) return; f.t = Math.max(f.t, -.03) + f.gap * (.65 + Math.random() * .7);
+    for (let k = Math.ceil(q.left.length / Math.max(1, f.n--)); k > 0; k--) burst(q, q.left.pop()); S.cork(.13 + Math.random() * .07, .85 + Math.random() * .75);
+  }
   const worth = q => { st.low.replaceChildren(h('div', { class: 'pg-worth' }, S.img('star'), h('b', null, q.phase === 'reveal' ? worthOf(q) : q.points))); };
   function fitLow() { const e = st.low.querySelector('.pg-lw'); if (!e) return; let f = st.u * 1.25; e.style.fontSize = f + 'px'; const room = st.fw - (st.ding.hidden ? 0 : st.u * 5.7); for (let i = 0; i < 26 && e.scrollWidth > room; i++) e.style.fontSize = (f *= .93) + 'px'; }
   function fitAns(b) { const e = b.querySelector('span'); let f = st.u * .82; e.style.fontSize = f + 'px'; for (let i = 0; i < 26 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > b.clientHeight * .86); i++) e.style.fontSize = (f *= .93) + 'px'; }
@@ -69,7 +76,7 @@ PdgShow.remake('imagequiz', old => {
     st.ans.classList.add('done'); [...st.ans.children].forEach(b => b.classList.add(same(b._w) ? 'good' : b === btn ? 'bad' : 'dim')); c.record(q.item, ok, ok ? '' : 'answered “' + w + '”');
     st.ding.hidden = !ok; st.low.replaceChildren(h('b', { class: 'pg-lw' }, right)); fitLow();
     if (ok) { c.addScore(q.points); st.pop.say('+' + q.points + '!', '#FFD430'); S.bell(.2); st.ding.classList.remove('ring'); void st.ding.offsetWidth; st.ding.classList.add('ring'); S.friend(st.ding); } else { c.sfx('wrong'); st.pop.say('Not this time!'); }
-    c.later(() => c.say(q.item), ok ? 740 : 520); c.advance(round, ok ? 2500 : 2700); const go = c.stage.querySelector('.next-btn'); if (go) Object.assign(go.style, { left: px(st.fx + st.fw - go.offsetWidth - st.u * .3), top: px(st.fy + st.u * .3), right: 'auto' });   // on the corner of the picture
+    const ms = ok ? popAll(q) : 0; c.later(() => { if (st && q === st.cur) c.say(q.item); }, ok ? Math.max(740, ms + 200) : 520); c.advance(round, ok ? Math.max(2500, ms + 1900) : 2700); const go = c.stage.querySelector('.next-btn'); if (go) Object.assign(go.style, { left: px(st.fx + st.fw - go.offsetWidth - st.u * .3), top: px(st.fy + st.u * .3), right: 'auto' });   // on the corner of the picture
   }
   return {
     blurb: 'The picture is under Pop’s bubbles. They burst one by one. Buzz when you know it: the faster you are, the more points you win.',
@@ -82,7 +89,7 @@ PdgShow.remake('imagequiz', old => {
       round();
       c.loop(dt => {
         if (!st) return; st.pop.frame(dt); const q = st.cur; if (!q) return; if (q.phase === 'in') { q.in += dt / 1.25; q.draw = true; if (q.in >= 1) { q.in = 1; ready(q); } }
-        if (q.phase === 'done' && q.left.length) { for (let k = Math.ceil(q.total * dt / .45); k > 0 && q.left.length; k--) burst(q, q.left.pop()); }
+        if (q.phase === 'done' && q.left.length) { if (q.pops) popping(q, dt); else for (let k = Math.ceil(q.total * dt / .45); k > 0 && q.left.length; k--) burst(q, q.left.pop()); }
         if (q.draw) paint(q); bursts(dt);
       });
     },
