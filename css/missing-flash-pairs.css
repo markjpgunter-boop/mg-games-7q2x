@@ -30,18 +30,10 @@
 .qf-cover span{background:#fff;color:#1b2a4e;border-radius:50%;width:calc(var(--su)*2.4);height:calc(var(--su)*2.4);display:flex;align-items:center;justify-content:center;font-size:calc(var(--su)*1.7);font-weight:900}
 .qf-cover.off{display:none}
 /* Speed race: a picture races across a track; replays are slower */
-.sr-track{flex:1;min-height:0;width:100%;position:relative;overflow:hidden;border-radius:calc(var(--su)*.4);background:#fff;box-shadow:0 0 0 calc(var(--su)*.08) var(--ink)}
+.sr-wrap{padding:0}
+.sr-track{flex:1;min-height:0;width:100%;position:relative;overflow:hidden;overflow:clip;background:#fff;--b1:var(--panel);--b1t:var(--ink);--b2:#2f9e5b;--b2t:#fff;--bl:#1b2a4e}
 .sr-run{position:absolute;top:0;left:0;visibility:hidden;will-change:transform;display:flex}
 .sr-run .sr-pic{flex:1}
-.sr-reveal{position:absolute;top:0;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:3%;background:#fff;color:#1b2a4e}
-.sr-reveal.on{display:flex}
-.sr-reveal .sr-pic{flex:1;width:100%}
-.sr-rword{font:700 calc(var(--su)*.95)/1.1 var(--font-word);flex:none;text-align:center}
-.sr-choices{flex:none;display:flex;align-items:center;justify-content:center;gap:calc(var(--su)*.3);width:100%}
-.sr-c{min-width:calc(var(--su)*3.5);text-align:center;background:var(--panel);color:var(--ink);border-radius:calc(var(--su)*.25);padding:.12em .8em;font:700 calc(var(--su)*.7)/1.25 var(--font-word);box-shadow:0 calc(var(--su)*.08) 0 var(--line);transition:opacity .2s}
-.sr-c.ok{background:#16a34a;color:#fff}
-.sr-c.no{opacity:.35}
-.sr-or{font-weight:900;font-size:calc(var(--su)*.45)}
 .sr-track.sr-xmas{background-size:cover;background-position:center 70%;font-size:calc(var(--su)*.3)}
 .sr-flake{position:absolute;top:-4%;border-radius:50%;background:#fff;opacity:.9;pointer-events:none;animation:srSnow 7s linear infinite}
 @keyframes srSnow{0%{transform:translate(0,0)}50%{transform:translate(1.5em,22em)}100%{transform:translate(-.5em,46em)}}
@@ -59,12 +51,6 @@
 .sr-track.sr-space{background-position:center}
 .sr-ride.sr-sled{left:17%;top:auto;bottom:31%;width:52%;height:58%}
 /* Speed race, big picture (24 Dec 2026): start lights, and rides with a bigger picture on them */
-.sr-lights{position:absolute;left:2.5%;top:50%;transform:translateY(-50%);z-index:3;display:none;flex-direction:column;gap:calc(var(--su)*.2);padding:calc(var(--su)*.22);background:#1b2a4e;border-radius:var(--r)}
-.sr-lights.on{display:flex}
-.sr-lights i{width:calc(var(--su)*1.1);height:calc(var(--su)*1.1);border-radius:50%;background:#44527a}
-.sr-lights i.lit:nth-child(1){background:#ef4444}
-.sr-lights i.lit:nth-child(2){background:#fbbf24}
-.sr-lights i.lit:nth-child(3){background:#22c55e}
 .sr-big .sr-ride.sr-deck{left:0;width:53%;height:60%}
 .sr-big .sr-ride.sr-trailer{left:0;width:42%;height:78%}
 .mp-card{position:relative;width:var(--cs);height:var(--cs);border:0;padding:0;background:transparent;-webkit-perspective:800px;perspective:800px;touch-action:manipulation}
@@ -75,3 +61,23 @@
 .mp-back span{background:#fff;color:#1b2a4e;border-radius:50%;width:38%;height:38%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--cs)*.17)}
 .mp-face{transform:rotateY(180deg)}
 .mp-card.done .mp-face{box-shadow:0 0 0 calc(var(--su)*.1) var(--good)}
+/* Speed race: the answer card and the two buttons, in each theme's colours (24 Dec 2026) */
+.sr-reveal{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;padding:calc(var(--su)*.3) calc(var(--su)*.3) calc(var(--su)*1.75);z-index:4}
+.sr-reveal.on{display:flex}
+.sr-card{height:100%;width:min(100%,calc(var(--su)*13));display:flex;flex-direction:column;align-items:center;padding:calc(var(--su)*.25);background:#fff;color:#1b2a4e;border:calc(var(--su)*.09) solid var(--bl);border-radius:var(--r);animation:popin .3s}
+.sr-card .sr-pic{flex:1;width:100%}
+.sr-rword{font:700 calc(var(--su)*1.2)/1.15 var(--font-word);flex:none;text-align:center}
+.sr-btns{position:absolute;left:calc(var(--su)*.35);right:calc(var(--su)*.35);bottom:calc(var(--su)*.35);z-index:5;justify-content:flex-end;pointer-events:none}
+.sr-btns>*{pointer-events:auto}
+.sr-btns .g-btn,.sr-btns .tm-give{font:400 calc(var(--su)*.65)/1 var(--font-title);min-height:calc(var(--su)*1.2);border:calc(var(--su)*.08) solid var(--bl);border-radius:var(--r);box-shadow:0 var(--press) 0 var(--bl)}
+.sr-btns .g-btn{min-width:calc(var(--su)*3.8);background:var(--b1);color:var(--b1t);animation:popin .25s}
+.sr-btns .g-btn.pri{background:var(--b2);color:var(--b2t)}
+.sr-btns .g-btn.sr-left{margin-right:auto}
+.sr-btns .g-btn:active,.sr-btns .tm-give:active{transform:translateY(var(--press));box-shadow:none}
+.sr-btns .tm-award{margin:0 auto}
+.sr-t-xmas{--b1:#fff6e3;--b1t:#7a1420;--b2:#c8232c;--b2t:#fff;--bl:#4a0d14}
+.sr-t-winter{--b1:#fff;--b1t:#1d4e79;--b2:#2f7fc1;--b2t:#fff;--bl:#173a5a}
+.sr-t-farm{--b1:#f6dfae;--b1t:#5a3414;--b2:#c9382b;--b2t:#fff;--bl:#4a2a10}
+.sr-t-space{--b1:#e9e4ff;--b1t:#2a1f5c;--b2:#ffc93c;--b2t:#2a1f5c;--bl:#120c30}
+.sr-t-ocean{--b1:#fff;--b1t:#0d4f73;--b2:#f28a2e;--b2t:#3a1c00;--bl:#0b3a56}
+.sr-big.sr-xmas .sr-ride{height:72%;padding-bottom:12%;box-sizing:border-box}   /* the card reaches down into the sleigh */
