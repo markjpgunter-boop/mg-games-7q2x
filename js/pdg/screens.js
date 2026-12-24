@@ -156,7 +156,8 @@ const PDG = (() => {
      Every column and every row is stretched near the mouse and squeezed a little towards the edges, as under a glass ball. Order and edges stay, so a
      game always keeps a place of its own: nothing overlaps, nothing is cut off, and the point under the mouse stays where it is.
      STRONG = how much it bulges, for the small cards and for the big ones. No effect with a finger (the iPad). */
-  { const STRONG = { small: .68, big: .4 }, HEAD = 74, M = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, raf: 0, last: 0, cards: [], heads: [], root: null };   // HEAD = the creature that looks over a big card
+  const LENS = false;   // OFF: Mark tried it and didn't like it (24 Dec, 22:49). Kept for later: true = on again
+  if (LENS) { const STRONG = { small: .68, big: .4 }, HEAD = 74, M = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, raf: 0, last: 0, cards: [], heads: [], root: null };   // HEAD = the creature that looks over a big card
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const spot = e => { let x = 0, y = 0; for (let p = e; p && p !== stage; p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; } return { e, l: x, t: y, r: x + e.offsetWidth, b: y + e.offsetHeight }; };   // where it is without the lens, before scrolling
     function measure() {
