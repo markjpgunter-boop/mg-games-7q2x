@@ -85,6 +85,8 @@ const PdgShow = (() => {
     A.dash = (a, b, secs, cb) => { from = a; A.home = b; A.secs = secs; A.mode = 'dash'; t = 0; leg = 0; then = cb; };
     /** One leap from where he is now to {x, y, h}: secs long, arc = how high (pixels), spin = how many times he turns over; cb when he lands. He stays there. */
     A.leap = (to, secs, arc, cb, spin) => { from = Object.assign({}, A.pos || A.home); A.home = to; A.secs = secs; A.arc = arc; A.spin = spin || 0; A.mode = 'leap'; t = 0; then = cb; };
+    /** For a game that moves him itself: his feet at p ({x, y, h}), turned r degrees, legs apart (0 to 1). */
+    A.pose = (p, r, leg) => { put(p, r); legs(leg || 0); };
     A.frame = dt => {
       t += dt;
       if (A.mode === 'leap') {
@@ -103,7 +105,7 @@ const PdgShow = (() => {
       if (A.mode === 'dash') {
         const u = Math.min(1, t / A.secs), dx = A.home.x - from.x, dy = A.home.y - from.y, face = dx < -1 ? -1 : 1, an = Math.atan2(dy * face, Math.abs(dx)), hh = from.h + (A.home.h - from.h) * u;
         leg += dt * 27; legs((1 - Math.cos(leg)) / 2); const up = Math.abs(Math.sin(leg / 2 + 1.57)) * hh * .07;
-        put({ x: from.x + dx * u + Math.sin(an) * up * face, y: from.y + dy * u - Math.cos(an) * up, h: hh, face }, an * 57.3 + face * (5 + Math.sin(leg) * 3));
+        put({ x: from.x + dx * u + Math.sin(an) * up * face, y: from.y + dy * u - Math.cos(an) * up, h: hh, face }, an * 57.3 * (A.tilt == null ? 1 : A.tilt) + face * (5 + Math.sin(leg) * 3));
         if (u >= 1) { A.mode = 'home'; wob = .5; if (then) { const f = then; then = null; f(); } } return;
       }
       if (A.mode === 'jump') {
@@ -117,7 +119,7 @@ const PdgShow = (() => {
         const s = (1 - Math.cos(leg)) / 2, p = Object.assign({}, A.top()); p.y -= Math.abs(Math.sin(leg / 2 + 1.57)) * p.h * .07 * Math.min(1, v * 4);
         legs(v > .01 ? s : 0); put(p, v > .01 ? 5 * v + Math.sin(leg) * 3 : Math.sin(t * 17) * 13 * wob); return;
       }
-      wob = Math.max(0, wob - dt * 2.4); legs(0); put(A.home, 0, 1 + wob * .25 * Math.cos(t * 26), 1 - wob * .25 * Math.cos(t * 26) + Math.sin(t * 2.6) * .012);
+      wob = Math.max(0, wob - dt * 2.4); const jg = A.jog ? Math.min(1, t * 2) : 0; legs(jg * (1 - Math.cos(t * 13)) * .22); put(A.home, jg * Math.sin(t * 13) * 3, 1 + wob * .25 * Math.cos(t * 26), 1 - wob * .25 * Math.cos(t * 26) + Math.sin(t * 2.6) * .012);
     };
     return A;
   }
