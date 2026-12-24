@@ -210,7 +210,8 @@
 .pdg-res .pic{flex:none;width:76px;height:76px;background:#fff;border-radius:12px}.pdg-res b,.pdg-res small{display:block}.pdg-res b{font-size:24px;line-height:1.1}.pdg-res small{font-size:17px}
 .pdg-photo-c{--k:1.5;--b:9px;--r:1.9;flex:1;min-height:0;border:9px solid #000;border-radius:60px 78px 54px 84px/70px 58px 82px 52px;background:#fff;overflow:visible}
 .pdg-photo-in{position:absolute;inset:0;overflow:hidden;border-radius:50px 68px 44px 74px/60px 48px 72px 42px}
-.pdg-photo-in img{position:absolute;width:auto;max-width:none;transform:translateX(-50%)}
+.pdg-photo-in img{position:absolute;width:auto;max-width:none;transform-origin:50% 100%}
+.pdg-riser{position:absolute;left:-9px;right:-9px;bottom:0;border-top:9px solid #000;background:#fff}.pdg-riser[hidden]{display:none}
 .pdg-photo-b{flex:none;display:flex;justify-content:flex-end;gap:34px}
 .pdg .pdg-photo-b button{--k:1;--b:7px;--r:.8;position:relative;width:250px;height:122px;padding:0 20px 0 118px;border:7px solid #000;border-radius:36px 28px 40px 30px;background:#fff;font-size:30px;line-height:1.02;font-weight:700}
 .pdg .pdg-photo-b img{position:absolute;left:-18px;bottom:0;height:126px;width:auto;max-width:none}

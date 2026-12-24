@@ -35,7 +35,7 @@ const PDG = (() => {
   function fit() {
     const r = fitBox.getBoundingClientRect(); if (!r.width || !r.height) return;
     const s = Math.min(r.width / W, r.height / H);
-    stage.style.width = r.width / s + 'px'; stage.style.height = r.height / s + 'px'; stage.style.transform = 'scale(' + s + ')';
+    stage.style.width = r.width / s + 'px'; stage.style.height = r.height / s + 'px'; stage.style.transform = 'scale(' + s + ')'; if (view === 'photo') pose();
   }
   window.addEventListener('resize', fit);
   if (window.visualViewport) visualViewport.addEventListener('resize', fit);
@@ -334,9 +334,7 @@ const PDG = (() => {
   /* ---------- 5. the class photo: the end of a new-look game ---------- */
   let shot = null;
   function photoScreen() {
-    const { run, friends, reason } = shot, T = run.teams, list = T || run.game.noScore ? [] : run.items.filter(i => run.results.has(i.id)), right = list.filter(i => run.results.get(i.id).correct).length, at = (src, x, bottom, tall) => { const e = img(src); e.style.cssText = 'left:' + x.toFixed(1) + '%;bottom:' + bottom + 'px;height:' + tall + 'px'; return e; };
-    const row = (list, a, b, bottom, tall) => list.map((n, i) => at('cast/' + n, a + (b - a) * (i + .5) / list.length, bottom + (i % 2) * 14, tall + (i % 3) * 12));
-    const n = friends.length, few = n < 7, back = friends.slice(0, few ? 0 : Math.ceil(n * .55)), low = few ? 190 - n * 8 : 132, front = friends.slice(back.length), half = Math.ceil(front.length / 2);
+    const { run, friends, reason } = shot, T = run.teams, list = T || run.game.noScore ? [] : run.items.filter(i => run.results.has(i.id)), right = list.filter(i => run.results.get(i.id).correct).length;
     const to = (label, pic, w, col, on) => h('button', { type: 'button', class: 'pdg-b pdg-w pdg-w' + w, style: '--c:' + col, onclick: () => { PdgShow.voice(pic); on(); } }, img(pic), label);
     // who won (teams), or the score (games with points): on the photo's top line
     const best = T ? Math.max(...T.scores) : 0, won = T ? T.names.filter((x, i) => T.winner != null ? T.winner === i : T.scores[i] === best) : [], late = reason === 'time';
@@ -344,8 +342,35 @@ const PDG = (() => {
     const pill = (col, a, b) => h('div', { class: 'pdg-photo-s', style: '--tc:' + col }, a, h('b', null, b));
     return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
       list.length > 0 && [h('div', { class: 'pdg-photo-s' }, img('star'), h('b', null, run.score)), h('button', { type: 'button', class: 'pdg-photo-s', onclick: () => results(run, list) }, 'Right', h('b', null, right + ' / ' + list.length))]),
-      h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, T && h('div', { class: 'pdg-photo-t' }, T.names.map((x, i) => pill(T.cols[i], h('span', null, x), T.scores[i]))), h('div', { class: 'pdg-photo-in' }, row(back, 4, 96, 150, 170), at('pop', 38, -4, 232), at('go', 63, -4, 216), at('ding', 50, -6, 226), row(front.slice(0, half), 2, 28, -4, low), row(front.slice(half), 73, 98, -4, low))),
+      h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, T && h('div', { class: 'pdg-photo-t' }, T.names.map((x, i) => pill(T.cols[i], h('span', null, x), T.scores[i]))), h('div', { class: 'pdg-photo-in' }, [4, 3, 2, 1].map(k => h('i', { class: 'pdg-riser', 'data-step': k })), img('pop'), img('ding'), img('go'), friends.map(n => img('cast/' + n)))),
       h('div', { class: 'pdg-photo-b' }, to('Play again', 'go', 1, GREEN, () => Runner.start(run.game.id, run.set)), to('New game', 'ding', 5, YELLOW, () => go('games')), to('New words', 'pop', 8, BLUE, () => go('words'))));
+  }
+  /** Everybody gets a place of their own in the photo: Pop, Ding and Go in the middle of the front row, the friends beside them
+      and on steps behind them. It tries every way to share them out and takes the one where they are biggest. */
+  function pose() {
+    const box = stage.querySelector('.pdg-photo-in'); if (!box || !box.clientWidth) return; const all = [...box.querySelectorAll('img')], top = shot.run.teams ? 104 : 22, HH = box.clientHeight - top, WW = box.clientWidth, BIG = 1.22, GAP = 16;
+    const who = e => /([a-z]+)\.webp/.exec(e.getAttribute('src'))[1], one = (e, k) => { const a = PDG_WIDE[who(e)] || 1, q = k * Math.min(1, Math.pow(1.05 / a, .45)); return { e, q, w: a * q }; };   // the wide ones a little smaller
+    const stars = all.slice(0, 3).map(e => one(e, BIG)), rest = all.slice(3).map(e => one(e, 1)), sum = l => l.reduce((n, x) => n + x.w, 0), size = (l, pad) => (WW - pad * 2 - GAP * (l.length - 1)) / sum(l); let best = null;
+    for (let R = 0; R <= 4; R++) for (let f = R ? 0 : rest.length; f <= rest.length; f += 2) {   // an even number beside them, so Ding stays in the middle
+      if (R && rest.length - f < R) break; const behind = rest.slice(f), rows = Array.from({ length: R }, (_, r) => behind.filter((x, i) => Math.floor(i * R / behind.length) === r)), half = Math.ceil(f / 2), front = [...rest.slice(0, half), ...stars, ...rest.slice(half, f)], over = R > 1 ? .84 : .93;
+      const tall = R ? BIG * over + (R - 1) * over + 1 : BIG, s = Math.min(290, HH / tall, size(front, 44), ...rows.map(l => size(l, 34))); if (!best || s > best.s + .5) best = { s, rows: [front, ...rows], over };
+    }
+    let floor = -4; box.querySelectorAll('.pdg-riser').forEach(e => { e.hidden = true; });
+    best.rows.forEach((l, r) => {
+      const s = best.s, free = WW - sum(l) * s, g = Math.min(free / (l.length + .6), s * .55); let x = (WW - sum(l) * s - g * (l.length - 1)) / 2;
+      if (r) { const st = box.querySelector('[data-step="' + r + '"]'); st.hidden = false; st.style.height = floor + 4 + 'px'; }
+      l.forEach(o => { o.e.style.cssText = 'left:' + x.toFixed(1) + 'px;bottom:' + floor.toFixed(1) + 'px;height:' + (o.q * s).toFixed(1) + 'px;z-index:' + (10 - r * 2); x += o.w * s + g; });
+      floor += (r ? 1 : BIG) * s * best.over;
+    });
+    box.querySelectorAll('.pdg-riser').forEach(e => { e.style.zIndex = 9 - e.dataset.step * 2; });
+  }
+  /** They hop into the photo one after another, and then they jump for joy while the class cheers. */
+  function joy() {
+    const all = [...stage.querySelectorAll('.pdg-photo-in img')]; if (!all.length || !all[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    all.forEach((e, i) => {
+      const d = i * Math.min(70, 900 / all.length); e.animate([{ transform: 'translateY(40%) scale(.2)', opacity: 0, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translateY(-9%) scale(1.04,.98)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 380, delay: d, fill: 'backwards' });
+      const up = 9 + Math.random() * 8, r = (Math.random() * 2 - 1) * 5; e.animate([{ transform: 'none' }, { transform: 'scale(1.06,.92)', offset: .18 }, { transform: 'translateY(-' + up + '%) rotate(' + r + 'deg) scale(.97,1.05)', offset: .55, easing: 'ease-in' }, { transform: 'scale(1.05,.95)', offset: .88 }, { transform: 'none' }], { duration: 460, delay: 1350 + Math.random() * 260, iterations: 6, easing: 'ease-out' });
+    });
   }
   /** Every word of the game: right or wrong, and what the class answered. */
   function results(run, list) {
@@ -354,7 +379,7 @@ const PDG = (() => {
       h('div', { class: 'pdg-pan-b pdg-res' }, list.map(it => { const r = run.results.get(it.id); return h('div', { class: r.correct ? 'y' : 'n' }, hasPic(it) && pic(it), h('div', null, h('b', null, caseWord(norm(it.word))), h('small', null, r.correct ? 'Right' : r.note || 'Wrong'))); }))));
     stage.append(panel);
   }
-  function photo(run, friends, reason) { shot = { run, friends, reason }; go('photo'); Sfx.play('win'); }
+  function photo(run, friends, reason) { shot = { run, friends, reason }; go('photo'); Sfx.play('cheer'); joy(); }
 
   /* ---------- moving between screens ---------- */
   const SCREENS = { home, words: wordsScreen, games: gamesScreen, start: startScreen, photo: photoScreen };

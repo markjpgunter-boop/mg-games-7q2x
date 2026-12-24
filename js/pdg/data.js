@@ -137,3 +137,5 @@ const PDG_NEEDS = {
   chsh: 'Needs ch and sh words', sentence: 'Needs sentences', cafe: 'Needs food words', thisthat: 'Needs things with pictures',
   anagram: 'Needs words with letters', spell: 'Needs words with letters'
 };
+/* How wide each character's picture is compared with its height: the class photo needs it to give everybody enough room. */
+const PDG_WIDE = { arms: 1.18, bean: 1.52, bigeye: 0.83, blob: 0.93, cloud: 1.27, cyclops: 0.9, flip: 0.61, hotdog: 1.5, kidney: 1.05, lolly: 0.52, pear: 0.55, plank: 0.63, potato: 1.25, red: 1.12, runner: 1.19, shaggy: 1.03, sun: 0.98, tall: 0.57, teeth: 0.81, three: 1.26, waver: 1.12, worm: 1.38, pop: 0.85, ding: 1.06, go: 0.95 };

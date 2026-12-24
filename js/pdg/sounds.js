@@ -17,8 +17,8 @@ const PdgSounds = (() => {
     zip: ['../go-3', .3, 1, .06], run: ['../go-2', .3, 1, .04], bubble: ['../pop-1', .32, 1, .08], thump: ['thump', .4, 1, .05],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
-    // right, wrong, winner
-    ding: ['ding-13', .2], correct: ['correct', .26], wrong: ['wrong-1', .27], aww: ['aww', .3], buzz: ['buzz', .4], fanfare: ['win-1', .42], win: ['finish', .33], done: ['done', .24], jackpot: ['jackpot', .44], open: ['open', .34], magic: ['magic', .24], life: ['magic', .16, 1.15],
+    // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)
+    ding: ['ding-13', .2], correct: ['correct', .26], wrong: ['wrong-1', .27], aww: ['aww', .3], buzz: ['buzz', .4], fanfare: ['win-1', .42], win: ['win-1', .36], cheer: ['cheer-1', .43], done: ['done', .24], jackpot: ['jackpot', .44], open: ['open', .34], magic: ['magic', .24], life: ['magic', .16, 1.15],
     // funny ones
     boing: ['boing', .25], chomp: ['chomp', .34], yawn: ['yawn', .24], whistle: ['whistle', .18], robot: ['robot', .3], bees: ['bees', .26], pull: ['pull', .44], rip: ['rip', .44], shutter: ['shutter', .4], boom: ['boom', .4],
     // for one or two games: the weather, the villain, fireworks, the carrot, the hopping spotlight, sleigh bells

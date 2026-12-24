@@ -46,7 +46,7 @@ sets) are kept apart, so it never changes the normal page. The games are the sha
 | `new.html` | made from `index.html` by `tools/build_new.py`: never edit it by hand |
 | `js/pdg/keep-apart.js` | keeps this page's choices under `pdg.…` names in the browser's storage |
 | `js/pdg/data.js` | the game groups, each game's colour, creature and short text (a new game: add its id to a group and to `PDG_LOOK`, and its picture as `pics/pdg/games/<id>.webp`) |
-| `js/pdg/screens.js` | the screens (home, choose words, choose a game, start, the class photo), More choices (with the time limit: always "None" when a game is chosen), Surprise me; takes over `Library.show` and `Hub.show` |
+| `js/pdg/screens.js` | the screens (home, choose words, choose a game, start, the class photo: `pose()` gives everybody a place of their own on steps, `joy()` = they hop in and jump), More choices (with the time limit: always "None" when a game is chosen), Surprise me; takes over `Library.show` and `Hub.show` |
 | `css/pdg/shapes.css`, `css/pdg/pdg.css` | the eight wobbly colour shapes; all the styles, inside `.pdg` |
 | `pics/pdg/` | Pop, Ding, Go, logos, the creatures (`cast/`) and what each game looks like (`games/`) |
 | `js/pdg/show.js` | the characters inside the games (`PdgShow`): the line of friends in the top bar, Ding's nod on a right answer (from `ctx.record(item, true)`), their voices, Go who runs (`go()`: `jump`, `dash`, `hop` and `drop`), the wheel, Pop with a speech bubble (`host()`, also `jump`), cards flying out of his mouth (`deal()`), the team chips (`teams(T)`), the big buttons |
