@@ -476,3 +476,41 @@
 .pg-root .pf-mini{--k:calc(.5*var(--gk,1));--b:calc(var(--t)*.03);--r:calc(.6*var(--gk,1));position:absolute;display:flex;flex-direction:column;align-items:center;padding:calc(var(--t)*.04);border:calc(var(--t)*.032) solid #000;border-radius:calc(var(--t)*.13) calc(var(--t)*.1) calc(var(--t)*.15) calc(var(--t)*.09);background:#fff;pointer-events:auto;touch-action:manipulation}
 .pf-mini .pic{flex:1;min-height:0;width:100%;pointer-events:none}.pf-mini>span{flex:none;width:100%;height:23%;display:grid;place-items:center;overflow:hidden}.pf-all.long .pf-mini>span{height:35%}.pf-all .pf-mini.nop>span{height:100%}.pf-mini i{display:inline-block;font-style:normal;line-height:1.04;text-align:center;padding-bottom:.05em}
 .pf-mini.hey{animation:pgYes .45s}
+
+/* hungry crocodile (js/pdg/hungry-crocodile.js): his parts lie on top of each other, --ck = 100 units of the drawing */
+.pc-croc{position:absolute;left:0;top:0;z-index:3;transform-origin:61% 99%;pointer-events:none;will-change:transform}
+.pc-croc img,.pc-croc svg,.pc-part,.pc-belly,.pc-food{position:absolute;left:0;top:0;width:100%;height:100%}
+.pc-croc svg{overflow:visible}
+.pc-part,.pc-belly,.pc-croc svg{will-change:transform}
+.pc-part{transform-origin:69.6% 41.2%}.pc-tail{transform-origin:80% 86%}.pc-al{transform-origin:46.2% 64%}.pc-ar{transform-origin:77.7% 64%}.pc-belly{transform-origin:61.2% 95%}
+.pc-tool{transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.5,1)}.pc-al .pc-tool{transform-origin:32.3% 73%}.pc-ar .pc-tool{transform-origin:91.5% 73%}.tools .pc-tool{transform:none}
+.pc-croc .blush,.pc-croc .dz,.pc-croc .hp,.pc-croc .sl{visibility:hidden}.pc-croc.shy .blush,.pc-croc.dizzy .dz,.pc-croc.happy .hp,.pc-croc.sleep .sl{visibility:visible}.pc-croc.dizzy .pu{visibility:hidden}
+.pc-croc .dz{animation:pcSpin .9s infinite linear;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pcSpin{to{transform:rotate(360deg)}}
+.pc-tile{--s:var(--ck);display:grid;place-items:center;aspect-ratio:1;width:100%;box-sizing:border-box;border:calc(var(--s)*.075) solid #000;border-radius:26% 20% 30% 18%;background:#fff;color:#000;font:700 calc(var(--s)*.66)/1 var(--pdg-font);padding-bottom:.08em}
+.pc-act .pc-tile{--s:calc(var(--su)*.8);background:#FF7A72}
+.pc-croc .pc-in{position:absolute;height:auto}.pc-croc b.pc-in{background:#FF7A72}
+.pc-kid{position:absolute;left:0;top:0;z-index:6;transform-origin:50% 100%;pointer-events:none;will-change:transform}
+.pc-kid img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.pc-stone{position:absolute;z-index:2;height:auto;pointer-events:none}.pc-rock{position:absolute;z-index:2;pointer-events:none;height:auto}.pc-rock[hidden]{display:none}
+.pc-layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.pc-layer.top{z-index:8}.pc-layer.water{z-index:3;overflow:hidden}.pc-layer.back{z-index:5}
+.pc-act{position:absolute;left:0;top:0;will-change:transform}.pc-act img{display:block;width:100%;height:auto}
+.pc-wing{position:absolute;left:52%;top:-8%;width:46%;transform-origin:10% 88%;animation:pcFlap .26s infinite alternate ease-in-out}
+@keyframes pcFlap{from{transform:rotate(-24deg)}to{transform:rotate(46deg) scale(1,.8)}}
+.pc-tur>img{transform:scaleX(-1)}.pc-taxi{position:absolute;left:41%;top:-15%;width:32%}.pc-taxi b{position:absolute;inset:32% 0 8%;display:grid;place-items:center;font:700 calc(var(--su)*.36)/1 var(--pdg-font)}
+.pc-mum{position:relative}.pc-mum img:last-child{position:absolute;left:24%;top:59%;width:52%}
+.pc-cake{position:relative}.pc-act .pc-cake .pc-flame{position:absolute;left:39%;top:-12.5%;width:22%;transform-origin:50% 95%;animation:pcFlame .16s infinite alternate ease-in-out}
+@keyframes pcFlame{from{transform:rotate(-5deg) scale(1,.92)}to{transform:rotate(5deg) scale(.95,1.1)}}
+.pc-bit{position:absolute;left:0;top:0;display:block;box-sizing:border-box;border:calc(var(--su)*.05) solid #000;border-radius:50% 46% 52% 48%;background:#fff}
+.pc-bit.drop{background:#6BA2FF;border-radius:50% 0 50% 50%}.pc-bit.star{border:0;background:none}.pc-bit.star img{width:100%;height:auto}.pc-bit.confetti{border-width:calc(var(--su)*.035);border-radius:22%}.pc-bit.bubble{background:rgba(255,255,255,.75)}
+.pc-air{position:absolute;left:0;top:0;height:calc(var(--su)*.09);border-radius:9px;background:#000;transform-origin:100% 50%}
+.pc-say{position:absolute;transform:translate(-50%,-50%);padding:.2em .5em .3em;border:calc(var(--su)*.1) solid #000;border-radius:.8em .65em .9em .6em;background:#fff;font:700 calc(var(--su)*.62)/1 var(--pdg-font);white-space:nowrap;animation:pcSay .3s both cubic-bezier(.3,1.6,.5,1)}
+.pc-say.big{font-size:calc(var(--su)*.84);background:#FFD430}.pc-say.bye{opacity:0;transition:opacity .15s}
+@keyframes pcSay{from{transform:translate(-50%,-50%) scale(0) rotate(-14deg)}to{transform:translate(-50%,-50%) rotate(-3deg)}}
+.pc-z{position:absolute;font:700 var(--z)/1 var(--pdg-font);-webkit-text-stroke:calc(var(--su)*.12) #fff;paint-order:stroke fill;animation:pcZ 1.9s both ease-out}
+@keyframes pcZ{0%{transform:scale(.2);opacity:0}25%{opacity:1}100%{transform:translate(1.1em,-1.7em) rotate(16deg) scale(1.1);opacity:0}}
+.pc-keys.off .pg-key{border-color:#999}.pc-keys .pg-key.used{pointer-events:none}
+.pc-keys .pg-key.eaten{border-style:dashed;border-color:#999;animation:none}.pc-keys .pg-key.eaten::before{display:none}.pc-keys .pg-key.eaten span{visibility:hidden}
+.pc-keys.off .pg-key.yes{border-color:#000;color:#000}.pc-keys.off .pg-key.yes::before{display:block}
+.pg-tools.gone{visibility:hidden}
+.pdg-new.g-croc .pg-btn.n{z-index:4;padding:0 calc(var(--su)*.4);justify-content:center}
