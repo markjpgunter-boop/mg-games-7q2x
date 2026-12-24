@@ -151,29 +151,38 @@ const PDG = (() => {
     return h('button', { type: 'button', class: 'pdg-tile pdg-w pdg-wv pdg-b' + (no ? ' off' : ''), style: 'border-radius:' + R[i % 6] + ';--c:' + (no ? 'transparent' : look(id)[0]), 'data-game': id, onclick: () => pick(id) },
       h('span', { class: 'pdg-tile-pic' }, no ? h('span', { class: 'pdg-no' }, no) : gamePic(id)), h('span', { class: 'pdg-tile-t' }, g.name));
   }
-  /* ---------- the magnifier (Mark, 24 Dec): with a mouse, the game under it grows into a big card with its name and what you do ----------
-     The big card lies on top and lets the mouse through, so moving on to the next game works at once. Only its transform moves, so it stays smooth.
-     No effect with a finger (the iPad). */
-  let lens = null, lensT = 0;
-  function unlens(now) {
-    clearTimeout(lensT); const L = lens; lens = null; if (!L) return; if (now) { L.el.remove(); return; }
-    L.el.style.transform = L.small; L.el.classList.add('bye'); setTimeout(() => L.el.remove(), 240);
+  /* ---------- the magnifier (Mark, 24 Dec: "like a ball magnifier"): with a mouse, a round lens goes along with it ----------
+     The game under the mouse is biggest, the ones around it are a little bigger too, less and less towards the edge of the lens, and they make room.
+     Everything follows the mouse from frame to frame, so nothing pops up. No effect with a finger (the iPad). */
+  { const M = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: false, raf: 0, last: 0, cards: [], root: null };
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    /** Where every card is without the lens. */
+    function measure() {
+      M.root = stage.firstElementChild; M.cards = [...stage.querySelectorAll('[data-game]')].map(e => { let x = 0, y = 0; for (let p = e; p && p !== stage; p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; } return { e, w: e.offsetWidth, h: e.offsetHeight, x: x + e.offsetWidth / 2, y: y + e.offsetHeight / 2, big: false }; });
+      const box = M.cards.length && M.cards[0].e.closest('.pdg-scroll'); M.box = box || null; M.head = M.cards.length && M.cards[0].e.classList.contains('pdg-g') ? 74 : 8;
+      let l = 0, t = 0; for (let p = box; p && p !== stage; p = p.offsetParent) { l += p.offsetLeft; t += p.offsetTop; } M.view = box ? [l, t, l + box.clientWidth, t + box.clientHeight] : [0, 0, stage.offsetWidth, stage.offsetHeight];
+    }
+    function frame(now) {
+      M.raf = 0; const dt = Math.min(.05, (now - M.last) / 1000 || .016); M.last = now; if (M.root !== stage.firstElementChild || !M.cards.length || !M.cards[0].e.isConnected) measure(); if (!M.cards.length) { M.k = 0; return; }
+      const sc = M.box ? M.box.scrollTop : 0, W = M.cards[0].w, [L, T, R, B] = M.view, near = M.on && !panel && M.cards.some(c => Math.abs(M.tx - c.x) < c.w / 2 + 34 && Math.abs(M.ty + sc - c.y) < c.h / 2 + 34);
+      if (M.k < .02) { M.x = M.tx; M.y = M.ty; } const q = still.matches ? 1 : 1 - Math.exp(-dt * 16); M.x += (M.tx - M.x) * q; M.y += (M.ty - M.y) * q; M.k += ((near ? 1 : 0) - M.k) * (still.matches ? 1 : 1 - Math.exp(-dt * 10));
+      const rest = !near && M.k < .004; if (rest) M.k = 0;
+      const top = clamp(350 / W, 1.18, 2.1), rad = W * 1.75, room = W * 3;   // how much bigger, how wide the lens is, and how far away the others still make room
+      M.cards.forEach(c => {
+        const dx = c.x - M.x, dy = c.y - sc - M.y, n = Math.hypot(dx, dy) || 1, d = Math.min(1, n / rad), p = n / room;
+        if (p >= 1 || rest) { if (c.big) { c.big = false; c.e.style.transform = c.e.style.zIndex = ''; } return; }
+        const f = Math.pow(Math.cos(d * Math.PI / 2), 2) * M.k, z = 1 + (top - 1) * f, out = W * .42 * (top - 1) * Math.sin(p * Math.PI) * M.k;
+        // nobody is pushed or cut off at the edge of the screen; a card that was scrolled half out of sight stays as far out as it was
+        const y0 = c.y - sc, a = c.w * z / 2 + 12, b = c.h * z / 2 + 10, lo = T + b + M.head * z * .9 - Math.max(0, T + 10 + M.head * .9 + c.h / 2 - y0), hi = B - b + Math.max(0, y0 + c.h / 2 + 10 - B);
+        const x = clamp(c.x + dx / n * out, L + a, Math.max(L + a, R - a)) - c.x, y = clamp(y0 + dy / n * out * .9, lo, Math.max(lo, hi)) - y0;
+        c.big = true; c.e.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + z.toFixed(4) + ')'; c.e.style.zIndex = 2 + Math.round(f * 100);
+      });
+      if (!rest && (Math.abs(M.tx - M.x) + Math.abs(M.ty - M.y) > .15 || Math.abs((near ? 1 : 0) - M.k) > .002)) go1();
+    }
+    const go1 = () => { if (!M.raf) { if (performance.now() - M.last > 100) M.last = performance.now() - 16; M.raf = requestAnimationFrame(frame); } };
+    stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') { M.on = false; go1(); return; } const b = stage.getBoundingClientRect(), s = b.width / stage.offsetWidth; M.tx = (e.clientX - b.left) / s; M.ty = (e.clientY - b.top) / s; M.on = true; go1(); });
+    stage.addEventListener('pointerleave', () => { M.on = false; go1(); }); stage.addEventListener('scroll', () => { if (M.on) go1(); }, true); window.addEventListener('resize', () => { M.root = null; }); window.addEventListener('load', () => { M.root = null; });
   }
-  function magnify(card) {
-    unlens(); if (!card.isConnected || panel) return;
-    const id = card.dataset.game, g = Games.get(id), no = card.classList.contains('off') && why(g, deck()), [col, who] = look(id), [x, up, tall] = PDG_PEEK[who] || PDG_PEEK.blob;
-    const b = stage.getBoundingClientRect(), s = b.width / stage.offsetWidth, a = card.getBoundingClientRect(), W = stage.offsetWidth, H = stage.offsetHeight, cw = a.width / s, w = Math.min(Math.max(400, cw * 1.28), 560), cx = (a.left + a.width / 2 - b.left) / s, cy = (a.top + a.height / 2 - b.top) / s;
-    const el = h('div', { class: 'pdg-lens', 'aria-hidden': 'true', style: 'width:' + w + 'px' }, peek(who, x, up, tall), h('span', { class: 'pdg-f pdg-w pdg-w3', style: 'border-radius:' + RG[0] + ';--c:' + (no ? '#ddd' : col) },
-      h('span', { class: 'pdg-f-pic' }, gamePic(id)), h('span', { class: 'pdg-f-t' }, g.name, h('small', null, no || PDG_TEXT[id] || g.blurb))));
-    stage.append(el); const hh = el.offsetHeight, left = clamp(cx - w / 2, 22, W - w - 22), top = clamp(cy - hh / 2, up + 14, Math.max(up + 14, H - hh - 26));
-    const small = 'translate(' + (cx - left - w / 2).toFixed(1) + 'px,' + (cy - top - hh / 2).toFixed(1) + 'px) scale(' + (cw / w).toFixed(3) + ')';
-    el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transform = small; void el.offsetWidth; el.classList.add('on'); el.style.transform = 'none'; lens = { el, card, small };
-  }
-  stage.addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse') return; const card = e.target.closest && e.target.closest('[data-game]'); if (lens && card === lens.card) { clearTimeout(lensT); return; }
-    clearTimeout(lensT); if (card) lensT = setTimeout(() => magnify(card), lens ? 30 : 110); else if (lens) lensT = setTimeout(unlens, 130);   // a short wait: crossing a gap, or the whole page, doesn't make it flicker
-  });
-  stage.addEventListener('pointerleave', () => unlens()); stage.addEventListener('scroll', () => unlens(), true); stage.addEventListener('pointerdown', () => unlens(true), true);
   const btn = (label, cls, style, onclick, extra) => h('button', Object.assign({ type: 'button', class: 'pdg-btn pdg-b ' + cls, style, onclick }, extra || {}), label);
 
   /* ---------- 1. home ---------- */
