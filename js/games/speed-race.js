@@ -7,9 +7,9 @@ const SR_THEMES = {
     carrier: "pics/speed-race/winter-carrier.webp" },
   farm: { bg: "pics/speed-race/farm-bg.webp",
     carrier: "pics/speed-race/farm-carrier.webp", w: 1.9, h: 1.4, ride: 'sr-trailer' },
-  space: { bg: "pics/speed-race/space-bg.webp",
+  space: { bg: "pics/speed-race/space-bg.webp?v=2",
     carrier: "pics/speed-race/space-carrier.webp", w: 2.2, h: 1.05, ride: 'sr-port', front: true },
-  ocean: { bg: "pics/speed-race/ocean-bg.webp",
+  ocean: { bg: "pics/speed-race/ocean-bg.webp?v=2",
     carrier: "pics/speed-race/ocean-carrier.webp", w: 1.5, h: 1.5, ride: 'sr-deck' }
 };
 
