@@ -278,7 +278,7 @@
 
 /* speed race: the scene, the rides (js/pdg/speed-race.js), the big card of the answer */
 .pr-scene{position:absolute;z-index:0;pointer-events:none}.pr-scene>img,.pr-fan{position:absolute}.pr-bg{left:0;top:0;width:100%;height:100%}
-.pr-fan{transform:translateX(-50%)}.pr-fan img{display:block;height:100%;width:auto;transform-origin:50% 100%}
+.pr-fan{transform:translateX(-50%)}.pr-who1{position:relative;height:100%;transform-origin:50% 100%}.pr-who1>img:first-child{display:block;height:100%;width:auto}.pr-hat{position:absolute;height:auto}
 .pr-mill{animation:prSpin 9s infinite linear}
 .pr-ride{position:absolute;left:0;top:0;z-index:2;visibility:hidden;will-change:transform;pointer-events:none}
 .pr-body{position:absolute;inset:0;transform-origin:50% 100%}.pr-body.sway{transform-origin:50% 40%}
@@ -296,6 +296,15 @@
 .pr-flapl,.pr-flapr{transform-origin:96% 55%}.mv .pr-flapl,.mv .pr-flapr{animation:prFlap .12s infinite alternate ease-in-out}@keyframes prFlap{from{transform:rotate(26deg)}to{transform:rotate(-34deg) scaleY(.8)}}
 .pr-wave{transform-origin:20% 10%}.mv .pr-wave{animation:prWave .3s infinite alternate ease-in-out}@keyframes prWave{from{transform:skewX(-4deg)}to{transform:skewX(6deg) scaleY(1.03)}}
 .mv .pr-run2 .pg-go img:nth-child(1){animation:prLb .13s infinite alternate ease-in-out}.mv .pr-run2 .pg-go img:nth-child(2){animation:prLf .13s infinite alternate ease-in-out}@keyframes prLb{to{transform:rotate(-58deg)}}@keyframes prLf{to{transform:rotate(46deg)}}
+.pr-flame{transform-origin:100% 50%}.mv .pr-flame{animation:prFlame .1s infinite alternate}@keyframes prFlame{from{transform:scaleX(.75)}to{transform:scale(1.15,1.08)}}
+.pr-comet{transform-origin:100% 50%}.mv .pr-comet{animation:prFlame .13s infinite alternate}
+.pr-tent,.pr-tent2{transform-origin:50% 6%}.mv .pr-tent{animation:prTent .22s infinite alternate ease-in-out}.mv .pr-tent2{animation:prTent .22s infinite alternate-reverse ease-in-out}@keyframes prTent{from{transform:rotate(34deg)}to{transform:rotate(-26deg)}}
+.pr-paddle,.pr-paddle2{transform-origin:74% 8%}.mv .pr-paddle{animation:prLeg .19s infinite alternate ease-in-out}.mv .pr-paddle2{animation:prLeg .19s infinite alternate-reverse ease-in-out}
+.pr-float{animation:prFloat 3.2s infinite alternate ease-in-out}@keyframes prFloat{from{transform:translateY(5%) rotate(-3deg)}to{transform:translateY(-6%) rotate(4deg)}}
+.pr-weed,.pr-weed2{transform-origin:50% 100%}.pr-weed{animation:prWeed 2.2s infinite alternate ease-in-out}.pr-weed2{animation:prWeed 1.8s infinite alternate-reverse ease-in-out}@keyframes prWeed{from{transform:skewX(-7deg)}to{transform:skewX(8deg)}}
+.pr-fish{animation:prFish 13s infinite linear}.pr-fish2{animation:prFish 17s -6s infinite linear reverse}@keyframes prFish{0%{transform:translateX(-160%)}46%{transform:translateX(260%)}50%{transform:translateX(260%) scaleX(-1)}96%{transform:translateX(-160%) scaleX(-1)}100%{transform:translateX(-160%)}}
+.pr-drop{position:absolute;aspect-ratio:1;border:calc(var(--su)*.05) solid #000;border-radius:50% 46% 52% 48%;background:#fff;will-change:transform}.pr-drop.snow{top:-4%;animation:prSnow 8s infinite linear}.pr-drop.bubbles{bottom:-6%;background:rgba(255,255,255,.35);animation:prBubble 8s infinite linear}
+@keyframes prSnow{from{transform:none}25%{transform:translate(60%,calc(var(--fall)*.25))}75%{transform:translate(-60%,calc(var(--fall)*.75))}to{transform:translate(0,var(--fall))}}@keyframes prBubble{from{transform:none}25%{transform:translate(35%,calc(var(--fall)*-.25))}75%{transform:translate(-35%,calc(var(--fall)*-.75))}to{transform:translate(0,calc(var(--fall)*-1))}}
 .pr-big{z-index:5}.pr-big .pg-say{position:absolute;right:calc(var(--su)*.3);top:calc(var(--su)*.3);z-index:2;background:#fff}
 .pr-root .pg-btn{z-index:6}
 .pdg-new.g-speed .pg-btn.d{padding-left:calc(var(--su)*1.7);padding-right:calc(var(--su)*.3);justify-content:center;font-size:calc(var(--su)*1.12)}.pdg-new.g-speed .pg-btn.n{font-size:calc(var(--su)*1.15);flex-direction:column}

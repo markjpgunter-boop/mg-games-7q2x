@@ -4,7 +4,7 @@
    same picture, slower; Answer = shows it. The buttons only come when nothing is moving, or with a tap on the screen.
    New: every theme is a drawn scene (SCENES) with a few creatures who watch and jump, and the picture is a card that somebody brings (RIDES): a
    different one each time, everybody has a turn before anybody comes back. Answer = the same ride comes once more and leaves the card, big.
-   Same id, options and points as js/games/speed-race.js, which the normal page still uses. Themes: Plain, Farm, Halloween; still to draw: Christmas, Space, Under the ocean.
+   Same id, options and points as js/games/speed-race.js, which the normal page still uses. Themes: Plain, Christmas, Halloween, Farm, Space, Under the ocean.
    Pictures: pics/pdg/race/*.svg, all made by tools/draw_race.py (change a drawing there), and the creatures of pics/pdg/cast/.
    To add a ride: an entry in RIDES and its name in a scene. To add a theme: an entry in SCENES, its drawing, its tune in SR_MUSIC / PdgMusic. */
 const PdgRace = (() => {
@@ -21,14 +21,33 @@ const PdgRace = (() => {
     bats: { w: 202, h: 138, card: [51, 36], fx: 'flap', air: true, back: 50, sway: true,
       parts: ['CARD', ['bat-wing', 1, 4, 40, 'flapl'], ['bat-wing', 59, 4, 40, 'flapr', true], ['bat', 25, 2, 50, 'bob'], ['bat-wing', 103, 4, 40, 'flapl'], ['bat-wing', 161, 4, 40, 'flapr', true], ['bat', 127, 2, 50, 'bob']] },
     go: { w: 178, h: 108, card: [0, 4], fx: 'run', air: true, back: 0, parts: ['CARD', ['go', 88, 14, 92]] },
-    monkey: { w: 104, h: 168, card: [2, 0], fx: 'monkey', air: true, back: 0, parts: ['CARD', ['monkey', 14, 90, 78]] }
+    monkey: { w: 104, h: 168, card: [2, 0], fx: 'monkey', air: true, back: 0, parts: ['CARD', ['monkey', 14, 90, 78]] },
+    sleigh: { w: 214, h: 131, card: [9, 0], fx: 'sleigh', back: 2, dust: [0, 112],
+      parts: ['CARD', ['sleigh', 0, 80, 122], ['deer-leg', 127, 90, 16, 'leg'], ['deer-leg', 138, 90, 16, 'leg2'], ['deer-leg', 154, 90, 16, 'leg2'], ['deer-leg', 165, 90, 16, 'leg'], ['reindeer', 113, 38, 100], ['rein', 100, 71, 30]] },
+    snowman: { w: 186, h: 112, card: [6, 3], fx: 'slide', back: 0, dust: [-2, 92], parts: ['CARD', ['snowman', 101, 3, 64, 'bob'], ['snowboard', 0, 93, 184]] },
+    ginger: { w: 104, h: 172, card: [2, 0], fx: 'run', back: 0, dust: [10, 152], parts: ['CARD', ['ginger-leg', 38, 145, 16, 'leg'], ['ginger-leg', 51, 145, 16, 'leg2'], ['ginger', 16, 91, 72]] },
+    rocket: { w: 228, h: 104, card: [44, 2], fx: 'rocket', air: true, slope: true, back: -26, parts: [['flame', -22, 41.5, 30, 'flame'], ['rocket', 0, 6, 228], ['porthole', 146, 36, 33], ['/cast/bigeye', 153, 40.5, 19, 'bob'], 'CARD'] },
+    ufo: { w: 152, h: 172, card: [26, 70], fx: 'ufo', air: true, back: 6, sway: true, parts: [['beam', 1, 62, 150], 'CARD', ['/ufo', 20, 0, 112, 'bob']] },
+    star: { w: 178, h: 108, card: [0, 4], fx: 'star', air: true, slope: true, back: -30, parts: [['comet', -46, 9, 90, 'comet'], 'CARD', ['/cast/sun', 92, 11, 85, 'wave']] },
+    submarine: { w: 230, h: 134, card: [58, 29], fx: 'sub', air: true, slope: true, back: -4, parts: [['propeller', 2, 53, 12, 'prop'], ['submarine', 0, 0, 230], ['porthole', 168, 57, 37], ['/cast/red', 175, 64.5, 23, 'bob'], 'CARD'] },
+    octopus: { w: 180, h: 112, card: [0, 6], fx: 'octo', air: true, back: 0, sway: true,
+      parts: ['CARD', ['tentacle', 114, 68, 18, 'tent'], ['tentacle', 129, 69, 18, 'tent2'], ['tentacle', 144, 69, 18, 'tent'], ['tentacle', 156, 68, 18, 'tent2'], ['octopus', 86, 4, 92]] },
+    turtle: { w: 144, h: 166, card: [14, 0], fx: 'swim', air: true, back: 0, parts: ['CARD', ['flipper', 17, 136, 19, 'paddle'], ['turtle', 0, 91, 142], ['flipper', 90, 133, 25, 'paddle2']] }
   };
   /* A scene: a drawing of 2400 x 1500 that always fills the screen, standing on the bottom edge (on a wide TV the top 300 are cut off).
-     crowd = [creature, x, where the feet are, height]; things = [picture, x, y, width, what it does]. */
+     crowd = [creature, x, where the feet are, height, [what he wears, left and top and width in % of him]]; things = [picture, x, y, width, what it does].
+     falls = 'snow' or 'bubbles' (they go up). big = the colours of the big answer card (not the colour of the sky). */
   const SCENES = {
     plain: { name: 'Plain', rides: ['go', 'monkey'] },
     farm: { name: 'Farm', bg: 'farm', rides: ['tractor', 'pig', 'plane'], things: [['farm-mill', 1715, 640, 165], ['farm-blades', 1662, 545, 270, 'mill']], crowd: [['potato', 577, 1012, 168], ['worm', 1235, 1012, 205], ['bean', 2060, 1006, 170]] },
-    halloween: { name: 'Halloween', bg: 'halloween', rides: ['ghost', 'broom', 'bats'], things: [['pumpkin', 815, 1150, 190], ['pumpkin', 1235, 1165, 170], ['pumpkin', 985, 1095, 255]], crowd: [['bigeye', 215, 965, 235], ['shaggy', 962, 952, 190], ['cyclops', 1960, 1100, 240]] }
+    halloween: { name: 'Halloween', bg: 'halloween', rides: ['ghost', 'broom', 'bats'], things: [['pumpkin', 815, 1150, 190], ['pumpkin', 1235, 1165, 170], ['pumpkin', 985, 1095, 255]], crowd: [['bigeye', 215, 965, 235], ['shaggy', 962, 952, 190], ['cyclops', 1960, 1100, 240]], big: ['#FFD430', '#6BA2FF', '#5BC763'] },
+    xmas: { name: 'Christmas', bg: 'xmas', rides: ['sleigh', 'snowman', 'ginger'], things: [['presents', 925, 1090, 330]], falls: 'snow', big: ['#FFD430', '#6BA2FF', '#5BC763', '#FF74B4'],
+      crowd: [['blob', 228, 1085, 205, ['santa-hat', 22, -29, 50]], ['plank', 1000, 1078, 215, ['santa-hat', 25, -21, 54]], ['three', 1560, 1085, 170, ['santa-hat', 31, -33, 40]]] },
+    space: { name: 'Space', bg: 'space', rides: ['rocket', 'ufo', 'star'], things: [['planet', 610, 420, 340, 'float']], big: ['#FFD430', '#5BC763', '#FF9130', '#FF74B4'],
+      crowd: [['lolly', 850, 1080, 250, ['helmet', -18, -8, 136]], ['cyclops', 1400, 1085, 195, ['helmet', -13, -15, 126]], ['tall', 2070, 1085, 245, ['helmet', 5, -3, 78]]] },
+    ocean: { name: 'Under the ocean', bg: 'ocean', rides: ['submarine', 'octopus', 'turtle'], falls: 'bubbles', big: ['#FFD430', '#5BC763', '#FF9130', '#FF74B4'],
+      things: [['fish', 620, 640, 130, 'fish'], ['fish', 1500, 560, 100, 'fish2'], ['fish', 1150, 790, 115, 'fish'], ['seaweed', 40, 750, 155, 'weed'], ['seaweed', 548, 860, 106, 'weed2'], ['seaweed', 2235, 740, 160, 'weed'], ['chest', 930, 1110, 300]],
+      crowd: [['tall', 1140, 1122, 205], ['waver', 1345, 1118, 175], ['cyclops', 1968, 1122, 165, ['snorkel', 17, -17, 78]]] }
   };
   const byDate = d => { const m = (d || new Date()).getMonth() + 1, day = (d || new Date()).getDate(), k = m === 12 && day <= 25 ? 'xmas' : m === 10 ? 'halloween' : m <= 2 || m === 9 || m === 12 ? 'space' : m >= 6 && m <= 8 ? 'ocean' : 'farm'; return SCENES[k] ? k : 'farm'; };
   return { RIDES, SCENES, byDate };
@@ -59,13 +78,13 @@ PdgShow.remake('speed', old => {
   function layout() {
     if (!st) return; const { W, H, su: u } = c.size(), top = T ? u * 1.65 : 0; Object.assign(st, { u, W, H, top });
     if (T) { Object.assign(T.el.style, { left: px(u * .5), top: px(u * .3), width: px(W - u), height: px(u * 1.2) }); T.fit(); }
-    const k = Math.max(W / 2400, H / 1500); st.sc = k; st.sx = (W - 2400 * k) / 2; Object.assign(st.scene.style, { width: px(2400 * k), height: px(1500 * k), left: px(st.sx), bottom: '0px' });
+    const k = Math.max(W / 2400, H / 1500); st.sc = k; st.sx = (W - 2400 * k) / 2; st.scene.style.setProperty('--fall', px(1580 * k)); Object.assign(st.scene.style, { width: px(2400 * k), height: px(1500 * k), left: px(st.sx), bottom: '0px' });
     if (st.R) { const s = Math.min(W * .9 / st.R.w, (H - top) * .95 / st.R.h, H * .0067); st.s = s * 100; Object.assign(st.runner.style, { width: px(st.R.w * s), height: px(st.R.h * s) }); 
       if (st.runs) { const g = st.runs.g, q = st.runs.w * s / parseFloat(g.style.width); Object.assign(g.style, { margin: '0', transformOrigin: '0 0', transform: 'scale(' + q.toFixed(4) + ')' }); } }
     const bw = Math.min(W * .4, u * 5.9), bh = u * 1.95, by = H - u * .42 - bh, place = (b, col, l, w) => { b.style.cssText = '--c:' + col + ';left:' + px(l) + ';top:' + px(by) + ';width:' + px(w) + ';height:' + px(bh); };
     place(st.ansBtn, '#5BC763', W - bw - u * .45, bw); const aw = Math.min(W * .32, u * 4.5); place(st.againBtn, '#FFD430', u * .45, aw); const nw = Math.min(W * .36, u * 5); place(st.nextBtn, '#5BC763', W - nw - u * .45, nw);
     // the answer: the card in the middle of the space beside the button
-    const side = st.team ? Math.max(nw, u * 5.4) : nw, room = W - side - u * 1.5, ch = H - top - u * .95, cw = Math.min(room, ch * .98); st.big.style.cssText = '--c:' + (TH === 'halloween' ? ['#FFD430', '#6BA2FF', '#5BC763'][st.i % 3] : S.COLS[st.i % 6]) + ';left:' + px(u * .45 + (room - cw) / 2) + ';top:' + px(top + u * .4) + ';width:' + px(cw) + ';height:' + px(ch); if (!st.big.hidden) S.fit(st.big);
+    const side = st.team ? Math.max(nw, u * 5.4) : nw, room = W - side - u * 1.5, ch = H - top - u * .95, cw = Math.min(room, ch * .98); st.big.style.cssText = '--c:' + (cols => cols[st.i % cols.length])(SCENES[TH].big || S.COLS) + ';left:' + px(u * .45 + (room - cw) / 2) + ';top:' + px(top + u * .4) + ';width:' + px(cw) + ';height:' + px(ch); if (!st.big.hidden) S.fit(st.big);
     if (st.team) { const n = T.n + 1, ah = Math.min(H - top - u * 2.4, n * u * 1.35), x = W - side - u * .45; Object.assign(st.who.style, { left: px(x), top: px(H - u * .45 - ah), width: px(side), height: px(ah) }); Object.assign(st.ask.style, { left: px(x), top: px(H - u * .45 - ah - u * 1.35), width: px(side) }); [...st.who.children].forEach(b => { const e = b.querySelector('span'); let f = u * .66; e.style.fontSize = f + 'px'; for (let i = 0; i < 24 && e.scrollWidth > e.clientWidth + 1; i++) e.style.fontSize = (f *= .93) + 'px'; }); }
   }
 
@@ -150,12 +169,13 @@ PdgShow.remake('speed', old => {
   const ans = (label, i, fn, col) => { const b = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 2 % 8 + 1), onclick: fn }, h('span', null, label)); b.style.setProperty('--n', i); b.style.setProperty('--c', col); return b; };
 
   return {
-    options: old.options.map(o => o.key === 'look' ? Object.assign({}, o, { choices: [['auto', 'By date'], ...Object.entries(SCENES).map(([k, s]) => [k, s.name])], def: 'auto' }) : o),
+    options: old.options.map(o => o.key === 'look' ? Object.assign({}, o, { choices: [['auto', 'By date'], ...['plain', 'xmas', 'halloween', 'farm', 'space', 'ocean'].map(k => [k, SCENES[k].name])], def: 'auto' }) : o),
     init(ctx) {
       c = ctx; TH = SCENES[c.g.look] ? c.g.look : byDate(); T = c.g.teams === 'on' ? S.teams(c.teams(0)) : null; const Q = SCENES[TH]; st = { i: 0, raf: 0, cue: 0, lastKind: '', revealed: false, bag: [], cur: null, team: false, s: 100 };
       const spot = (e, x, y, w) => { Object.assign(e.style, { left: x / 24 + '%', top: y / 15 + '%', width: w / 24 + '%' }); return e; };
-      st.crowd = (Q.crowd || []).map(([who, x, foot, hh]) => { const e = h('div', { class: 'pr-fan', style: 'left:' + x / 24 + '%;bottom:' + (1500 - foot) / 15 + '%;height:' + hh / 15 + '%' }, S.img('cast/' + who)); e._x = x; return e; });
-      st.scene = h('div', { class: 'pr-scene' }, Q.bg && pic1(Q.bg, 'pr-bg'), (Q.things || []).map(([n, x, y, w, act]) => spot(pic1(n, act ? 'pr-' + act : ''), x, y, w)), st.crowd);
+      st.crowd = (Q.crowd || []).map(([who, x, foot, hh, hat]) => { const e = h('div', { class: 'pr-fan', style: 'left:' + x / 24 + '%;bottom:' + (1500 - foot) / 15 + '%;height:' + hh / 15 + '%' }, h('div', { class: 'pr-who1' }, S.img('cast/' + who), hat && h('img', { class: 'pr-hat', src: src(hat[0]), alt: '', style: 'left:' + hat[1] + '%;top:' + hat[2] + '%;width:' + hat[3] + '%' }))); e._x = x; return e; });
+      const drops = Q.falls ? Array.from({ length: Q.falls === 'snow' ? 26 : 16 }, (_, i) => { const w = Q.falls === 'snow' ? 1 + Math.random() * .7 : .7 + Math.random() * 1.5, t = 6 + Math.random() * 6; return h('i', { class: 'pr-drop ' + Q.falls, style: 'left:' + ((i + Math.random()) / (Q.falls === 'snow' ? 26 : 16) * 98).toFixed(1) + '%;width:' + w.toFixed(2) + '%;animation-duration:' + t.toFixed(1) + 's;animation-delay:' + (-Math.random() * t).toFixed(1) + 's' }); }) : null;
+      st.scene = h('div', { class: 'pr-scene' }, Q.bg && pic1(Q.bg, 'pr-bg'), (Q.things || []).map(([n, x, y, w, act]) => spot(pic1(n, act ? 'pr-' + act : ''), x, y, w)), st.crowd, drops);
       Q.rides.forEach(r => RIDES[r].parts.forEach(p => { if (p !== 'CARD' && !['go', 'monkey'].includes(p[0])) new Image().src = src(p[0]); })); for (let i = 1; i < 5; i++) new Image().src = src('card-' + i);
       st.runner = h('div', { class: 'pr-ride' }); st.big = h('div', { class: 'pg-card pr-big pdg-w pdg-w3', hidden: true });
       st.ansBtn = S.button('Answer', '#5BC763', 1, reveal, 'ding'); st.againBtn = S.button('Again', '#FFD430', 5, again); st.againBtn.classList.add('n'); st.againBtn.append(h('small')); st.nextBtn = S.button('Next', '#5BC763', 3, () => { if (st && st.revealed && !st.nextBtn.hidden) { show(); next(); } }); st.nextBtn.classList.add('n');

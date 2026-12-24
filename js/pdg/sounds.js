@@ -24,7 +24,7 @@ const PdgSounds = (() => {
     // Blurry picture: Grandma wipes her glasses, can't find them, and sees everything at last
     wipe: ['wipe-1', .34, 1, .06], hmm: ['hmm-1', .34, 1, .05], oooh: ['oooh-1', .4, 1, .03],
     // Speed race: what the rides sound like, and how they brake
-    tractor: ['tractor-1', .34, 1, .05], pig: ['pig-1', .36, 1, .06], plane: ['plane-1', .3, 1, .05], flap: ['flap-1', .34, 1, .05], broom: ['broom-1', .32, 1, .05], skid: ['skid-1', .26, 1, .06],
+    tractor: ['tractor-1', .34, 1, .05], pig: ['pig-1', .36, 1, .06], plane: ['plane-1', .3, 1, .05], flap: ['flap-1', .34, 1, .05], broom: ['broom-1', .32, 1, .05], skid: ['skid-1', .26, 1, .06], slide: ['slide-1', .32, 1, .05], rocket: ['rocket-1', .32, 1, .05], star: ['star-1', .28, 1, .05], sub: ['sub-1', .3, 1, .04], octo: ['octo-1', .32, 1, .06], swim: ['swim-1', .32, 1, .05],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)
