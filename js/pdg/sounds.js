@@ -27,6 +27,8 @@ const PdgSounds = (() => {
     tractor: ['tractor-1', .34, 1, .05], pig: ['pig-1', .36, 1, .06], plane: ['plane-1', .3, 1, .05], flap: ['flap-1', .34, 1, .05], broom: ['broom-1', .32, 1, .05], skid: ['skid-1', .26, 1, .06], slide: ['slide-1', .32, 1, .05], rocket: ['rocket-1', .32, 1, .05], star: ['star-1', .28, 1, .05], sub: ['sub-1', .3, 1, .04], octo: ['octo-1', .32, 1, .06], swim: ['swim-1', .32, 1, .05],
     // Claw machine: the crane goes up and down, grabs a creature, a light comes on, the prize tumbles down to Pop
     crane: ['crane-1', .22, 1, .04], clamp: ['clamp-1', .38, 1, .06], lamp: ['lamp-1', .34], chute: ['chute-1', .4, 1, .05],
+    // Stop the squares: a square blows up like a balloon, melts, cracks in two
+    inflate: ['inflate-1', .34, 1, .05], melt: ['melt-1', .4, 1, .06], crack: ['crack-1', .44, 1, .06],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)
@@ -50,11 +52,11 @@ const PdgSounds = (() => {
 })();
 
 /* ===================== The music (24 Dec 2026) =====================
-   Speed race (a tune for each theme), Claw machine and Pass the parcel used to play tunes made by code. These are recorded
+   Speed race (a tune for each theme), Claw machine, Stop the squares and Pass the parcel used to play tunes made by code. These are recorded
    (ElevenLabs): sounds/pdg/music/music-<name>.mp3. LOOP = where the tune goes round, in seconds; VOL = how loud. */
 const PdgMusic = (() => {
-  const LOOP = { claw: [8.661, 41.21304], farm: [10.7044, 34.71136], halloween: [3.855, 31.28357], ocean: [7.46519, 33.95098], party: [10.0078, 39.1315], space: [4.0171, 32.45934], winter: [3.0302, 30.45467], xmas: [8.41721, 34.03492] };
-  const VOL = { claw: .4, party: .42 }, MIX = { full: 1, soft: .5, low: .3 };
+  const LOOP = { claw: [8.661, 41.21304], farm: [10.7044, 34.71136], halloween: [3.855, 31.28357], ocean: [7.46519, 33.95098], party: [10.0078, 39.1315], space: [4.0171, 32.45934], squares: [9.4273, 35.0375], winter: [3.0302, 30.45467], xmas: [8.41721, 34.03492] };
+  const VOL = { claw: .4, party: .42 }, MIX = { full: 1, soft: .5, low: .3, off: .0001 };
   let bufs = {}, cur = null, want = '', mode = 'full';
   const load = k => bufs[k] || (bufs[k] = fetch('sounds/pdg/music/music-' + k + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
     .then(b => new Promise((ok, no) => Sfx.ac.decodeAudioData(b, ok, no))).catch(e => { delete bufs[k]; throw e; }));
@@ -72,7 +74,8 @@ const PdgMusic = (() => {
     const m = cur; cur = null; want = ''; if (!m || !m.s) return;
     try { const t = Sfx.ac.currentTime, f = fade || .3; m.g.gain.cancelScheduledValues(t); m.g.gain.setTargetAtTime(.0001, t, f / 3); m.s.stop(t + f + .1); } catch (e) { /* ignore */ }
   }
-  function mix(m) { if (MIX[m]) mode = m; if (cur && cur.g) try { cur.g.gain.setTargetAtTime(level(), Sfx.ac.currentTime, .15); } catch (e) { /* ignore */ } }
+  /** off = silent, but the tune goes on (Stop the squares). secs = how quickly. */
+  function mix(m, secs) { if (MIX[m]) mode = m; if (cur && cur.g) try { cur.g.gain.setTargetAtTime(level(), Sfx.ac.currentTime, secs || .15); } catch (e) { /* ignore */ } }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#g-sound')) setTimeout(mix, 40); });
   return { start, stop, mix, ready, get playing() { return want; } };
 })();

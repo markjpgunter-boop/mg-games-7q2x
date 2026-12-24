@@ -372,6 +372,23 @@
 .pdg-new.g-jeopardy .pg-btn.d{padding:0 calc(var(--su)*.14) 0 calc(var(--su)*1.6);justify-content:center;font-size:calc(var(--su)*.86)}.pdg-new.g-jeopardy .pg-btn.d img{left:calc(var(--su)*-.5);height:calc(var(--su)*1.95)}.pdg-new.g-jeopardy .pg-btn.n{font-size:calc(var(--su)*.7);padding:0}
 .jb-plus{z-index:8;margin:0;translate:-50% -50%}
 
+/* stop the squares: the square creatures (drawn in js/pdg/stop-the-squares.js). f0 = calm, f1 = Go stands on it, f2 = scared; bs = the white behind a creature, so nobody can peek */
+.pdg-new.g-peek .pg-bbox{border-radius:calc(var(--su)*.5) calc(var(--su)*.62) calc(var(--su)*.46) calc(var(--su)*.6)}.pdg-new.g-peek .pg-bin{border-radius:calc(var(--su)*.37) calc(var(--su)*.49) calc(var(--su)*.33) calc(var(--su)*.47)}
+.pdg-new.g-peek .pg-seen{inset:calc(var(--su)*.17)}
+.pg-sqs{position:absolute;inset:calc(var(--su)*.13);display:grid;z-index:1}.pg-sqs:not(.down) .bs{display:none}.pg-bbox.lit .pg-sqs{pointer-events:none}
+.pg-sq{position:relative;min-width:0;min-height:0}.pg-sq svg,.pg-sqf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pg-sq .bd{transform-origin:100px 100px}.pg-sq.on .bd{transform:scale(.94)}.pg-sq.on .cl{fill:#FFF1A8}
+.pg-sq .f1,.pg-sqf .f1,.pg-sq .f2,.pg-sqf .f2,.pg-sqf .bs,.pg-sq.on .f0,.sc .f0,.pg-sq.sc .f1{display:none}.pg-sq.on:not(.sc) .f1,.pg-sq.sc .f2,.pg-sqf.sc .f2{display:inline}
+.pg-fly{position:absolute;inset:0;z-index:5;pointer-events:none}.pg-sqf{position:absolute;will-change:transform}
+.pg-stopw{font-size:calc(var(--su)*1.25)}
+.runs .lg1{animation:pgLeg .15s infinite alternate ease-in-out}.runs .lg2{animation:pgLeg .15s -.15s infinite alternate ease-in-out}.runs svg{animation:pgBob .15s infinite alternate ease-out}
+@keyframes pgLeg{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}@keyframes pgBob{from{transform:translateY(5%)}to{transform:translateY(-6%)}}
+.fires .fire{transform-origin:100px 184px;animation:pgFire .09s infinite alternate}@keyframes pgFire{from{transform:scale(.86,.72)}to{transform:scale(1.05,1.12)}}
+.dr{transform-origin:100px 172px;animation:pgDrip .5s both ease-in}@keyframes pgDrip{from{transform:scaleY(.1)}to{transform:none}}
+.ck{stroke-dasharray:420;animation:pgCrack .16s both}@keyframes pgCrack{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+.pdg-new.g-peek .pg-bub svg{left:66%}.pdg-new.g-peek .pg-bub{transform-origin:70% 100%;font-size:calc(var(--su)*.85)}
+.pdg-new.g-peek .pg-btn.n{font-size:calc(var(--su)*1.4)}.pdg-new.g-peek .pg-btn.d{padding:0 calc(var(--su)*.12) 0 calc(var(--su)*1.65);justify-content:center;font-size:calc(var(--su)*.96)}.pdg-new.g-peek .pg-btn.d img{left:calc(var(--su)*-.42);height:calc(var(--su)*1.95)}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}
