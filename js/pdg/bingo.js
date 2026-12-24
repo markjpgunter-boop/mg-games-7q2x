@@ -48,7 +48,7 @@ PdgShow.remake('bingo', old => {
   const shut = () => { if (st.over) { st.over.remove(); st.over = null; } };
   const grid = (items, size, hit, line) => h('div', { class: 'pg-grid', style: 'grid-template:repeat(' + size + ',minmax(0,1fr))/repeat(' + size + ',minmax(0,1fr))' }, items.map((it, i) => h('div', { class: (hit[i] ? 'hit' : '') + (line && line.includes(i) ? ' line' : '') }, hasPic(it) ? pic(it) : h('span', null, c.word(it)))));
   function bingo() {
-    if (!st || st.busy || !st.called.length) return; const b = O.game.bingo || {}, n = +b.cards || 0; S.chime(.3);
+    if (!st || st.busy || !st.called.length) return; const b = O.game.bingo || {}, n = +b.cards || 0; S.bell(.16);
     if (!b.seed || b.setId !== c.set.id || !n) {   // no cards printed from here: look at the called words together
       const k = Math.max(3, Math.ceil(Math.sqrt(st.called.length)));
       return sheet('blue', h('div', { class: 'pg-side' }, h('h2', null, 'Check the card!'), S.img('ding'), h('div', { class: 'pg-row' }, S.small('Not yet', () => no()), S.small('It\'s Bingo!', () => yes(''), 'pg-yes'))), h('div', { class: 'pg-board pdg-w pdg-w4', style: '--c:#FFD430' }, grid(st.called, k, st.called.map(() => 1))));
@@ -61,7 +61,7 @@ PdgShow.remake('bingo', old => {
   }
   function yes(label, board) {
     const e = sheet('pink' + (board ? '' : ' solo'), h('div', { class: 'pg-side' }, label && h('small', null, label), h('h2', { class: 'big' }, 'Bingo!'), S.img('ding', 'pg-dance'), h('div', { class: 'pg-row' }, S.small('Carry on', shut), S.small('Finish', () => c.finish(), 'pg-yes'))), board, h('div', { class: 'pg-party' }, shuffle(S.CAST.slice()).slice(0, board ? 5 : 9).map((n, i) => { const x = S.img('cast/' + n); x.style.animationDelay = i * 70 + 'ms'; return x; })));
-    [0, 260, 520].forEach(t => c.later(() => S.chime(.38), t)); c.later(() => c.sfx('fanfare'), 700); S.friend(e.querySelector('.pg-side img'));
+    [0, 260, 520].forEach(t => c.later(() => S.bell(.18), t)); c.later(() => c.sfx('fanfare'), 700); S.friend(e.querySelector('.pg-side img'));
   }
   function no(label, board) { c.sfx('aww'); const e = sheet('blue' + (board ? '' : ' solo'), h('div', { class: 'pg-side' }, label && h('small', null, label), h('h2', { class: 'big' }, 'Not yet!'), S.img('cast/lolly'), S.small('Carry on', shut, 'pg-yes')), board); return e; }
   return {

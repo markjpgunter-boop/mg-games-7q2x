@@ -58,7 +58,7 @@ PdgShow.remake('imagequiz', old => {
     }, step);
   }
   function buzz(auto) {
-    const q = st && st.cur; if (!q || q.phase !== 'reveal') return; q.points = worthOf(q); q.phase = 'answer'; worth(q); if (!auto) S.chime(.36); st.pop.say(''); st.buzz.hidden = true; let open = false;
+    const q = st && st.cur; if (!q || q.phase !== 'reveal') return; q.points = worthOf(q); q.phase = 'answer'; worth(q); if (!auto) c.sfx('buzz'); st.pop.say(''); st.buzz.hidden = true; let open = false;
     /* The buzz finger is often still on the screen when the answers appear under it: they wait a moment, and a tap only counts if it starts and ends on the same answer. */
     st.ans.replaceChildren(...pickOptions(q.item, c.pool, +c.g.choices, c.word).map((w, i) => { const b = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 2 % 8 + 1), onpointerdown: () => { b._down = open; }, onpointercancel: () => { b._down = false; }, onclick: e => { if (!open || e.detail !== 0 && !b._down) return; answer(q, w, b); } }, h('span', null, w)); b._w = w; b.style.setProperty('--n', i); return b; }));
     st.ans.hidden = false; st.ans.className = 'pg-ans wait'; [...st.ans.children].forEach(fitAns); c.later(() => { open = true; st.ans.classList.remove('wait'); }, 700);

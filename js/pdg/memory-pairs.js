@@ -23,7 +23,7 @@ PdgShow.remake('pairs', old => {
     d.el.animate([{ transform: 'none' }, { transform: 'scaleX(.03) translateY(-3%)' }], { duration: 110, easing: 'ease-in' }); c.later(() => { swap(); d.el.animate([{ transform: 'scaleX(.03) translateY(-3%)' }, { transform: 'scale(1.05)', offset: .7 }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); }, 105);
   }
   function flip(d) {
-    if (!st || st.busy || d.up || d.done) return; Sfx.unlock(); c.sfx('place'); turnCard(d, true); st.open.push(d); if (st.open.length < 2) return;
+    if (!st || st.busy || d.up || d.done) return; Sfx.unlock(); S.fx('flip'); turnCard(d, true); st.open.push(d); if (st.open.length < 2) return;
     const [a, b] = st.open; st.open = []; st.busy = true; if (a.it === b.it) c.later(() => pair(a, b), 620); else c.later(() => miss(a, b), 1500);
   }
   function pair(a, b) {
@@ -34,7 +34,7 @@ PdgShow.remake('pairs', old => {
     c.later(() => { st.runs.push([a, b]); if (!st.run) next(); if (!last) { st.busy = false; if (T) c.later(() => { if (st && !st.open.length && !st.busy) st.pop.say(T.names[T.turn] + ': go again!', T.cols[T.turn]); }, 1500); } }, 1500);
   }
   function miss(a, b) {
-    c.sfx('wrong'); turnCard(a, false); turnCard(b, false); st.busy = false;
+    S.fx('flip', .3, .85); turnCard(a, false); turnCard(b, false); st.busy = false;
     if (T) { T.nextTurn(); st.pop.say(T.names[T.turn] + ': your turn!', T.cols[T.turn]); } else st.pop.say('Not a pair!');
   }
   /** Go runs along the bottom; the two cards jump onto his hands as he goes by. */

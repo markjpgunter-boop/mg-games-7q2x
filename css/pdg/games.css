@@ -142,16 +142,14 @@
 .pg-mc.yes{animation:pgYes .5s 2}
 @keyframes pgYes{0%,100%{transform:none}30%{transform:scale(1.1) rotate(-4deg)}70%{transform:scale(1.1) rotate(4deg)}}
 /* quick flash */
-.pg-held{position:absolute;left:0;top:0;z-index:4;display:grid;place-items:center;overflow:hidden;background:#FFD430;border:calc(var(--su)*.13) solid #000;border-radius:calc(var(--su)*.7) calc(var(--su)*.55) calc(var(--su)*.8) calc(var(--su)*.5);will-change:transform;pointer-events:none}
-.pg-held[hidden]{display:none}.pg-held.up{background:#fff}
-.pg-held>b{font-size:calc(var(--su)*3.2);line-height:1}
+.pg-held{position:absolute;z-index:3;display:grid;place-items:center;overflow:hidden;background:#FFD430;border:calc(var(--su)*.14) solid #000;border-radius:calc(var(--su)*.8) calc(var(--su)*.62) calc(var(--su)*.92) calc(var(--su)*.56);pointer-events:none}
+.pg-held{background:#fff}.pg-held[hidden]{display:none}
+.pg-cv{position:absolute;inset:0;display:grid;place-items:center;background:#FFD430;font-size:calc(var(--su)*4);line-height:1;font-weight:700}.pg-held.up .pg-cv{visibility:hidden}
 .pg-held .pic{position:absolute;inset:3%}
 .pg-hw{max-width:92%;line-height:1.05;font-weight:700;text-align:center}
-.pg-ask{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--su)*.7);text-align:center}
-.pg-ask[hidden]{display:none}
-.pg-ask h2{margin:0;font:700 calc(var(--su)*1.45)/1 var(--pdg-font);letter-spacing:0;transform:rotate(-4deg);animation:pgIn .4s both}
-.pg-root .pg-again{min-height:calc(var(--su)*1.2);padding:0 calc(var(--su)*.6);border-width:calc(var(--su)*.1);background:#5BC763;font-size:calc(var(--su)*.72)}
-.g-flash .pg-host{z-index:3}
+.pg-root .pg-again{position:absolute;z-index:4;min-height:calc(var(--su)*1.2);padding:0;border-width:calc(var(--su)*.1);background:#5BC763;font-size:calc(var(--su)*.7);text-align:center;animation:pgIn .35s both}
+.pg-root .pg-again[hidden]{display:none}
+.g-flash .pg-go.low{z-index:4}
 /* image quiz */
 .pdg-new.g-imagequiz .pg-btn.d{padding:0 calc(var(--su)*.25) 0 calc(var(--su)*1.55);font-size:calc(var(--su)*1.05)}.pdg-new.g-imagequiz .pg-btn.d img{left:calc(var(--su)*-.75);height:calc(var(--su)*2.1)}
 .pg-frame{position:absolute;z-index:1;overflow:hidden;background:#fff;border:calc(var(--su)*.13) solid #000;border-radius:calc(var(--su)*.6) calc(var(--su)*.46) calc(var(--su)*.68) calc(var(--su)*.42)}

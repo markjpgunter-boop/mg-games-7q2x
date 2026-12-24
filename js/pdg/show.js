@@ -21,9 +21,10 @@ const PdgShow = (() => {
   $('.gbar .gtitle').after(line); $('#scr-game .gbar').after(nod);
   let queue = [], here = [], last = 0, nodT = 0;
   /* They say their names (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use, with its number on the listening page (a new take needs a new file name, or iPads keep the old one).
-     LOUD = how loud; the most is .44. AFTER = how long to wait after Pop says "Pop!" before the recorded word, so they never talk at the same time. */
-  const Snd = makeGameAudio('pdg', {}), FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, ready = () => Snd.open(false, Object.values(FILE).concat('ding-2', 'pop-4'));
-  const voice = (who, v) => Snd.play(FILE[who], LOUD[who] * (v || 1)), bell = v => voice('ding', (v || .2) * 5), chime = v => Snd.play('ding-2', v || .3), cork = (v, r) => Snd.play('pop-4', v || .2, r);   // chime = only the ring, cork = only a small pop, for when nobody should talk
+     LOUD = how loud; the most is .44. AFTER = how long to wait after Pop says "Pop!" before the recorded word, so they never talk at the same time.
+     Ding's voice is only for the menus: a right answer comes so often that it is a soft ding (Mark, 24 Dec). All other sound effects: sounds.js. */
+  const FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, fx = PdgSounds.play, ready = () => PdgSounds.ready(Object.values(FILE));
+  const voice = (who, v) => PdgSounds.voice(FILE[who], LOUD[who] * (v || 1)), bell = v => fx('ding', v || .2), cork = (v, r) => fx('pop', v || .2, r);   // cork = only a small pop, for when nobody should talk
   ready(); window.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true });   // sounds can only be fetched after the first tap
   /** A new friend jumps into the line, from an element on the screen (or from under the bar). */
   function friend(from) {
@@ -67,11 +68,18 @@ const PdgShow = (() => {
     /** Jump to the top of the wheel ('up') or back to the button ('home'); cb when he lands. */
     A.jump = (where, cb) => { from = Object.assign({}, A.mode === 'home' ? A.home : A.top()); A.to = where; A.mode = 'crouch'; t = 0; then = cb; };
     A.stop = () => { wob = 1; };
+    /** Crouch, then hop on the spot and swing his arm, as if he hits something next to him (he is highest after .36 s). */
+    A.hop = () => { from = Object.assign({}, A.home); A.mode = 'hop'; t = 0; then = null; };
     /** Run in a straight line from a to b ({x, y, h}, his feet), also uphill or down a wall; cb at the end. He stays at b. */
     A.dash = (a, b, secs, cb) => { from = a; A.home = b; A.secs = secs; A.mode = 'dash'; t = 0; leg = 0; then = cb; };
     A.frame = dt => {
       t += dt;
       if (A.mode === 'crouch') { const u = Math.min(1, t / .16); put(from, 0, 1 + .16 * u, 1 - .3 * u); legs(0); if (u >= 1) { A.mode = 'jump'; t = 0; if (A.to === 'up') voice('go'); } return; }
+      if (A.mode === 'hop') {
+        const u = Math.min(1, t / .16), q = clamp((t - .16) / .42, 0, 1); if (q <= 0) { put(from, -9 * u, 1 + .14 * u, 1 - .26 * u); legs(0); return; }
+        put({ x: from.x + Math.sin(q * Math.PI) * from.h * .1, y: from.y - Math.sin(q * Math.PI) * from.h * .42, h: from.h }, -9 + 40 * Math.sin(Math.min(1, q * 1.5) * Math.PI / 2) - 31 * q * q, .96, 1.08); legs(.7 * Math.sin(q * Math.PI));
+        if (q >= 1) { A.mode = 'home'; wob = .6; c0('bounce'); } return;
+      }
       if (A.mode === 'dash') {
         const u = Math.min(1, t / A.secs), dx = A.home.x - from.x, dy = A.home.y - from.y, face = dx < -1 ? -1 : 1, an = Math.atan2(dy * face, Math.abs(dx)), hh = from.h + (A.home.h - from.h) * u;
         leg += dt * 27; legs((1 - Math.cos(leg)) / 2); const up = Math.abs(Math.sin(leg / 2 + 1.57)) * hh * .07;
@@ -192,11 +200,11 @@ const PdgShow = (() => {
     T.fit = () => T.el.querySelectorAll('.tm-name').forEach(e => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); for (let i = 0; i < 9 && e.clientWidth && e.scrollWidth > e.clientWidth; i++) e.style.fontSize = (f *= .92) + 'px'; });
     return T;
   }
-  /** Cards fly out of Pop's mouth to their places, one after another; cb when the last one is down. */
-  function deal(els, who, root, ctx, gap, cb) {
-    const b = root.getBoundingClientRect(); voice('pop'); els.forEach(e => { e.style.visibility = 'hidden'; });
+  /** Cards fly out of Pop's mouth to their places, one after another; cb when the last one is down. quiet = he doesn't say "Pop!". */
+  function deal(els, who, root, ctx, gap, cb, quiet) {
+    const b = root.getBoundingClientRect(); if (!quiet) voice('pop'); els.forEach(e => { e.style.visibility = 'hidden'; });
     els.forEach((e, i) => ctx.later(() => {
-      const m = who.mouth(), r = e.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2; e.style.visibility = ''; who.gulp(); if (i && i % 2 === 0) cork(.13, .9 + Math.random() * .35);
+      const m = who.mouth(), r = e.getBoundingClientRect(), dx = b.left + m.x - r.left - r.width / 2, dy = b.top + m.y - r.top - r.height / 2; e.style.visibility = ''; who.gulp(); fx('deal');
       if (e.animate) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.05) rotate(-60deg)', zIndex: 7, easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'translate(0,-8px) scale(1.06) rotate(2deg)', offset: .78, zIndex: 7 }, { transform: 'none', zIndex: 7 }], { duration: 430 });
     }, 200 + i * gap)); ctx.later(cb, 200 + (els.length - 1) * gap + 440);
   }
@@ -217,5 +225,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, host, teams, deal, cork, wrap, remake, friend, ding, bell, chime, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, host, teams, deal, cork, wrap, remake, friend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();
