@@ -1,14 +1,14 @@
 'use strict';
 /* ===================== WHAT'S MISSING?, new look (24 Dec 2026; Mark's idea and his two characters) =====================
    Pop spits out the cards and the class looks at them. Go! = they all turn face down, and then (one or the other, at random):
-   - the naughty monkey runs on, jumps about until the cards are in a muddle, and runs off with one of them. "What's
+   - the naughty monkey runs on, jumps twice so the cards are in a muddle, and runs off with one of them (about 3 s: Mark found 5 s too long). "What's
      missing?" Go! = Go chases him right across the screen and brings the card back;
    - the wind cloud takes a huge breath and blows the cards up into the air. One flies into Pop's mouth; Go jumps about and
      puts the others back. "What's missing?" Pop! = Pop spits it out.
    Nobody has to close their eyes: the cards are face down and all the same colour. Then Ding! = right (a new friend joins
    the line) or Next. Same id and options as js/games/whats-missing.js, which the normal page still uses, plus "Who takes it?". */
 PdgShow.remake('missing', old => {
-  let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', BACK = '#FFD430', ease = q => q * q * (3 - 2 * q);
+  let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', BACK = '#FFD430', THIEVES = ['monkey', 'wind'], ease = q => q * q * (3 - 2 * q);
 
   /* ---------- where everything stands ---------- */
   /** The lines of the wind: long curls across the table, from the cloud's mouth to Pop. */
@@ -53,7 +53,7 @@ PdgShow.remake('missing', old => {
     if (st.r >= st.rounds) return c.finish(); c.progress(st.r + 1, st.rounds); const n = clamp(+c.g.count || 6, 3, Math.min(12, c.items.length));
     const fresh = shuffle(c.items.filter(it => !st.gone.has(it.id))), miss = (fresh.length ? fresh : shuffle(c.items.slice()))[0]; st.gone.add(miss.id);   // a word that hasn't been the missing one yet
     const items = shuffle([miss, ...shuffle(c.items.filter(it => it !== miss)).slice(0, n - 1)]), words = c.g.labels !== 'off'; if (st.cur) st.cur.cards.forEach(d => d.el.remove());
-    if (!st.bag.length) st.bag = shuffle(['monkey', 'wind', 'monkey', 'wind']); const who = c.g.who === 'monkey' || c.g.who === 'wind' ? c.g.who : st.bag.pop();
+    if (!st.bag.length) { st.bag = shuffle(THIEVES.slice()); if (st.bag[st.bag.length - 1] === st.last) st.bag.unshift(st.bag.pop()); } const who = THIEVES.includes(c.g.who) ? c.g.who : st.bag.pop(); st.last = who;   // all of them have a turn before one comes back
     const q = st.cur = { n: items.length, who, phase: 'deal' }; st.gap.hidden = true;
     q.cards = items.map((it, i) => { const p = hasPic(it), d = { it, home: i, at: i, col: S.COLS[i % 6] }; d.face = h('div', { class: 'pg-mf' + (p && words ? ' lab' : '') }, p && pic(it), (!p || words) && h('b', null, c.word(it))); d.el = h('div', { class: 'pg-mc pg-wm up pdg-w pdg-w' + (i % 8 + 1) }, h('b', null, '?'), d.face); d.el.style.setProperty('--c', d.col); st.root.insertBefore(d.el, st.gap); return d; });
     q.miss = q.cards.find(d => d.it === miss); layout(); main(st.goBtn); st.goBtn.classList.add('off'); st.pop.say(''); if (st.away) { st.away = false; st.trip = true; st.go.el.hidden = false; st.go.pos = { x: st.rest.x, y: -st.u, h: st.rest.h }; st.go.leap(Object.assign({}, st.rest), .45, 0, () => { st.trip = false; }); }
@@ -73,19 +73,19 @@ PdgShow.remake('missing', old => {
   /* ---------- the monkey ---------- */
   function monkey(q) {
     const { u, H } = st, M = st.monkey, hh = u * 3.6, y = H - u * .12, mid = st.tx + st.tw / 2, on = () => st && q === st.cur; M.el.hidden = false; S.fx('run'); S.fx('monkey');
-    M.dash({ x: -u * 2.5, y, h: hh }, { x: mid - u * 1.2, y, h: hh }, .85, () => jump(0));
-    const jump = k => { if (!on()) return; if (k === 3) return grab(); if (k !== 1) S.fx('monkey', .34, 1 + k * .06); c.later(() => { if (on()) muddle(q, k === 2); }, 170); M.leap({ x: mid + [1.6, -1.6, 0][k] * u, y, h: hh }, .46, u * 2, () => { S.fx('thump'); c.later(() => jump(k + 1), 60); }, k === 1 ? 1 : 0); };
-    const grab = () => { S.fx('zip', .3, 1.1); st.carry = { d: q.miss, who: M, t: 0 }; q.miss.el.style.zIndex = 9; c.later(() => { if (!on()) return; S.fx('monkey', .42, 1.1); S.fx('run'); M.dash(Object.assign({}, M.home), { x: -u * 4, y, h: hh }, 1.05, () => { if (!on()) return; M.el.hidden = true; st.carry = null; q.miss.el.style.transform = ''; ask(q); }); }, 420); };
+    M.dash({ x: -u * 2.5, y, h: hh }, { x: mid - u * 1.2, y, h: hh }, .6, () => jump(0));
+    const jump = k => { if (!on()) return; if (k === 2) return grab(); c.later(() => { if (on()) muddle(q, k === 1); }, 110); M.leap({ x: mid + [1.6, 0][k] * u, y, h: hh }, .43, u * 2, () => { S.fx('thump'); jump(k + 1); }, k); };
+    const grab = () => { S.fx('zip', .3, 1.1); st.carry = { d: q.miss, who: M, t: 0 }; q.miss.el.style.zIndex = 9; c.later(() => { if (!on()) return; S.fx('monkey', .42, 1.1); S.fx('run'); M.dash(Object.assign({}, M.home), { x: -u * 4, y, h: hh }, .75, () => { if (!on()) return; M.el.hidden = true; st.carry = null; q.miss.el.style.transform = ''; ask(q); }); }, 330); };
   }
   /** Go runs after him: off on the left, a moment of noise, then the monkey flees across the screen and Go comes back with the card. */
   function chase(q) {
     q.phase = 'busy'; Sfx.unlock(); st.goBtn.classList.add('off'); st.pop.say(''); const { u, H, W } = st, M = st.monkey, G = st.go, y = H - u * .12, hh = u * 3.6, gh = u * 3, on = () => st && q === st.cur; st.trip = true; S.fx('zip');
-    G.leap({ x: st.bx - u * 1.2, y, h: gh }, .4, u * .9, () => { S.fx('run'); G.dash(Object.assign({}, G.home), { x: -u * 2.5, y, h: gh }, .75, () => {
-      if (!on()) return; S.fx('boing'); c.later(() => { if (on()) S.fx('monkey', .42, 1.25); }, 260);
+    G.leap({ x: st.bx - u * 1.2, y, h: gh }, .34, u * .9, () => { S.fx('run'); G.dash(Object.assign({}, G.home), { x: -u * 2.5, y, h: gh }, .5, () => {
+      if (!on()) return; S.fx('boing');
       c.later(() => {
-        if (!on()) return; M.el.hidden = false; S.fx('run', .3, 1.1); M.dash({ x: -u * 2.5, y, h: hh }, { x: W + u * 3, y, h: hh }, 1.35, () => { M.el.hidden = true; });
-        c.later(() => { if (!on()) return; const d = q.miss; d.el.style.visibility = ''; d.el.style.zIndex = 9; st.carry = { d, who: G, t: 9 }; G.dash({ x: -u * 3, y, h: gh }, { x: st.tx + st.tw / 2, y, h: gh }, .8, () => { if (on()) found(q); }); }, 420);
-      }, 620);
+        if (!on()) return; M.el.hidden = false; S.fx('run', .3, 1.1); M.dash({ x: -u * 2.5, y, h: hh }, { x: W + u * 3, y, h: hh }, 1.05, () => { M.el.hidden = true; });
+        c.later(() => { if (!on()) return; const d = q.miss; d.el.style.visibility = ''; d.el.style.zIndex = 9; st.carry = { d, who: G, t: 9 }; G.dash({ x: -u * 3, y, h: gh }, { x: st.tx + st.tw / 2, y, h: gh }, .6, () => { if (on()) found(q); }); }, 260);
+      }, 260);
     }); });
   }
   function found(q) { const r = q.miss.el.getBoundingClientRect(); st.carry = null; q.miss.el.style.visibility = 'hidden'; q.miss.el.style.transform = ''; S.fx('open'); show(q); const e = st.card, b = e.getBoundingClientRect(); if (e.animate) e.animate([{ transform: 'translate(' + px(r.left + r.width / 2 - b.left - b.width / 2) + ',' + px(r.top + r.height / 2 - b.top - b.height / 2) + ') scale(' + (r.width / b.width).toFixed(3) + ')', easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'scale(1.04) rotate(-1deg)', offset: .75 }, { transform: 'none' }], { duration: 460 }); }
