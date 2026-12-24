@@ -259,7 +259,7 @@
 
 /* blurry picture: Grandma (her pictures lie on top of each other), her glasses, and what she sees */
 .pdg-new.g-blurry .pg-btn{font-size:calc(var(--su)*1.15)}.pdg-new.g-blurry .pg-btn.d{justify-content:center;padding:0}.pdg-new.g-blurry .pg-btn.d img{left:calc(var(--su)*.2);bottom:96%;height:calc(var(--su)*1.55)}
-.pdg-new.g-blurry .pg-btn.n{font-size:calc(var(--su)*1.25)}.pdg-new.g-blurry .pg-btn.n.long{padding:0;font-size:calc(var(--su)*.62);white-space:nowrap}
+.pdg-new.g-blurry .pg-btn.n{font-size:calc(var(--su)*1.25)}.pdg-new.g-blurry .pg-btn.d:not([hidden]) img{left:auto;right:calc(var(--su)*-.15)}.pdg-new.g-blurry .pg-btn.pg-clear{flex-direction:column;gap:calc(var(--su)*.06);padding:0;font-size:calc(var(--su)*.78)}.pg-clear svg{width:calc(var(--su)*1.5);height:auto}
 .pg-bbox{--k:calc(1.3*var(--gk,1));--b:calc(var(--su)*.13);--r:calc(1.5*var(--gk,1));position:absolute;z-index:1;border:calc(var(--su)*.13) solid #000;border-radius:calc(var(--su)*.75) calc(var(--su)*.95) calc(var(--su)*.68) calc(var(--su)*1.02);background:#fff}
 .pg-bin{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--su)*.62) calc(var(--su)*.82) calc(var(--su)*.55) calc(var(--su)*.89);background:#fff}
 .pg-view{position:absolute;inset:0;transition:bottom .25s ease-out}.pg-bbox.lit .pg-view{bottom:calc(var(--su)*1.75)}
@@ -275,6 +275,32 @@
 @keyframes pgCloth{from{transform:translate(-22%,8%) rotate(-10deg)}to{transform:translate(30%,-10%) rotate(12deg)}}
 .pg-gbub{transform-origin:70% 100%}.pg-gbub svg{left:auto;right:22%;transform:scaleX(-1)}
 .pg-bans{grid-template-columns:1fr 1fr}.pg-bans .pg-an:last-child:nth-child(odd){grid-column:1/3}.pg-bans.one{grid-template-columns:1fr}.pg-bans.one .pg-an:last-child{grid-column:auto}
+
+/* speed race: the scene, the rides (js/pdg/speed-race.js), the big card of the answer */
+.pr-scene{position:absolute;z-index:0;pointer-events:none}.pr-scene>img,.pr-fan{position:absolute}.pr-bg{left:0;top:0;width:100%;height:100%}
+.pr-fan{transform:translateX(-50%)}.pr-fan img{display:block;height:100%;width:auto;transform-origin:50% 100%}
+.pr-mill{animation:prSpin 9s infinite linear}
+.pr-ride{position:absolute;left:0;top:0;z-index:2;visibility:hidden;will-change:transform;pointer-events:none}
+.pr-body{position:absolute;inset:0;transform-origin:50% 100%}.pr-body.sway{transform-origin:50% 40%}
+.pr-p,.pr-run2,.pr-card,.pr-dust,.pr-whoosh{position:absolute}.pr-p img,.pr-card>img,.pr-dust img{display:block;width:100%;height:auto}.pr-p.flip{transform:scaleX(-1)}
+.pr-run2 .pg-go{position:absolute;left:0;top:0}
+.pr-pic{position:absolute;inset:9%;display:flex}.pr-pic .pic{flex:1}
+.pr-whoosh,.pr-dust{visibility:hidden}.mv:not(.hold) .pr-whoosh,.mv:not(.hold) .pr-dust{visibility:visible}
+.mv .pr-whoosh{animation:prWhoosh .16s infinite alternate}@keyframes prWhoosh{from{transform:translateX(6%) scaleX(.86)}to{transform:translateX(-10%) scaleX(1.12)}}
+.mv .pr-dust{animation:prDust .42s calc(var(--n)*-.14s) infinite linear}@keyframes prDust{from{transform:scale(.3)}70%{opacity:1}to{transform:translate(-150%,-55%) scale(1.15) rotate(-40deg);opacity:0}}
+.mv .pr-roll{animation:prSpin .3s infinite linear}.mv.hold .pr-roll{animation-play-state:paused}@keyframes prSpin{to{transform:rotate(360deg)}}
+.mv .pr-bob{animation:prBob .17s infinite alternate ease-in-out}@keyframes prBob{from{transform:translateY(2.5%)}to{transform:translateY(-3.5%) rotate(2deg)}}
+.pr-smoke{transform-origin:50% 100%}.mv .pr-smoke{animation:prSmoke .45s infinite ease-out}@keyframes prSmoke{from{transform:scale(.2)}to{transform:translate(-110%,-120%) scale(1.15);opacity:.2}}
+.pr-leg,.pr-leg2{transform-origin:50% 8%}.mv .pr-leg{animation:prLeg .15s infinite alternate ease-in-out}.mv .pr-leg2{animation:prLeg .15s infinite alternate-reverse ease-in-out}@keyframes prLeg{from{transform:rotate(48deg)}to{transform:rotate(-48deg)}}.mv.hold .pr-leg,.mv.hold .pr-leg2{animation:none;transform:rotate(-24deg)}
+.mv .pr-prop{animation:prProp .1s infinite alternate linear}@keyframes prProp{from{transform:scaleY(1)}to{transform:scaleY(-.9)}}
+.pr-flapl,.pr-flapr{transform-origin:96% 55%}.mv .pr-flapl,.mv .pr-flapr{animation:prFlap .12s infinite alternate ease-in-out}@keyframes prFlap{from{transform:rotate(26deg)}to{transform:rotate(-34deg) scaleY(.8)}}
+.pr-wave{transform-origin:20% 10%}.mv .pr-wave{animation:prWave .3s infinite alternate ease-in-out}@keyframes prWave{from{transform:skewX(-4deg)}to{transform:skewX(6deg) scaleY(1.03)}}
+.mv .pr-run2 .pg-go img:nth-child(1){animation:prLb .13s infinite alternate ease-in-out}.mv .pr-run2 .pg-go img:nth-child(2){animation:prLf .13s infinite alternate ease-in-out}@keyframes prLb{to{transform:rotate(-58deg)}}@keyframes prLf{to{transform:rotate(46deg)}}
+.pr-big{z-index:5}.pr-big .pg-say{position:absolute;right:calc(var(--su)*.3);top:calc(var(--su)*.3);z-index:2;background:#fff}
+.pr-root .pg-btn{z-index:6}
+.pdg-new.g-speed .pg-btn.d{padding-left:calc(var(--su)*1.7);padding-right:calc(var(--su)*.3);justify-content:center;font-size:calc(var(--su)*1.12)}.pdg-new.g-speed .pg-btn.n{font-size:calc(var(--su)*1.15);flex-direction:column}
+.pg-btn small{display:none}.pg-btn.two small{display:block;font-size:calc(var(--su)*.42);font-weight:700}.pdg-new.g-speed .pg-btn.two{font-size:calc(var(--su)*.95)}
+.pr-who{z-index:6;grid-template-columns:1fr}.pr-ask{position:absolute;z-index:6;height:calc(var(--su)*1.1);display:grid;place-items:center;font:700 calc(var(--su)*.75)/1 var(--pdg-font);-webkit-text-stroke:calc(var(--su)*.16) #fff;paint-order:stroke fill}.pr-ask[hidden]{display:none}
 
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}

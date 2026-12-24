@@ -23,6 +23,8 @@ const PdgSounds = (() => {
     burp: ['burp-1', .4], fall: ['fall-1', .28], tickle: ['tickle-1', .36, 1, .05], tongue: ['tongue-1', .4], ribbit: ['ribbit-1', .34, 1, .06], ufo: ['ufo-1', .26], ghost: ['ghost-1', .32, 1, .04],
     // Blurry picture: Grandma wipes her glasses, can't find them, and sees everything at last
     wipe: ['wipe-1', .34, 1, .06], hmm: ['hmm-1', .34, 1, .05], oooh: ['oooh-1', .4, 1, .03],
+    // Speed race: what the rides sound like, and how they brake
+    tractor: ['tractor-1', .34, 1, .05], pig: ['pig-1', .36, 1, .06], plane: ['plane-1', .3, 1, .05], flap: ['flap-1', .34, 1, .05], broom: ['broom-1', .32, 1, .05], skid: ['skid-1', .26, 1, .06],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)
@@ -49,7 +51,7 @@ const PdgSounds = (() => {
    Speed race (a tune for each theme), Claw machine and Pass the parcel used to play tunes made by code. These are recorded
    (ElevenLabs): sounds/pdg/music/music-<name>.mp3. LOOP = where the tune goes round, in seconds; VOL = how loud. */
 const PdgMusic = (() => {
-  const LOOP = { claw: [8.661, 41.21304], farm: [10.7044, 34.71136], ocean: [7.46519, 33.95098], party: [10.0078, 39.1315], space: [4.0171, 32.45934], winter: [3.0302, 30.45467], xmas: [8.41721, 34.03492] };
+  const LOOP = { claw: [8.661, 41.21304], farm: [10.7044, 34.71136], halloween: [3.855, 31.28357], ocean: [7.46519, 33.95098], party: [10.0078, 39.1315], space: [4.0171, 32.45934], winter: [3.0302, 30.45467], xmas: [8.41721, 34.03492] };
   const VOL = { claw: .4, party: .42 }, MIX = { full: 1, soft: .5, low: .3 };
   let bufs = {}, cur = null, want = '', mode = 'full';
   const load = k => bufs[k] || (bufs[k] = fetch('sounds/pdg/music/music-' + k + '.mp3').then(r => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
@@ -82,6 +84,7 @@ const PdgMusic = (() => {
   PartyMusic.start = () => PdgMusic.start('party'); PartyMusic.stop = () => PdgMusic.stop(.06);
   { const g = Games.get('bday'), init = g.init; g.init = function (ctx) { if (ctx.g.mode !== 'table') PdgMusic.ready('party'); return init.call(this, ctx); }; }
   // Speed race: one tune for each theme. Treasure hunt's Christmas ending uses the Christmas one.
+  SR_MUSIC.halloween = 'halloween';   // only on this page: the normal page has no Halloween theme
   XmasMusic.start = tunes => { XmasMusic.on = true; PdgMusic.start(Object.keys(SR_MUSIC).find(k => SR_MUSIC[k] === tunes) || 'xmas'); };
   XmasMusic.stop = () => { if (XmasMusic.on) { XmasMusic.on = false; PdgMusic.stop(.5); } };
   XmasMusic.jingle = () => fx('sleigh');

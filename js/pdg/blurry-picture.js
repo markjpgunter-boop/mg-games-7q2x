@@ -1,10 +1,11 @@
 'use strict';
 /* ===================== BLURRY PICTURE, new look (24 Dec 2026; Mark's idea: a grandma with very thick glasses) =====================
-   The big picture is what Grandma sees, and she can't see much. Go! = she does something with her glasses (about a second, a different
+   Buttons (Mark, 24 Dec, evening: he expects green to give the answer): Answer = big and green, Clearer = smaller and yellow, with glasses on it.
+   The big picture is what Grandma sees, and she can't see much. Clearer = she does something with her glasses (about a second, a different
    thing each time: MOVES) and the picture gets one step clearer. Now and then a joke first (JOKES: the wrong glasses, or they are on top of
-   her head) that makes it worse for a moment. The class shouts the word. Ding! = Go runs in with the right glasses, she puts them on, the
-   picture is sharp and the word is under it. After the last step Go! turns into "Show it": the same without a new friend (nobody knew it).
-   Nothing happens by itself: "Gets clearer" starts on "When I press Go!" (Mark's rule for every game).
+   her head) that makes it worse for a moment. The class shouts the word. Answer = Go runs in with the right glasses, she puts them on, the
+   picture is sharp and the word is under it. After the last step the Clearer button is gone: it can't get any clearer.
+   Nothing happens by itself: "Gets clearer" starts on "When I press Clearer" (Mark's rule for every game).
    Same id, options, blur steps and points as js/games/blurry-picture.js, which the normal page still uses.
    Pictures: pics/pdg/gran.webp, gran-push, gran-look, gran-yes, all on the same canvas (659 x 800), so only the eyes move: POSE. The glasses are drawn here. */
 PdgShow.remake('blurry', old => {
@@ -51,10 +52,10 @@ PdgShow.remake('blurry', old => {
 
   /* ---------- where everything stands ---------- */
   function layout() {
-    const { W, H, su: u } = c.size(), n = st.opts ? st.opts.list.length : st.award ? T.n + 1 : 0, top = u * .4 + (T ? u * 1.3 : 0), fs = Math.min(H - top - u * .45, W - u * 7.75), spare = Math.max(0, W - fs - u * 10.6), x = u * .5 + spare * .3, y = top + (H - top - u * .4 - fs) / 2, x0 = x + fs + u * .6, cw = W - u * .45 - spare * .15 - x0, xr = x0 + cw, bh = u * 1.9, by = H - u * .42 - bh, gow = Math.min(cw * .43, u * 3.3), dw = Math.min(cw - gow - u * .32, u * 4.5);
+    const { W, H, su: u } = c.size(), n = st.opts ? st.opts.list.length : st.award ? T.n + 1 : 0, top = u * .4 + (T ? u * 1.3 : 0), fs = Math.min(H - top - u * .45, W - u * 7.75), spare = Math.max(0, W - fs - u * 10.6), x = u * .5 + spare * .3, y = top + (H - top - u * .4 - fs) / 2, x0 = x + fs + u * .6, cw = W - u * .45 - spare * .15 - x0, xr = x0 + cw, bh = u * 1.9, by = H - u * .42 - bh, dw = Math.min(cw * .54, u * 5), gow = Math.min(cw - dw - u * .32, u * 3.7);
     Object.assign(st, { u, W, H, fs, x0, by, bh }); if (T) { Object.assign(T.el.style, { left: px(u * .5), top: px(u * .3), width: px(W - u), height: px(u * 1.2) }); T.fit(); }
     Object.assign(st.box.style, { left: px(x), top: px(y), width: px(fs), height: px(fs) }); st.box.style.setProperty('--c', st.col); fitWord(); blur(0);
-    const at = (e, col, l, w) => { e.style.cssText = '--c:' + col + ';left:' + px(l) + ';top:' + px(by) + ';width:' + px(w) + ';height:' + px(bh); }; at(st.goBtn, '#5BC763', xr - gow, gow); at(st.dingBtn, '#FFD430', xr - gow - u * .32 - dw, dw); const nw = Math.min(cw, u * 5); at(st.nextBtn, '#5BC763', xr - nw, nw);
+    const at = (e, col, l, w) => { e.style.cssText = '--c:' + col + ';left:' + px(l) + ';top:' + px(by) + ';width:' + px(w) + ';height:' + px(bh); }; at(st.dingBtn, '#5BC763', xr - dw, dw); at(st.goBtn, '#FFD430', n ? xr - gow : xr - dw - u * .32 - gow, gow); st.dingBtn.style.fontSize = px(Math.min(u * 1.15, (dw - u * .4) / 3.9)); st.goBtn.style.fontSize = px(Math.min(u * .78, (gow - u * .4) / 4.1)); const nw = Math.min(cw, u * 5); at(st.nextBtn, '#5BC763', xr - nw, nw);
     const tower = st.opts && cw > u * 7.4, rows = tower ? n : Math.ceil(n / 2), ah = rows * u * 1.15 + (rows - 1) * u * .22, ay = st.award || tower ? H - u * .42 - ah : by - u * .35 - ah, aw = tower ? cw * .5 : cw;   // on a wide screen the answers stand on top of each other, beside her
     st.ans.classList.toggle('one', !!tower); Object.assign(st.ans.style, { left: px(x0), top: px(ay), width: px(aw), height: px(ah) }); [...st.ans.children].forEach(fitAns);
     const foot = (n && !tower ? ay : by) - u * .1, beside = cw > u * 7.4 || !!n, bubH = u * 1.2, gh = Math.min(foot - top - (beside ? 0 : bubH + u * .32), cw * (tower ? .5 : beside ? .62 : .94) / CW * CH, u * 7.6), gw = gh * CW / CH, gx = beside ? xr - gw : x0 + (cw - gw) * .75; st.gh = gh;
@@ -72,7 +73,7 @@ PdgShow.remake('blurry', old => {
     st.pic.style.filter = b ? 'blur(' + b.toFixed(1) + 'px)' + (dark ? ' brightness(.35)' : '') : 'none'; st.pic.style.transform = b ? 'scale(1.06)' : 'none';
   }
   const last = () => st.step >= STEPS.length - 1;
-  function buttons() { const off = st.busy || !st.it; st.goBtn.classList.toggle('off', off); st.goBtn.classList.toggle('long', last()); st.goBtn.querySelector('span').textContent = last() ? 'Show it' : 'Go!'; st.dingBtn.classList.toggle('off', off); st.ans.classList.toggle('wait', off && !st.award); }
+  function buttons() { const off = st.busy || !st.it; st.goBtn.classList.toggle('off', off); if (last()) st.goBtn.hidden = true; st.dingBtn.classList.toggle('off', off); st.ans.classList.toggle('wait', off && !st.award); }
 
   /* ---------- a round ---------- */
   function next() {
@@ -87,7 +88,7 @@ PdgShow.remake('blurry', old => {
   }
   const answerBtn = (label, i, fn, col) => { const b = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 2 % 8 + 1), onclick: () => fn(b) }, h('span', null, label)); b.style.setProperty('--n', i); if (col) b.style.setProperty('--c', col); return b; };
 
-  /* ---------- Go!: she does something with her glasses ---------- */
+  /* ---------- Clearer: she does something with her glasses ---------- */
   /** The picture gets one step clearer, and so do her glasses (fewer rings, bigger eyes). */
   function better() { if (st.lit) return; st.step++; blur(420); st.old.draw(st.step); S.note(st.step - 1); }
   const slip = [[0, 0, 0], [-.012, .055, -9]];
@@ -124,7 +125,7 @@ PdgShow.remake('blurry', old => {
 
   /* ---------- the answer: Go brings the right glasses ---------- */
   function choose(o, b) { if (st.busy || st.lit) return; Sfx.unlock(); if (o !== st.it) { st.miss = true; b.disabled = true; b.classList.add('bad'); c.sfx('wrong'); return; } b.classList.add('good'); reveal(!st.miss); }
-  /** ok = somebody knew it: Ding rings and a new friend joins the line. */
+  /** ok = a right answer: Ding rings and a new friend joins the line. */
   function reveal(ok) {
     if (!st || st.busy || st.lit) return; Sfx.unlock(); const { u, H } = st, my = ++st.token, on = () => st && st.token === my, G = st.go, it = st.it, w = c.word(it); st.busy = true; buttons(); say(''); st.i++; if (st.i >= c.items.length && !T) c.stopClock();
     if (ok) { S.bell(.2); if (!st.dingBtn.hidden) st.dingBtn.classList.add('ring'); S.friend(st.dingBtn.hidden ? st.gran : st.dingBtn.querySelector('img')); } c.record(it, st.opts ? !st.miss && ok : ok, ok && st.step <= 1 ? 'very blurry' : '');
@@ -152,8 +153,8 @@ PdgShow.remake('blurry', old => {
   function onward() { if (!st || st.busy || !st.lit) return; st.busy = true; const { u, W } = st, G = st.go; st.nextBtn.hidden = true; st.run = true; S.fx('zip', .2); G.dash(Object.assign({}, G.home), { x: W + u * 3, y: G.home.y, h: G.home.h }, .3, () => { if (!st) return; st.run = false; G.el.hidden = true; next(); }); }
 
   return {
-    blurb: 'Grandma has very thick glasses, but she can’t see the picture. Go! = it gets a bit clearer. Shout the word when you know it, and Go brings her the right glasses!',
-    options: old.options.map(o => o.key === 'clear' ? Object.assign({}, o, { choices: [['off', 'When I press Go!'], ['slow', 'By itself, slowly'], ['normal', 'By itself, faster']], def: 'off' }) : o),
+    blurb: 'Grandma has very thick glasses, but she can’t see the picture. Clearer = she sees a bit more. Shout the word when you know it! Answer = Go brings her the right glasses.',
+    options: old.options.map(o => o.key === 'clear' ? Object.assign({}, o, { choices: [['off', 'When I press Clearer'], ['slow', 'By itself, slowly'], ['normal', 'By itself, faster']], def: 'off' }) : o),
     init(ctx) {
       c = ctx; T = c.g.teams === 'on' ? S.teams(c.teams(0)) : null; st = { i: 0, step: 0, token: 0, lit: false, busy: true, bag: [], col: S.COLS[1], go: S.go(), opts: null, award: false, carry: false, run: false, gh: 100, u: c.size().su };
       st.view = h('div', { class: 'pg-view' }); st.word = h('div', { class: 'pg-bword' }, h('span')); st.ear = c.canSpeak ? S.speaker(() => { if (st.lit) c.say(st.it); }) : null; st.box = h('div', { class: 'pg-bbox pdg-w pdg-w4' }, h('div', { class: 'pg-bin' }, st.view, st.word), st.ear);
@@ -161,7 +162,7 @@ PdgShow.remake('blurry', old => {
       st.cloth = h('div', { class: 'pg-cloth', hidden: true }); st.cloth.innerHTML = '<svg viewBox="0 0 120 110"><path d="M14 18Q58 4 104 16Q96 52 108 88Q62 104 18 94Q26 54 14 18Z" fill="#FFD430" transform="translate(5 4)"/><path d="M14 18Q58 4 104 16Q96 52 108 88Q62 104 18 94Q26 54 14 18ZM40 40L56 34M66 70L84 64" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       st.gran = h('div', { class: 'pg-gran' }, st.pics, st.old.el, st.odd.el, st.right.el, st.nose, st.hand, st.cloth);
       st.bub = h('div', { class: 'pg-bub pg-gbub', hidden: true, 'aria-live': 'polite' }, h('span')); st.bub.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>');
-      st.goBtn = S.button('Go!', '#5BC763', 1, () => last() ? reveal(false) : clearer()); st.goBtn.classList.add('n'); st.dingBtn = S.button('Ding!', '#FFD430', 5, () => reveal(true), 'ding'); st.nextBtn = S.button('Next', '#5BC763', 3, onward); st.nextBtn.hidden = true;
+      st.goBtn = S.button('Clearer', '#FFD430', 5, () => clearer()); st.goBtn.classList.add('n', 'pg-clear'); st.goBtn.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 150 66"><g fill="#fff" stroke="#000" stroke-width="11" stroke-linecap="round"><circle cx="42" cy="34" r="25"/><circle cx="108" cy="34" r="25"/><path d="M68 30q7-7 14 0M17 28L5 20M133 28l12-8" fill="none"/></g></svg>'); st.dingBtn = S.button('Answer', '#5BC763', 1, () => reveal(true), 'ding'); st.nextBtn = S.button('Next', '#5BC763', 3, onward); st.nextBtn.hidden = true;
       st.ans = h('div', { class: 'pg-ans pg-bans', hidden: true }); st.go.el.hidden = true;
       c.stage.append(st.root = h('div', { class: 'pg-root' }, T && T.el, st.box, st.gran, st.bub, st.ans, st.goBtn, st.dingBtn, st.nextBtn, st.go.el)); pose('still'); c.onResize(layout); layout();
     },
