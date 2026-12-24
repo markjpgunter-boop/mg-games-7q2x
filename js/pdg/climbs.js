@@ -19,6 +19,8 @@ const PdgClimbs = (() => {
     R.at = (e, wide, x, y) => { e.style.width = px(wide * R.u); e.style.left = px(x - wide * R.u / 2); e.style.top = px(y); };
     R.look = (want, dt, rate) => { R.cam = dt ? R.cam + (want - R.cam) * (1 - Math.exp(-dt * rate)) : want; world.style.transform = 'translate3d(0,' + px(R.cam) + ',0)'; const t = R.u * R.tile; far.style.transform = 'translate3d(0,' + px((((R.cam * slow) % t) + t) % t - t) + ',0)'; R.near.forEach(x => { const on = x.y + R.cam > -R.u * 3.4 && x.y + R.cam < R.H + R.u * 3.4; if (on !== x.on) { x.on = on; x.el.style.visibility = on ? '' : 'hidden'; } }); };   // what can't be seen isn't drawn
     R.puff = (x, y, k, dx) => { const e = race('dust'); e.className = 'pf-dust'; e.style.cssText = 'left:' + px(x) + ';top:' + px(y) + ';width:' + px(R.u * k); world.append(e); if (e.animate) e.animate([{ transform: 'translate(-50%,-60%) scale(.3)' }, { transform: 'translate(calc(-50% + ' + px(dx * R.u) + '),-90%) scale(1)', offset: .6 }, { transform: 'translate(calc(-50% + ' + px(dx * R.u * 1.3) + '),-110%) scale(.05)' }], { duration: 460, easing: 'ease-out' }); setTimeout(() => e.remove(), 460); };
+    /** Things fall from the sky: names = pictures of climb/, k = how big. */
+    R.rain = (names, many, k) => { for (let i = 0; i < many; i++) { const e = names[i % names.length](), x = R.W * (.04 + .92 * ((i * 7 % many) / Math.max(1, many - 1))), a = i * 97 % 360; e.style.cssText = 'left:' + px(x - R.u * .3) + ';top:' + px(-R.u * .9) + ';width:' + px(R.u * k * (.85 + i % 3 * .15)); top.append(e); if (e.animate) e.animate([{ transform: 'translateY(0) rotate(' + a + 'deg)', easing: 'cubic-bezier(.4,0,.9,.6)' }, { transform: 'translateY(' + px(R.H + R.u * 2) + ') rotate(' + (a + (i % 2 ? 420 : -420)) + 'deg)' }], { duration: 1050, delay: i * 95, fill: 'both' }); } };
     return R;
   }
   /** Somebody at a stop: hi() = he sees them coming. */
@@ -60,7 +62,7 @@ const PdgClimbs = (() => {
     function wind() { mode = 'wind'; t2 = 0; from = phi; dir = Math.sign(ax(k + 1) - ax(k)) || 1; fast = want - k > 1 ? 1.5 : 1; guests(); }
     function back(i) { want = i; const far = Math.abs(k - i); k = i; mode = 'fly'; t2 = 0; from = Object.assign({ a: phi }, hand); dir = Math.sign(ax(i) - hand.x) || 1; amp2 = dir * 14; to = Object.assign({ a: inside(i, amp2) }, hang(i, inside(i, amp2))); dur = Math.min(1.2, .36 + far * .05); spin = far > 1 ? -720 : 0; half = 0; fast = 1; look = eye(i); shown = false; R.top.replaceChildren(); guests(); stops.forEach((q, j) => turn(j, 0)); turn(n, 0); }
     function rain() {
-      shown = true; fx('monkey', .36); const { u, W, H } = R; for (let i = 0; i < 16; i++) { const e = svg('banana'), x = W * (.04 + .92 * ((i * 7 % 16) / 15)), r = (i * 97 % 360); e.style.cssText = 'left:' + px(x - u * .3) + ';top:' + px(-u * .6) + ';width:' + px(u * (.5 + i % 3 * .1)); R.top.append(e); if (e.animate) e.animate([{ transform: 'translateY(0) rotate(' + r + 'deg)', easing: 'cubic-bezier(.4,0,.9,.6)' }, { transform: 'translateY(' + px(H + u * 1.4) + ') rotate(' + (r + (i % 2 ? 420 : -420)) + 'deg)' }], { duration: 1050, delay: i * 95, fill: 'both' }); }
+      shown = true; fx('monkey', .36); R.rain([() => svg('banana')], 16, .6);
     }
     function frame(dt) {
       t += dt; t2 += dt * fast; const { u } = R;
@@ -132,5 +134,5 @@ const PdgClimbs = (() => {
     function frame(dt) { A.frame(dt); R.look(eye(busy ? Math.min(n, k + (want > k ? 1 : 0)) : k) - (k >= n && want >= n ? y(n) : A.pos.y), dt, fall ? 60 : 5.5); }
     return { el: R.el, layout, begin, go, back, frame };
   }
-  return { monkey, tower };
+  return { monkey, tower, room, svg, race, guest, STEP, soft, mix, px };   // the last eight are for climbs-more.js
 })();

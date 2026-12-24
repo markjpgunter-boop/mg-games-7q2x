@@ -318,12 +318,18 @@ const PDG = (() => {
     const o = ['rounds', 'turns', 'drops', 'qs', 'len', 'length', 'goal', 'layers', 'need'].map(k => (g.options || []).find(o => o.key === k && (!o.show || o.show(go)))).find(Boolean);
     return o ? { label: /^length|^race$/i.test(o.label) ? 'How long?' : o.label, choices: o.choices, value: go[o.key], set: v => setOpt(g, o.key, v) } : null;
   }
+  /** The game's themes, maps or characters as small pictures: {label, list: [{v, name, pic, on}], big = the picture for the card}, or null. */
+  function themes(g, go) {
+    const Z = PDG_THEMES[g.id], o = Z && (g.options || []).find(o => o.key === Z.key && (!o.show || o.show(go))); if (!o) return null;
+    const now = String(go[o.key]), real = v => v === 'auto' && Z.today ? String(Z.today()) : v, has = v => !['mix', 'auto', 'off'].includes(v);
+    return { label: Z.label, big: has(real(now)) && !['missing', 'gameshow'].includes(g.id) ? 'themes/' + g.id + '-' + real(now) : '', set: v => setOpt(g, o.key, v), list: o.choices.map(([v, l]) => ({ v, name: Z.short[v] || l, on: String(v) === now, pic: has(real(String(v))) ? 'themes/' + g.id + '-' + real(String(v)) + '-s' : '', sign: v === 'off' ? '–' : '?' })) };
+  }
   function startScreen() {
-    const g = Games.get(S.game), set = deck(), opts = gopt(g), no = why(g, set), [col, friend] = look(g.id), P = who(g, opts), T = long(g, opts), [x] = PDG_PEEK[friend] || [55];
+    const g = Games.get(S.game), set = deck(), opts = gopt(g), no = why(g, set), [col, friend] = look(g.id), P = who(g, opts), T = long(g, opts), Z = themes(g, opts), [x] = PDG_PEEK[friend] || [55];
     const choice = (label, on, i, onclick, cls) => h('button', { type: 'button', class: 'pdg-choice pdg-b pdg-wv' + (on ? ' pdg-w' : '') + (cls || ''), 'aria-pressed': on ? 'true' : 'false', style: 'border-radius:' + R[(i + 3) % 6] + ';--c:' + GREEN, onclick: () => { onclick(); draw(); } }, label);
     return h('div', { class: 'pdg-page' }, head('start'),
-      h('div', { class: 'pdg-start' },
-        h('div', { class: 'pdg-show' }, peek(friend, x, 84, 160), h('div', { class: 'pdg-show-f pdg-w pdg-w8', style: '--c:' + (no ? 'transparent' : col) }, h('div', { class: 'pdg-show-p' }, gamePic(g.id)),
+      h('div', { class: 'pdg-start' + (Z ? ' z' : '') },
+        h('div', { class: 'pdg-show' }, peek(friend, x, 84, 160), h('div', { class: 'pdg-show-f pdg-w pdg-w8', style: '--c:' + (no ? 'transparent' : col) }, h('div', { class: 'pdg-show-p' }, Z && Z.big ? img(Z.big) : gamePic(g.id)),
           h('div', { class: 'pdg-show-t' }, h('h1', null, g.name), h('p', null, PDG_TEXT[g.id] || g.blurb)))),
         h('section', { class: 'pdg-choices', 'aria-label': 'Choices' },
           P && !(P.always && P.nums.length < 2) && h('div', null, h('h2', null, P.always ? 'How many teams?' : 'Who is playing?'),
@@ -333,7 +339,8 @@ const PDG = (() => {
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
             !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
-          h('div', { class: 'pdg-gap' }),
+          Z ? h('div', { class: 'pdg-themes' }, h('h2', null, Z.label), h('div', { class: 'pdg-tiles', style: '--cols:' + (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T) ? 5 : 4) + ';--rows:' + Math.ceil(Z.list.length / (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T) ? 5 : 4)) },
+            Z.list.map((q, i) => h('button', { type: 'button', class: 'pdg-tile pdg-b pdg-wv' + (q.on ? ' pdg-w' : ''), 'aria-pressed': q.on ? 'true' : 'false', style: '--c:' + GREEN + ';border-radius:' + R[(i + 2) % 6], onclick: () => { Z.set(q.v); draw(); } }, h('span', { class: 'pdg-tile-p' }, q.pic ? img(q.pic) : h('b', null, q.sign)), h('span', { class: 'pdg-tile-n' }, q.name))))) : h('div', { class: 'pdg-gap' }),
           no || !set ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || 'Pop needs some words'), h('span', null, set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
             : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: () => { PdgShow.voice('go'); play(); } }, img('go'), 'Go!'))));
   }

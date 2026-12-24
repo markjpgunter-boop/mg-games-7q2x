@@ -5,7 +5,7 @@
      Pop (left) has all the cards in his tummy and spits them out, one at a time.
      Swipe left, or Again = the card goes back into Pop's mouth and comes back at the end. He gets a little fatter for every card he keeps.
      Swipe up or down, or Got it! = the class knows it: a new friend joins the line, and the climber in the tall window (right) goes up, with a
-       higher note each time. CLIMBS = Go in the bell tower, the monkey in the jungle, Go in the rocket (a surprise each time).
+       higher note each time. CLIMBS = eight of them (a surprise each time; the four for a season only in that season).
      Swipe right, or Undo = one step back. Tap the card = hide or show the word (Word only: the picture). Pop's speech bubble = Listen.
    No cards left: all the words together in one picture, to say them once more. Again = Pop eats them all and starts again, Finish = the class photo.
    Same id, options (Show, Order) and swipes as js/games/presentation-magic.js, which the normal page still uses (Magic cards too). */
@@ -14,10 +14,17 @@ PdgShow.remake('present', old => {
   const COLS = S.COLS;
 
   /* ---------- the climb: a tall window on the right ---------- */
+  /* when = the months in which "Surprise" may choose it (a Halloween witch in April would be odd); you can always choose it yourself. */
+  const day = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };   // 25 December = 1225
   const CLIMBS = {
-    ladder: { name: 'Go in the bell tower', make: () => PdgClimbs.tower(S.fx) },   // js/pdg/climbs.js
-    tree: { name: 'The monkey in the jungle', make: () => PdgClimbs.monkey(S.fx) },
-    space: { name: 'Go in the rocket', make: () => PdgFlight(S.fx) }   // js/pdg/flight.js
+    space: { name: 'Go in the rocket', make: () => PdgFlight(S.fx) },   // js/pdg/flight.js
+    tree: { name: 'The monkey in the jungle', make: () => PdgClimbs.monkey(S.fx) },   // js/pdg/climbs.js
+    ladder: { name: 'Go in the bell tower', make: () => PdgClimbs.tower(S.fx) },
+    sea: { name: 'The octopus in the sea', make: () => PdgClimbs.octopus(S.fx) },   // js/pdg/climbs-more.js
+    summer: { name: 'Summer: ice cream', make: () => PdgClimbs.ice(S.fx), when: d => d >= 601 && d <= 930 },
+    halloween: { name: 'Halloween: the witch', make: () => PdgClimbs.witch(S.fx), when: d => d >= 1001 && d <= 1031 },
+    xmas: { name: 'Christmas: Santa', make: () => PdgClimbs.santa(S.fx), when: d => d >= 1125 && d <= 1225 },
+    newyear: { name: 'New Year: the sheep', make: () => PdgClimbs.sheep(S.fx), when: d => d >= 1226 || d <= 115 }
   };
   /** One word more (up) or less. Halfway something special happens. */
   function climb(up) { if (!st.fly) return; const k = st.known.length; if (up) st.fly.go(k, st.total >= 6 && k === Math.ceil(st.total / 2)); else st.fly.back(k); }
@@ -130,7 +137,7 @@ PdgShow.remake('present', old => {
     blurb: 'Big flashcards for teaching new words. Swipe up or down: they know it! Swipe left: Pop eats the card and it comes back later. Swipe right: undo. Tap the card to hide or show the word.',
     options: old.options.filter(o => o.key !== 'bar').concat([{ key: 'climb', label: 'Who climbs up?', choices: [['mix', 'Surprise'], ...Object.keys(CLIMBS).map(k => [k, CLIMBS[k].name]), ['off', 'Nobody']], def: 'mix', more: true }]),
     init(ctx) {
-      c = ctx; const g = c.g.climb, keys = Object.keys(CLIMBS), k = g === 'off' ? null : CLIMBS[g] ? g : (PdgShow.lastClimb = shuffle(keys.filter(x => x !== PdgShow.lastClimb))[0]);
+      c = ctx; const g = c.g.climb, keys = Object.keys(CLIMBS).filter(x => !CLIMBS[x].when || CLIMBS[x].when(day())), k = g === 'off' ? null : CLIMBS[g] ? g : (PdgShow.lastClimb = shuffle(keys.filter(x => x !== PdgShow.lastClimb))[0]);
       st = { pop: S.host(), token: 0, busy: true, fat: 1, deck: [], known: [], hist: [], u: c.size().su };
       st.againBtn = S.button('Again', '#FFD430', 5, () => again()); st.gotBtn = S.button('Got it!', '#5BC763', 1, () => got()); [st.againBtn, st.gotBtn].forEach(b => b.classList.add('n', 'pf-b')); st.undoBtn = S.small('Undo', undo, 'pf-undo off');
       st.ear = h('button', { type: 'button', class: 'pg-ear pf-ear', 'aria-label': 'Listen', onclick: () => { const e = !st.fin && st.deck[0]; if (e) { st.pop.gulp(); c.say(e.it); } } }, h('img', { src: GAME_ART.sound, alt: '' })); st.ear.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'); st.ear.hidden = !c.canSpeak;

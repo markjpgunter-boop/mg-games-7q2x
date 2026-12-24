@@ -116,6 +116,17 @@ const PDG_TEXT = {
   secret: "Two children are behind the curtain. Look at the shadow! “What are you doing?”",
   xmasparty: "Mr Frost hates Christmas! Hit him with Christmas things to warm his icy heart."
 };
+/* Games with more than one theme, map or character: the start screen shows them next to the card, with pictures (Mark, 25 Dec).
+   key = the game's option, label = the question. short = names that fit under a small picture. today() = what "By date" means today.
+   Pictures: pics/pdg/themes/<game>-<value>.webp and …-s.webp, taken by tools/shoot_themes.py. A new game with themes: add it here, then run that. */
+const PDG_THEMES = {
+  present: { key: 'climb', label: 'Who climbs up?', short: { mix: 'Surprise', space: 'Rocket', tree: 'Jungle', ladder: 'Bell tower', sea: 'Sea', summer: 'Summer', halloween: 'Halloween', xmas: 'Christmas', newyear: 'New Year', off: 'Nobody' } },
+  speed: { key: 'look', label: 'Theme', short: { ocean: 'Ocean' }, today: () => PdgRace.byDate() },
+  treasure: { key: 'map', label: 'Map', short: { island: 'Pirate island', snow: 'Snowy village', shrine: 'New Year hill' } },
+  boss: { key: 'boss', label: 'Boss', short: { island: 'Grumble', snow: 'Mr Frost', shrine: 'Mr Wobble' } },
+  gameshow: { key: 'host', label: 'Host', short: { sports: 'Sports', off: 'No host' }, today: () => hostByDate() },
+  missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
+};
 /* Favourites until there is a history (then the most-played games win). */
 const PDG_FAV = ['treasure', 'hide', 'boss', 'imagequiz', 'croc', 'balloon'];
 /* The six on the home page. */

@@ -1,0 +1,55 @@
+"""Takes the pictures of the themes on the Pop Ding Go start screen: pics/pdg/themes/<game>-<theme>.webp (the big card, 600 x 375) and
+<game>-<theme>-s.webp (the small button next to it, 264 x 198). They are real photos of the games, so take new ones when a theme changes.
+
+  python3 tools/shoot_themes.py                      everything
+  python3 tools/shoot_themes.py present speed-farm   one game, or one theme
+Needs Playwright (python3 -m pip install playwright). Then: python3 tools/build_new.py --bump. The games and their themes: PDG_THEMES in js/pdg/data.js.
+"""
+import functools, http.server, io, sys, threading
+from pathlib import Path
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / 'pics/pdg/themes'; PORT = 8766; SET = 'U1 · Zoo animals'
+STEPS = {'space': 4, 'summer': 4}   # Presentation: how many words are done in the photo (the others: 2)
+# What's missing?: [colour behind him, his picture, how high]
+WHO = {'monkey': ('#FFD430', 'monkey.webp', 88), 'wind': ('#6BA2FF', 'puff-blow.webp', 78), 'hungry': ('#A9E3AC', 'cast/teeth.webp', 88), 'juggler': ('#FFD430', 'cast/arms.webp', 88), 'trap': ('#FF74B4', '', 0), 'frog': ('#FFD7A6', 'frog.webp', 82), 'ufo': ('#2D78F6', 'ufo.webp', 78), 'ghost': ('#FF9130', 'ghost.webp', 88)}
+TRAP = '<svg viewBox="0 0 264 198" style="position:absolute;inset:0"><path d="M30 118Q132 74 236 120Q214 176 132 178Q46 172 30 118Z" stroke="#000" stroke-width="9"/><g fill="#fff"><circle cx="104" cy="128" r="19"/><circle cx="156" cy="126" r="19"/></g><circle cx="108" cy="124" r="8"/><circle cx="160" cy="122" r="8"/></svg>'
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+
+def main(want):
+    OUT.mkdir(parents=True, exist_ok=True); srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Quiet, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_context(viewport={'width': 1200, 'height': 826}, device_scale_factor=2).new_page(); pg.goto(f'http://127.0.0.1:{PORT}/new.html'); pg.wait_for_function("typeof APP!=='undefined' && APP.sets && APP.sets.length>20", timeout=60000); pg.wait_for_timeout(3000)
+        shot = lambda: Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
+        def save(im, name, box, size): im.crop([round(v * 2) for v in box]).resize(size, Image.LANCZOS).save(OUT / (name + '.webp'), quality=82, method=6)
+        for g, key in pg.evaluate('Object.entries(PDG_THEMES).map(([g, t]) => [g, t.key])'):
+            for v in pg.evaluate('([g, k]) => Games.get(g).options.find(o => o.key === k).choices.map(c => String(c[0]))', [g, key]):
+                name = f'{g}-{v}'
+                if v in ('auto', 'mix', 'off') or (want and g not in want and name not in want): continue
+                if g == 'missing':
+                    col, pic, high = WHO[v]; pg.set_viewport_size({'width': 264, 'height': 198}); q = b.new_page(viewport={'width': 264, 'height': 198}, device_scale_factor=2); q.goto(f'http://127.0.0.1:{PORT}/CODEMAP.md'); q.set_content(f'<body style="margin:0;background:{col}">' + (f'<img src="/pics/pdg/{pic}" style="position:absolute;left:0;right:0;bottom:4%;margin:auto;height:{high}%;max-width:94%;object-fit:contain">' if pic else TRAP)); q.wait_for_timeout(300)
+                    Image.open(io.BytesIO(q.screenshot())).convert('RGB').resize((264, 198), Image.LANCZOS).save(OUT / (name + '-s.webp'), quality=84, method=6); q.close(); pg.set_viewport_size({'width': 1200, 'height': 826}); print(name); continue
+                pg.evaluate("([g, k, v, s]) => { O.game[g] = { [k]: v, story: 'off', music: 'off', teams: 'off', start: 800 }; Runner.start(g, APP.sets.find(x => x.title === s)); }", [g, key, v, SET])
+                if g == 'present':
+                    pg.wait_for_timeout(1000)
+                    for _ in range(STEPS.get(v, 2)): pg.evaluate("[...document.querySelectorAll('.pg-btn')].find(b => b.textContent === 'Got it!').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))"); pg.wait_for_timeout(1900)
+                    r = pg.evaluate("(() => { const r = document.querySelector('.pf-win').getBoundingClientRect(); return [r.left + 9, r.top, r.width - 18, r.height]; })()"); hh = r[2] * .75; c = pg.evaluate("(() => { const r = document.querySelector('.pf-win :is(.pw-me,.ps-me,.pi-me,.po-me,.pn-me,.pg-go,.pf-ship)').getBoundingClientRect(); return r.top + r.height / 2; })()"); y = min(r[1] + r[3] - hh - 8, max(r[1] + 8, c - hh / 2 + hh * {'summer': .16, 'newyear': .12, 'tree': -.06}.get(v, 0))); small = (r[0], y, r[0] + r[2], y + hh)
+                elif g == 'speed':
+                    for _ in range(300):
+                        x = pg.evaluate("(() => { const e = document.querySelector('.pr-body'), r = e && e.getBoundingClientRect(); return r && r.width ? (r.left + r.width / 2) / innerWidth : -1; })()")
+                        if .4 < x < .62: break
+                        pg.wait_for_timeout(15)
+                    small = (120, 86, 1100, 821)
+                else: pg.wait_for_timeout(2600); small = {'boss': (800, 335, 1200, 635), 'treasure': (112, 96, 872, 666), 'gameshow': (940, 590, 1200, 785)}[g]
+                im = shot(); save(im, name + '-s', small, (264, 198))
+                if g != 'gameshow': save(im, name, (0, 76, 1200, 826), (600, 375))
+                pg.evaluate('Runner.stop()'); print(name)
+        b.close()
+
+
+if __name__ == '__main__': main(sys.argv[1:])
