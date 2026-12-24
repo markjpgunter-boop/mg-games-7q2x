@@ -46,13 +46,17 @@ sets) are kept apart, so it never changes the normal page. The games are the sha
 | `new.html` | made from `index.html` by `tools/build_new.py`: never edit it by hand |
 | `js/pdg/keep-apart.js` | keeps this page's choices under `pdg.…` names in the browser's storage |
 | `js/pdg/data.js` | the game groups, each game's colour, creature and short text (a new game: add its id to a group and to `PDG_LOOK`, and its picture as `pics/pdg/games/<id>.webp`) |
-| `js/pdg/screens.js` | the four screens (home, choose words, choose a game, start), More choices, Surprise me; takes over `Library.show` and `Hub.show` |
+| `js/pdg/screens.js` | the screens (home, choose words, choose a game, start, the class photo), More choices, Surprise me; takes over `Library.show` and `Hub.show` |
 | `css/pdg/shapes.css`, `css/pdg/pdg.css` | the eight wobbly colour shapes; all the styles, inside `.pdg` |
 | `pics/pdg/` | Pop, Ding, Go, logos, the creatures (`cast/`) and what each game looks like (`games/`) |
+| `js/pdg/show.js` | the characters inside the games (`PdgShow`): the line of friends in the top bar, Ding's nod on a right answer (from `ctx.record(item, true)`), Go who runs, the wheel, Pop, the big buttons |
+| `js/pdg/spin-the-wheel.js`, `js/pdg/bingo.js` | new-look versions of those two games, for this page only (`PdgShow.remake`). `bingo.js`: `rng`, `card` and `lines` must stay the same as in `js/games/bingo.js`, and its last line must stay last of the new-look games |
+| `css/pdg/games.css` | the top bar, the nod, the new-look games, the class photo |
 | `js/pdg/version.json` | the new look's own number, so the normal page isn't offered an update |
 
 After a change to `css/pdg/` or `js/pdg/`: `python3 tools/build_new.py --bump` (not `bump_build.py`), commit, push.
-`bump_build.py` makes `new.html` again by itself. Still the old look: inside the games, the end screens, the timer, the editor, Eiken.
+`bump_build.py` makes `new.html` again by itself. Still the old look: inside every game except Spin the wheel and Bingo, their end screens, the timer, the editor, Eiken.
+To redo another game: `PdgShow.remake('<id>', old => ({ init, start, destroy }))` in its own file, listed in `tools/build_new.py` before `bingo.js`.
 
 ## The two rules about order
 1. **Scripts run in the order listed in `index.html`**, as classic scripts sharing one global scope, the same order

@@ -37,7 +37,7 @@ def build(bump=False):
     put('<!DOCTYPE html>\n', '<!DOCTYPE html>\n<!-- Made by tools/build_new.py from index.html: do not edit by hand. -->\n')
     put('<title>Word Games</title>', '<title>Pop Ding Go</title>\n<meta name="robots" content="noindex">')
     put('name="apple-mobile-web-app-title" content="Word Games"', 'name="apple-mobile-web-app-title" content="Pop Ding Go"')
-    put('</head>', css('shapes.css') + css('pdg.css') + '</head>')
+    put('</head>', css('shapes.css') + css('pdg.css') + css('games.css') + '</head>')
     put('<section id="scr-library" class="screen active">', '<section id="scr-library" class="screen">')
     put('<div id="app">\n', '<div id="app">\n  <!-- POP DING GO: home, choose words, choose a game, start (js/pdg/screens.js) -->\n  <section id="scr-pdg" class="screen active pdg"></section>\n\n')
     build_no = html.split("const BUILD = '")[1].split("'")[0]
@@ -45,7 +45,7 @@ def build(bump=False):
     first = f'<script src="js/core/options.js?v={build_no}"></script>\n'
     put(first, js('keep-apart.js') + first)
     last = f'<script src="js/core/boot.js?v={build_no}"></script>\n'
-    put(last, js('data.js') + js('screens.js') + last)
+    put(last, js('data.js') + js('screens.js') + js('show.js') + js('spin-the-wheel.js') + js('bingo.js') + last)
     (root / 'new.html').write_text(html, encoding='utf-8')
     return ver, build_no
 
