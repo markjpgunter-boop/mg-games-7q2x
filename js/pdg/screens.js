@@ -380,7 +380,7 @@ const PDG = (() => {
     const best = T ? Math.max(...T.scores) : 0, won = T ? T.names.filter((x, i) => T.winner != null ? T.winner === i : T.scores[i] === best) : [], late = reason === 'time';
     const title = T ? (won.length === 1 ? won[0] + (/s$/i.test(won[0]) ? ' win!' : ' wins!') : 'It’s a draw!') : late ? 'Time’s up!' : 'You did it!';
     const pill = (col, a, b) => h('div', { class: 'pdg-photo-s', style: '--tc:' + col }, a, h('b', null, b));
-    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
+    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 || !T && run.score > 999 ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
       list.length > 0 && [h('div', { class: 'pdg-photo-s' }, img('star'), h('b', null, run.score)), h('button', { type: 'button', class: 'pdg-photo-s', onclick: () => results(run, list) }, 'Right', h('b', null, right + ' / ' + list.length))]),
       h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, T && h('div', { class: 'pdg-photo-t' }, T.names.map((x, i) => pill(T.cols[i], h('span', null, x), T.scores[i]))), h('div', { class: 'pdg-photo-in' }, [4, 3, 2, 1].map(k => h('i', { class: 'pdg-riser', 'data-step': k })), img('pop'), img('ding'), img('go'), friends.map(n => img('cast/' + n)))),
       h('div', { class: 'pdg-photo-b' }, to('Play again', 'go', 1, GREEN, () => Runner.start(run.game.id, run.set)), to('New game', 'ding', 5, YELLOW, () => go('games')), to('New words', 'pop', 8, BLUE, () => go('words'))));

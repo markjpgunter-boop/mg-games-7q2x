@@ -131,7 +131,7 @@ const PDG_PEEK = {
 /* Games that are always played in teams: [the numbers of teams to choose from]. Only one number = nothing to choose. */
 const PDG_TEAMS = {
   tug: [2], noughts: [2], fourrow: [2], kingdoms: [2, 3, 4], pegdrop: [2, 3, 4], marblerace: [2, 3, 4], dotboxes: [2, 3, 4], penalty: [2, 3, 4], hoops: [2, 3, 4],
-  baseball: [2, 3, 4], teamletters: [2, 3, 4], pyramid: [2, 3, 4], jeopardy: [2, 3, 4], snap: [2, 3, 4], spotit: [2, 3, 4]
+  baseball: [2, 3, 4], teamletters: [2, 3, 4], pyramid: [2, 3, 4], snap: [2, 3, 4], spotit: [2, 3, 4]
 };
 /* Why a game can't be used with these words, when none of them fit it. */
 const PDG_NEEDS = {

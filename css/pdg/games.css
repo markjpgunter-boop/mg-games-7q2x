@@ -342,6 +342,31 @@
 .cm-teams .tm-chip{pointer-events:auto}.pdg-new .cm-teams.tm-bar{inset:0;display:block;background:none;box-shadow:none;border:0;pointer-events:none;z-index:3}
 .pdg-new.g-claw .pg-btn.d{padding:0 calc(var(--su)*.16) 0 calc(var(--su)*1.72);justify-content:center;font-size:calc(var(--su)*.93)}.pdg-new.g-claw .pg-btn.n{font-size:calc(var(--su)*.66);padding:0}
 
+/* jeopardy: the number towers, and the question (js/pdg/jeopardy.js). The picture card is .pg-bbox from Blurry picture */
+.jb-board{position:absolute;inset:0}.jb-board.away{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.jb-root [hidden]{display:none!important}
+.jb-floor{position:absolute;left:0;right:0;bottom:calc(var(--su)*.62);height:calc(var(--su)*.1);background:#000}
+.pg-root .jb-bl{--k:calc(.5*var(--gk,1));--b:calc(var(--su)*.1);--r:calc(.6*var(--gk,1));position:absolute;z-index:2;display:grid;place-items:center;border:calc(var(--su)*.1) solid #000;border-radius:calc(var(--su)*.3) calc(var(--su)*.22) calc(var(--su)*.34) calc(var(--su)*.2);background:#fff;line-height:1;font-weight:700;color:#000;transform-origin:50% 100%;touch-action:manipulation}
+.jb-bl b{line-height:1}.jb-bl.sel{z-index:3}.jb-bl.sel b{animation:pgNo .4s both}
+.pg-root .jb-fly{z-index:7;transform-origin:50% 50%;pointer-events:none}
+.jb-cr{position:absolute;transform-origin:50% 100%;pointer-events:none}.jb-cr img{display:block;width:100%;height:100%;transform-origin:50% 100%;animation:cmBreathe 1.4s infinite alternate ease-in-out}
+.jb-sign{position:absolute;z-index:3;padding:0 calc(var(--su)*.1);display:grid;place-items:center;overflow:hidden;border:calc(var(--su)*.1) solid #000;border-radius:calc(var(--su)*.26) calc(var(--su)*.34) calc(var(--su)*.22) calc(var(--su)*.3);background:#fff;font-weight:700;line-height:1.02;text-align:center}
+.jb-sign span{max-width:100%}.jb-star{position:absolute;z-index:2;height:auto}
+.pg-root .jb-finish{position:absolute;z-index:5}.pg-root .jb-back{position:absolute;z-index:4;padding:0;font-size:calc(var(--su)*.46);text-align:center}.jb-who.flat .pg-an:last-child{grid-column:auto}.jb-who.flat .pg-an:nth-child(5){grid-column:2/4}
+.jb-card{z-index:3}.jb-tag{position:absolute;left:calc(var(--su)*-.22);top:calc(var(--su)*-.22);z-index:3;padding:calc(var(--su)*.08) calc(var(--su)*.26);border:calc(var(--su)*.1) solid #000;border-radius:calc(var(--su)*.3) calc(var(--su)*.22) calc(var(--su)*.34) calc(var(--su)*.2);background:var(--tc);font-size:calc(var(--su)*.72);line-height:1;rotate:-4deg}
+.pdg-new .jb-card .pg-say{visibility:visible;background:#fff}
+.jb-lts{position:absolute;left:3%;right:3%;top:calc(50% + var(--su)*.38);transform:translateY(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--t)*.22) calc(var(--t)*.5)}.jb-lts:not(:last-child){top:calc(38% + var(--su)*.38)}
+.jb-wd{display:flex;flex:none;gap:calc(var(--t)*.1)}
+.jb-lt{position:relative;z-index:1;--k:calc(var(--gk,1)*.3);--b:calc(var(--t)*.07);--r:calc(var(--gk,1)*.4);display:grid;place-items:center;width:var(--t);height:var(--t);border:calc(var(--t)*.07) solid #000;border-radius:calc(var(--t)*.24) calc(var(--t)*.19) calc(var(--t)*.28) calc(var(--t)*.17);background:#fff;font-size:calc(var(--t)*.74);line-height:1;padding-bottom:.08em;font-weight:700;transform-origin:50% 100%}
+.jb-fx{align-self:flex-end;font-size:calc(var(--t)*.8);line-height:1.2;font-weight:700}
+.jb-clue{position:absolute;left:4%;right:4%;bottom:4%;height:24%;display:grid;place-items:center;font-weight:500;line-height:1.12;text-align:center}
+.jb-text{position:absolute;inset:4%;display:grid;place-items:center;font-weight:700;line-height:1.12;text-align:center}
+.pg-root .jb-hear{position:absolute;inset:0;margin:auto;width:46%;height:46%}.jb-hear img{width:100%;height:100%;object-fit:contain}
+.jb-ch{font-style:normal;display:inline-block;animation:pgIn .3s both}.jb-w{white-space:nowrap}
+.pg-ans.dealt .pg-an{animation:none}
+.pdg-new.g-jeopardy .pg-btn.d{padding:0 calc(var(--su)*.14) 0 calc(var(--su)*1.6);justify-content:center;font-size:calc(var(--su)*.86)}.pdg-new.g-jeopardy .pg-btn.d img{left:calc(var(--su)*-.5);height:calc(var(--su)*1.95)}.pdg-new.g-jeopardy .pg-btn.n{font-size:calc(var(--su)*.7);padding:0}
+.jb-plus{z-index:8;margin:0;translate:-50% -50%}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}
