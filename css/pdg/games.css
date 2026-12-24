@@ -246,6 +246,8 @@
 .pg-hole{position:absolute;z-index:3;display:grid;place-items:center;border:calc(var(--su)*.09) dashed #000;border-radius:calc(var(--su)*.5) calc(var(--su)*.4) calc(var(--su)*.58) calc(var(--su)*.36);font-size:calc(var(--su)*1.7);line-height:1;font-weight:700;animation:pgFloat .7s infinite alternate ease-in-out}.pg-hole[hidden]{display:none}
 .pg-wm,.pg-hole{transition:opacity .25s .2s}.told .pg-wm,.told .pg-hole{opacity:0}
 .pg-go.top{z-index:8}
+.pg-act{position:absolute;left:0;top:0;z-index:7;pointer-events:none;transform-origin:50% 100%}.pg-act>img,.pg-act>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pg-over2{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .pg-puff{position:absolute;left:0;top:0;z-index:8;pointer-events:none;transform-origin:50% 60%}.pg-puff[hidden]{display:none}
 .pg-puff img{position:absolute;inset:0;width:100%;height:100%}.pg-puff img:last-child,.pg-puff.blow img:first-child{visibility:hidden}.pg-puff.blow img:last-child{visibility:visible;animation:pgBlow .16s infinite alternate}
 @keyframes pgBlow{from{transform:translateX(-.8%) scale(1,.985)}to{transform:translateX(.8%) scale(1.012,1)}}

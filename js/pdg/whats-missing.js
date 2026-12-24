@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== WHAT'S MISSING?, new look (24 Dec 2026; Mark's idea and his two characters) =====================
-   Pop spits out the cards and the class looks at them. Go! = they all turn face down, and then (one or the other, at random):
+   Pop spits out the cards and the class looks at them. Go! = they all turn face down, and then (one of eight, at random; six more are in js/pdg/thieves.js):
    - the naughty monkey runs on, jumps twice so the cards are in a muddle, and runs off with one of them (about 3 s: Mark found 5 s too long). "What's
      missing?" Go! = Go chases him right across the screen and brings the card back;
    - the wind cloud takes a huge breath and blows the cards up into the air. One flies into Pop's mouth; Go jumps about and
@@ -8,7 +8,7 @@
    Nobody has to close their eyes: the cards are face down and all the same colour. Then Ding! = right (a new friend joins
    the line) or Next. Same id and options as js/games/whats-missing.js, which the normal page still uses, plus "Who takes it?". */
 PdgShow.remake('missing', old => {
-  let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', BACK = '#FFD430', THIEVES = ['monkey', 'wind'], ease = q => q * q * (3 - 2 * q);
+  let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', BACK = '#FFD430', THIEVES = ['monkey', 'wind', ...Object.keys(PdgThieves)], ease = q => q * q * (3 - 2 * q);
 
   /* ---------- where everything stands ---------- */
   /** The lines of the wind: long curls across the table, from the cloud's mouth to Pop. */
@@ -59,15 +59,38 @@ PdgShow.remake('missing', old => {
     q.miss = q.cards.find(d => d.it === miss); layout(); main(st.goBtn); st.goBtn.classList.add('off'); st.pop.say(''); if (st.away) { st.away = false; st.trip = true; st.go.el.hidden = false; st.go.pos = { x: st.rest.x, y: -st.u, h: st.rest.h }; st.go.leap(Object.assign({}, st.rest), .45, 0, () => { st.trip = false; }); }
     S.deal(q.cards.map(d => d.el), st.pop, st.root, c, Math.max(70, 140 - n * 6), () => { if (!st || q !== st.cur) return; q.phase = 'look'; st.goBtn.classList.remove('off'); st.pop.say('Look!'); });
   }
-  function press() { const q = st && st.cur; if (!q) return; if (q.phase === 'look') hide(q); else if (q.phase === 'ask' && q.who === 'monkey') chase(q); }
+  function press() { const q = st && st.cur; if (!q) return; if (q.phase === 'look') hide(q); else if (q.phase === 'ask' && q.who === 'monkey') chase(q); else if (q.phase === 'ask' && PdgThieves[q.who]) { q.phase = 'busy'; Sfx.unlock(); st.goBtn.classList.add('off'); st.pop.say(''); st.trip = true; PdgThieves[q.who].give(kit(q)); } }
   function hide(q) {
-    q.phase = 'busy'; Sfx.unlock(); st.goBtn.classList.add('off'); st.pop.say(''); S.fx('flip'); q.cards.forEach((d, i) => turn(d, false, i * 40)); c.later(() => { if (st && q === st.cur) (q.who === 'wind' ? wind : monkey)(q); }, 420 + q.n * 40);
+    q.phase = 'busy'; Sfx.unlock(); st.goBtn.classList.add('off'); st.pop.say(''); S.fx('flip'); q.cards.forEach((d, i) => turn(d, false, i * 40)); c.later(() => { if (st && q === st.cur) PdgThieves[q.who] ? PdgThieves[q.who].take(kit(q)) : (q.who === 'wind' ? wind : monkey)(q); }, 420 + q.n * 40);
   }
   /** Everybody turns over again, except the one that has gone. */
   function ask(q) {
     const rest = q.cards.filter(d => d !== q.miss); q.miss.el.style.visibility = 'hidden';
     if (c.g.mode === 'shuffle') { q.cells = grid(q.n - 1); const to = shuffle(rest.map((_, i) => i)); q.n--; q.miss.home = q.miss.at = 0; rest.forEach((d, i) => { d.home = to[i]; slide(d, to[i], 380); }); } else { st.gap.hidden = false; hole(q); }
     c.later(() => { if (!st || q !== st.cur) return; S.fx('flip'); rest.forEach((d, i) => turn(d, true, i * 40)); st.pop.say('What’s missing?'); main(q.who === 'wind' ? st.popBtn : st.goBtn); q.phase = 'ask'; }, c.g.mode === 'shuffle' ? 420 : 120);
+  }
+
+  /* ---------- what the thieves in thieves.js work with ---------- */
+  const clearActs = () => { st.acts.forEach(a => a.el.remove()); st.acts = []; st.moves = []; };
+  function kit(q) {
+    const { u, W, H } = st, on = () => st && q === st.cur, K = { q, u, W, H, S, d: q.miss, cards: q.cards, go: st.go, mid: st.tx + st.tw / 2, cy: st.ty + st.th / 2, floor: H - u * .12, tx: st.tx, tw: st.tw, rest: q.cards.filter(d => d !== q.miss), gap: c.g.mode !== 'shuffle' };
+    K.later = (fn, s) => c.later(() => { if (on()) fn(); }, s * 1000);
+    /** fn(e, u) every frame for secs: u = 0 to 1 at a steady speed, e = the same with a soft start and end. */
+    K.tween = (secs, fn, cb) => { st.moves.push({ t: 0, secs, fn, cb, on }); };
+    /** Somebody made of one or two pictures. x, y = his feet, h = how tall, ar = width / height. */
+    K.actor = (pics, ar, hh) => {
+      const el = h('div', { class: 'pg-act' }, pics.map(p => typeof p === 'string' ? S.img(p) : p)), a = { el, x: -99 * u, y: K.floor, h: hh, w: hh * ar, r: 0, sx: 1, sy: 1, face: 1 }; st.root.append(el); st.acts.push(a); el.style.width = px(a.w); el.style.height = px(hh);
+      a.draw = () => { el.style.transform = 'translate(' + px(a.x - a.w / 2) + ',' + px(a.y - a.h) + ') rotate(' + a.r.toFixed(1) + 'deg) scale(' + (a.sx * a.face).toFixed(3) + ',' + a.sy.toFixed(3) + ')'; }; a.pic = i => [...el.children].forEach((e, k) => { e.style.visibility = k === i ? '' : 'hidden'; }); a.pic(0); a.draw();
+      a.to = (to, secs, cb, each) => { const f = {}; Object.keys(to).forEach(k => { f[k] = a[k]; }); K.tween(secs, (e, v) => { Object.keys(to).forEach(k => { a[k] = f[k] + (to[k] - f[k]) * e; }); if (each) each(e, v); }, cb); };
+      a.walk = (x, secs, hops, high, cb, each) => { const x0 = a.x, y0 = a.y; a.face = x < x0 ? -1 : 1; K.tween(secs, (e, v) => { const s = Math.abs(Math.sin(v * Math.PI * hops)); a.x = x0 + (x - x0) * v; a.y = y0 - s * high; a.r = Math.sin(v * Math.PI * hops) * 5; if (each) each(v); }, () => { a.y = y0; a.r = 0; if (cb) cb(); }); };
+      a.at = (fx, fy) => ({ x: a.x + (fx - .5) * a.w * a.sx * a.face, y: a.y - (1 - fy) * a.h * a.sy }); return a;
+    };
+    /** Put a card with its middle at x, y. k = its size, r = turned, sx = how wide. */
+    K.card = (d, x, y, k, r, z) => { d.el.style.visibility = ''; if (z != null) d.el.style.zIndex = z; d.el.style.transform = 'translate(' + px(x - d.x - d.w / 2) + ',' + px(y - d.y - d.h / 2) + ') rotate(' + (r || 0).toFixed(1) + 'deg) scale(' + Math.max(.01, k == null ? 1 : k).toFixed(3) + ')'; };
+    K.root = a => { st.root.append(a.el); st.acts.push(a); }; K.home = d => ({ x: d.x + d.w / 2, y: d.y + d.h / 2 }); K.size = s => s * u / Math.max(q.miss.w, q.miss.h); K.hide = d => { d.el.style.visibility = 'hidden'; };
+    K.place = K.gap ? K.home(q.miss) : { x: K.mid, y: K.cy };
+    K.done = () => { clearActs(); q.cards.forEach(d => { d.el.style.transform = d.el.style.zIndex = ''; }); ask(q); };
+    K.found = () => { st.acts.forEach(a => { a.el.style.zIndex = 4; }); found(q); K.later(clearActs, .5); }; return K;
   }
 
   /* ---------- the monkey ---------- */
@@ -132,10 +155,10 @@ PdgShow.remake('missing', old => {
     c.later(() => { q.cards.forEach(d => { d.el.style.visibility = 'hidden'; }); st.gap.hidden = true; st.card.classList.add('bye'); c.later(() => { st.card.hidden = true; st.card.classList.remove('bye'); st.root.classList.remove('told'); round(); }, 220); }, right ? 900 : 0);
   }
   return {
-    blurb: 'Look at the pictures. Then the naughty monkey runs off with one, or the wind blows one away! Shout out what’s missing.',
-    options: [...old.options, { key: 'who', label: 'Who takes it?', choices: [['mix', 'Surprise'], ['monkey', 'The monkey'], ['wind', 'The wind']], def: 'mix' }],
+    blurb: 'Look at the pictures. Then somebody takes one: the naughty monkey, the wind, a hungry monster, a frog… Shout out what’s missing.',
+    options: [...old.options, { key: 'who', label: 'Who takes it?', choices: [['mix', 'Surprise'], ['monkey', 'The monkey'], ['wind', 'The wind'], ...Object.entries(PdgThieves).map(([k, t]) => [k, t.name])], def: 'mix' }],
     init(ctx) {
-      c = ctx; const NS = 'http://www.w3.org/2000/svg'; st = { r: 0, rounds: +c.g.rounds || 5, gone: new Set(), bag: [], cur: null, col: S.COLS[0], pop: S.host(), go: S.go(), monkey: S.go('monkey'), carry: null, storm: null, trip: false, away: false };
+      c = ctx; const NS = 'http://www.w3.org/2000/svg'; st = { r: 0, rounds: +c.g.rounds || 5, gone: new Set(), bag: [], cur: null, col: S.COLS[0], pop: S.host(), go: S.go(), monkey: S.go('monkey'), carry: null, storm: null, acts: [], moves: [], trip: false, away: false };
       st.goBtn = S.button('Go!', '#5BC763', 1, press); st.popBtn = S.button('Pop!', '#6BA2FF', 3, spit); st.dingBtn = S.button('Ding!', BACK, 5, () => close(true), 'ding'); st.monkey.el.hidden = true; st.monkey.el.classList.add('top');
       st.gap = h('div', { class: 'pg-hole', hidden: true }, '?'); st.card = h('div', { class: 'pg-card pdg-w pdg-w3', hidden: true }); st.puff = h('div', { class: 'pg-puff', hidden: true }, S.img('puff'), S.img('puff-blow'));
       st.gust = document.createElementNS(NS, 'svg'); st.gust.setAttribute('class', 'pg-gust'); st.gust.style.display = 'none';
@@ -144,7 +167,7 @@ PdgShow.remake('missing', old => {
     start() {
       round();
       c.loop(dt => {
-        if (!st) return; st.pop.frame(dt); if (!st.go.el.hidden) st.go.frame(dt); if (!st.monkey.el.hidden) st.monkey.frame(dt); blowing(dt); const o = st.carry; if (!o || !o.who.pos) return;
+        if (!st) return; st.pop.frame(dt); if (!st.go.el.hidden) st.go.frame(dt); if (!st.monkey.el.hidden) st.monkey.frame(dt); blowing(dt); st.moves.slice().forEach(w => { if (!w.on()) return; w.t += dt; const v = Math.min(1, w.t / w.secs); w.fn(ease(v), v); if (v >= 1) { st.moves = st.moves.filter(x => x !== w); if (w.cb) w.cb(); } }); st.acts.forEach(a => a.draw()); const o = st.carry; if (!o || !o.who.pos) return;
         o.t += dt; const g = o.who.pos, d = o.d, e = ease(Math.min(1, o.t / .34)), s = 1 + (st.u * 2.3 / Math.max(d.w, d.h) - 1) * e, tx = g.x - d.x - d.w / 2, ty = g.y - g.h * .97 - d.h * s * .5 - d.y - d.h / 2;   // over his head, on his hands
         d.el.style.transform = 'translate(' + px(tx * e) + ',' + px(ty * e - Math.sin(e * Math.PI) * st.u * .8) + ') rotate(' + (Math.sin(o.t * 16) * 4 * e).toFixed(1) + 'deg) scale(' + s.toFixed(3) + ')';
       });

@@ -19,6 +19,8 @@ const PdgSounds = (() => {
     note: ['note', .24],
     // What's missing?: the naughty monkey, and the wind cloud who breathes in and blows
     monkey: ['monkey-1', .4, 1, .05], breath: ['breath-1', .4], blow: ['blow-1', .44],
+    // the other thieves (js/pdg/thieves.js)
+    burp: ['burp-1', .4], fall: ['fall-1', .28], tickle: ['tickle-1', .36, 1, .05], tongue: ['tongue-1', .4], ribbit: ['ribbit-1', .34, 1, .06], ufo: ['ufo-1', .26], ghost: ['ghost-1', .32, 1, .04],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)
