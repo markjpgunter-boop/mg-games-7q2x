@@ -3,15 +3,15 @@
    A real crane machine: a sign, a glass box, and a front panel with three lights, a joystick, the big buttons and the prize door. It plays as before:
    1. The crane lowers three pictures. The class says the word: Right = one more light (grip 1, 2, 3), Wrong = the crane lets the picture fall.
    2. Go pushes the crane along its rail, the class shouts "Stop! Drop!", the teacher taps Drop! (on the front panel).
-   3. The lights say what the crane can lift: red = small (+1), yellow = medium (+2), green = giant (+3). The number on a creature lights up with its light.
-      Strong enough = the prize is always won: it falls down the hole, Pop eats it and pops it out big. Too weak = it slips out, and the missing light blinks.
+   3. The lights say what the crane can lift: red = small (+1), yellow = medium (+2), green = giant (+3). The numbers are secret (Mark, 24 Dec): none on the creatures or the lights. The creatures it can lift jump when a light comes on.
+      Strong enough = the prize is always won: it falls down the hole, Pop eats it and pops it out big with a "?", and then the points are shown (REVEAL). Too weak = it slips out, and the missing light blinks.
    The prizes are the creatures. Each one you win stands on the shelves at the edges of the screen, and is a new friend in the top bar and the class photo.
    No sentences on the screen (Mark, 24 Dec). Same id, options and points as js/games/claw-machine.js, which the normal page still uses.
    Drawings: pics/pdg/crane/*.svg, made by tools/draw_crane.py. The machine is MW x MH units; layout() makes it as big as the screen allows. */
 PdgShow.remake('claw', () => {
   let c = null, st = null, T = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', art = n => 'pics/pdg/crane/' + n + '.svg', one = (n, cls) => h('img', { src: art(n), class: cls || '', alt: '', draggable: 'false' });
   /* In units: the rail, the floor where the creatures stand, the hole, how far the crane swings, and how far below the rail its fingertips are when it is up. */
-  const MW = 1220, MH = 1000, RAIL = 292, FLOOR = 668, HOLE = 179, MIN = 330, MAX = 1030, REACH = 152, HOME = 1010, ASKS = 3;
+  const MW = 1220, MH = 1000, RAIL = 292, FLOOR = 668, HOLE = 179, MIN = 330, MAX = 1030, REACH = 152, HOME = 1010, ASKS = 3, REVEAL = 1500;
   const BOX = { 1: [130, 122], 2: [186, 170], 3: [268, 224] }, COL = { 1: '#F03E40', 2: '#FFD430', 3: '#5BC763' }, LAMP = { 1: [306, 824, 78], 2: [385, 824, 96], 3: [482, 824, 118] };
   /* How wide each creature is for its height. BIG = the ones that look good as the giant. */
   const AR = { arms: 1.18, bean: 1.52, bigeye: .83, blob: .93, cloud: 1.27, cyclops: .9, flip: .61, hotdog: 1.5, kidney: 1.05, lolly: .52, pear: .55, plank: .63, potato: 1.25, red: 1.12, runner: 1.19, shaggy: 1.03, sun: .98, tall: .57, teeth: .81, three: 1.26, waver: 1.12, worm: 1.38 };
@@ -48,7 +48,7 @@ PdgShow.remake('claw', () => {
   function toy(slot, fall) {
     const inside = st.toys.map(t => t.who), free = l => l.filter(w => !inside.includes(w)), won = st.won.map(x => x.who), all = slot.size === 3 ? BIG : S.CAST, fresh = free(all).filter(w => !won.includes(w));
     const who = shuffle((fresh.length ? fresh : free(all)).slice())[0], [w, hh] = fitIn(who, ...BOX[slot.size]), pic1 = S.img('cast/' + who), body = h('div', { class: 'cm-b', style: '--d:' + (-Math.random() * 3).toFixed(2) + 's' }, pic1);
-    const el = h('div', { class: 'cm-toy', style: 'width:' + px(w) + ';height:' + px(hh) + ';--tc:' + COL[slot.size] }, body, h('b', { class: 'cm-tag s' + slot.size }, '+' + slot.size)), p = { who, size: slot.size, slot, x: slot.x, w, h: hh, top: FLOOR - hh + slot.y, el, body };
+    const el = h('div', { class: 'cm-toy', style: 'width:' + px(w) + ';height:' + px(hh) + ';--tc:' + COL[slot.size] }, body), p = { who, size: slot.size, slot, x: slot.x, w, h: hh, top: FLOOR - hh + slot.y, el, body };
     st.toys.push(p); st.w.append(el); put(p); el.classList.toggle('ok', p.size <= st.grip);
     if (fall) { play(el, [{ transform: 'translateY(' + px(-p.top - 60) + ')', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none', offset: .62 }, { transform: 'scale(1.16,.72)', offset: .72 }, { transform: 'translateY(-12%) scale(.96,1.06)', offset: .85 }, { transform: 'none' }], 620, 'linear'); c.later(() => S.fx('bounce'), 390); }
   }
@@ -134,11 +134,11 @@ PdgShow.remake('claw', () => {
 
   /* ---------- 3. the prize ---------- */
   function prize(p) {
-    if (!st) return; st.pop.chew(false); const t = T ? st.team : 0, pts = p.size * (T ? T.mult || 1 : 1), hh = { 1: 400, 2: 490, 3: 590 }[p.size], [w, h1] = fitIn(p.who, hh * 1.25, hh), k = st.k, img = S.img('cast/' + p.who, 'cm-big'), tag = h('b', { class: 'cm-tag big', style: '--tc:' + (T ? T.cols[t] : COL[p.size]) }, '+' + pts), rays = one('burst', 'cm-rays');
+    if (!st) return; st.pop.chew(false); const t = T ? st.team : 0, pts = p.size * (T ? T.mult || 1 : 1), hh = { 1: 400, 2: 490, 3: 590 }[p.size], [w, h1] = fitIn(p.who, hh * 1.25, hh), k = st.k, img = S.img('cast/' + p.who, 'cm-big'), tag = h('b', { class: 'cm-tag big', style: '--tc:' + (T ? T.cols[t] : COL[p.size]) }, '?'), rays = one('burst', 'cm-rays');
     st.win.replaceChildren(rays, img, tag); st.win.className = 'cm-win on'; const y = 452, set = (e, x, y1, ww, h2) => Object.assign(e.style, { left: px((x - ww / 2) * k), top: px((y1 - h2 / 2) * k), width: px(ww * k), height: px(h2 * k) }), r = { 1: 640, 2: 760, 3: 880 }[p.size];
     set(rays, 640, y, r, r); set(img, 640, y, w, h1); set(tag, 640 + r * .36, y + r * .3, 190, 190); tag.style.fontSize = px(92 * k); st.m.classList.add('live'); play(rays, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1.08) rotate(6deg)', offset: .75 }, { transform: 'none' }], 480);
-    S.outOfPop(img, st.pop, st.root); c.later(() => { S.fx(p.size === 3 ? 'fanfare' : 'jackpot'); play(img, [{ transform: 'none' }, { transform: 'translateY(-9%) rotate(-7deg)', offset: .25 }, { transform: 'scale(1.05,.93)', offset: .5 }, { transform: 'translateY(-9%) rotate(7deg)', offset: .75 }, { transform: 'none' }], 620); st.toys.forEach((q, i) => c.later(() => hop(q, 2), i * 70)); }, 430);
-    if (T) T.add(t, p.size); else c.addScore(p.size); st.won.push(p); c.later(() => shelf(p, img, t), p.size === 3 ? 2300 : 1750);
+    S.outOfPop(img, st.pop, st.root); c.later(() => { if (!st) return; tag.textContent = '+' + pts; tag.classList.add('show'); S.fx(p.size === 3 ? 'fanfare' : 'jackpot'); if (T) T.add(t, p.size); else c.addScore(p.size); play(img, [{ transform: 'none' }, { transform: 'translateY(-9%) rotate(-7deg)', offset: .25 }, { transform: 'scale(1.05,.93)', offset: .5 }, { transform: 'translateY(-9%) rotate(7deg)', offset: .75 }, { transform: 'none' }], 620); st.toys.forEach((q, i) => c.later(() => hop(q, 2), i * 70)); }, REVEAL);
+    st.won.push(p); c.later(() => shelf(p, img, t), REVEAL + (p.size === 3 ? 1900 : 1500));
   }
   /** It flies to its place on the shelf, and a friend joins the line in the top bar. */
   function shelf(p, img, t) {
@@ -163,7 +163,7 @@ PdgShow.remake('claw', () => {
       // the machine, from back to front: wall and floor, the creatures, Go and the crane, then the sign, the posts and the panel
       st.cable = h('i', { class: 'cm-cable' }); st.f1 = one('finger', 'cm-f'); st.f2 = one('finger', 'cm-f r'); const mid = one('finger-mid', 'cm-mid'); st.claw = h('div', { class: 'cm-claw' }, st.f1, st.f2, one('hub', 'cm-hub')); 
       st.midw = h('div', { class: 'cm-claw' }, mid); st.hang = h('div', { class: 'cm-hang' }, st.cable, st.midw, st.claw); st.trolley = one('trolley', 'cm-trolley'); st.w = h('div', { class: 'cm-w' }); st.go.el.classList.add('cm-go');
-      st.lamps = [1, 2, 3].map(n => { const [x, y, d] = LAMP[n]; return h('div', { class: 'cm-lamp', style: 'left:' + (x - d / 2) + 'px;top:' + (y - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px;font-size:' + d * .4 + 'px' }, one('lamp-' + n), one('lamp-' + n + '-on', 'lit'), h('b', null, '+' + n)); });
+      st.lamps = [1, 2, 3].map(n => { const [x, y, d] = LAMP[n]; return h('div', { class: 'cm-lamp', style: 'left:' + (x - d / 2) + 'px;top:' + (y - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px;font-size:' + d * .4 + 'px' }, one('lamp-' + n), one('lamp-' + n + '-on', 'lit')); });
       st.stick = one('stick', 'cm-stick'); st.joy = h('div', { class: 'cm-joy' }, st.stick, one('stick-base', 'cm-base'));
       const bulbs = Array.from({ length: 14 }, (_, i) => h('i', { class: 'cm-bulb', style: 'left:' + (i < 7 ? 41 : 1159) + 'px;top:' + (178 + i % 7 * 76) + 'px;--n:' + (i % 2) }));
       st.m = h('div', { class: 'cm-m' }, one('back', 'cm-full'), h('div', { class: 'cm-in' }, st.w, h('div', { class: 'cm-w cm-crane' }, st.trolley, st.go.el, st.hang)), one('front', 'cm-full'), S.img('logo', 'cm-logo'), bulbs, st.lamps, st.joy);

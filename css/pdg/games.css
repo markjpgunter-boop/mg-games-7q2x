@@ -338,7 +338,7 @@
 .cm-grip{position:absolute;left:50%;top:9.5%;width:0;height:0;z-index:3;scale:calc(var(--gk,1)*1.02)}.cm-grip .cm-f{transform:rotate(26deg)}.cm-grip .cm-f.r{transform:scaleX(-1) rotate(26deg)}
 .cm-star{z-index:8;height:auto;pointer-events:none}
 .cm-shout{margin:-.9em 0 0 -2.6em;animation-duration:1.4s;white-space:nowrap}
-.cm-win{z-index:7;pointer-events:none;visibility:hidden}.cm-win.on{visibility:visible}.cm-win>*{position:absolute}.cm-win .cm-tag.big{right:auto;bottom:auto;border-width:calc(var(--su)*.12);background:var(--tc);animation:cmTag .4s .5s both}@keyframes cmTag{0%{transform:scale(0) rotate(-60deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:rotate(-6deg)}}
+.cm-win{z-index:7;pointer-events:none;visibility:hidden}.cm-win.on{visibility:visible}.cm-win>*{position:absolute}.cm-win .cm-tag.big{right:auto;bottom:auto;border-width:calc(var(--su)*.12);background:#fff;animation:cmTag .4s .5s both,cmWait .3s .95s 2 alternate ease-in-out}.cm-win .cm-tag.big.show{background:var(--tc);animation:cmShow .5s both}@keyframes cmWait{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}@keyframes cmShow{0%{transform:scale(.2,1.2)}45%{transform:scale(1.6) rotate(9deg)}100%{transform:scale(1.12) rotate(-6deg)}}@keyframes cmTag{0%{transform:scale(0) rotate(-60deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:rotate(-6deg)}}
 .cm-teams .tm-chip{pointer-events:auto}.pdg-new .cm-teams.tm-bar{inset:0;display:block;background:none;box-shadow:none;border:0;pointer-events:none;z-index:3}
 .pdg-new.g-claw .pg-btn.d{padding:0 calc(var(--su)*.16) 0 calc(var(--su)*1.72);justify-content:center;font-size:calc(var(--su)*.93)}.pdg-new.g-claw .pg-btn.n{font-size:calc(var(--su)*.66);padding:0}
 
