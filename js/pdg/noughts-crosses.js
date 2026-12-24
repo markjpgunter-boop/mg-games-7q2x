@@ -34,14 +34,14 @@ PdgShow.remake('noughts', old => {
     S.deal(st.cells, st.pop, st.root, c, 85, () => { st.busy = false; turn(st.first); st.first = 1 - st.first; });   // the other team starts the next board
   }
   function buttons(on) { st.dingBtn.classList.toggle('off', !on); st.dingBtn.classList.remove('ring'); st.no.classList.toggle('off', !on); st.row.hidden = !on && !st.over; }
-  function turn(i) { T.setTurn(i); st.sel = -1; st.cells.forEach(b => b.classList.remove('sel')); buttons(false); say(T.names[i] + ': pick a square!', i); }
+  function turn(i) { T.setTurn(i); st.sel = -1; st.cells.forEach(b => b.classList.remove('pg-on')); buttons(false); say(T.names[i] + ': pick a square!', i); }
   function pick(i) {
-    if (!st || st.busy || st.over || st.board[i] !== -1 || T.turn < 0) return; Sfx.unlock(); st.sel = i; c.sfx('select'); st.cells.forEach((b, j) => b.classList.toggle('sel', j === i)); buttons(true); say('What is it?', T.turn);
+    if (!st || st.busy || st.over || st.board[i] !== -1 || T.turn < 0) return; Sfx.unlock(); st.sel = i; c.sfx('select'); st.cells.forEach((b, j) => b.classList.toggle('pg-on', j === i)); buttons(true); say('What is it?', T.turn);
   }
   function wrong() { if (!st || st.sel < 0 || st.busy) return; c.sfx('pass'); c.record(st.items[st.sel], false); turn(1 - T.turn); }
   function right() {
     if (!st || st.sel < 0 || st.busy) return; const i = st.sel, t = T.turn, it = st.items[i], b = st.cells[i]; st.busy = true; st.board[i] = t; st.sel = -1; c.record(it, true); buttons(false); st.dingBtn.classList.add('ring'); S.bell(.2); S.friend(st.dingBtn.querySelector('img')); say(c.word(it) + '!', t);
-    const me = S.img('cast/' + st.who[t], 'pg-nm'); b.classList.remove('sel'); b.classList.add('taken'); b.disabled = true; b.style.setProperty('--c', T.cols[t]); b.append(me, h('span', { class: 'pg-nw', 'data-f': .52, 'data-h': .3 }, c.word(it))); fitCell(b);
+    const me = S.img('cast/' + st.who[t], 'pg-nm'); b.classList.remove('pg-on'); b.classList.add('taken'); b.disabled = true; b.style.setProperty('--c', T.cols[t]); b.append(me, h('span', { class: 'pg-nw', 'data-f': .52, 'data-h': .3 }, c.word(it))); fitCell(b);
     const from = T.el.children[t].querySelector('.pg-nt').getBoundingClientRect(), to = me.getBoundingClientRect(), dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.top + from.height / 2 - to.top - to.height / 2, s = from.height / Math.max(1, to.height); b.classList.add('jump');
     if (me.animate) me.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', easing: 'cubic-bezier(.3,.6,.5,1)' }, { transform: 'translate(' + dx * .45 + 'px,' + (Math.min(0, dy) - st.u * 2) + 'px) scale(1.25) rotate(-200deg)', offset: .5, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'rotate(-360deg)', offset: .84 }, { transform: 'rotate(-360deg) scale(1.16,.74)', offset: .91 }, { transform: 'rotate(-360deg)' }], { duration: 640 });
     c.later(() => c.sfx('stamp'), 540); c.later(() => c.say(it), 760);

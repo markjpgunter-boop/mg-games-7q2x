@@ -57,7 +57,7 @@ PdgShow.remake('jeopardy', old => {
 
   /** A block is chosen: the creature jumps, stomps, and the block shoots out. */
   function choose(b) {
-    if (!st || st.busy || st.q || b.used) return; Sfx.unlock(); st.busy = true; const cat = b.cat, u = st.u; S.fx('select'); S.fx('boing', .16); b.el.classList.add('sel');
+    if (!st || st.busy || st.q || b.used) return; Sfx.unlock(); st.busy = true; const cat = b.cat, u = st.u; S.fx('select'); S.fx('boing', .16); b.el.classList.add('pg-on');
     play(cat.el, [{ transform: 'none', easing: 'ease-out' }, { transform: 'scale(1.14,.74)', offset: .2, easing: 'cubic-bezier(.2,.6,.5,1)' }, { transform: 'translateY(' + px(-u * 1.35) + ') scale(.94,1.1) rotate(-6deg)', offset: .56, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: 'none', offset: .86 }, { transform: 'scale(1.2,.7)' }], 520, { easing: 'linear' });
     c.later(() => {
       S.fx('thump'); cat.blocks.forEach(x => { if (!x.out) play(x.el, [{ transform: 'none' }, { transform: 'scale(1.05,.86)', offset: .4 }, { transform: 'none' }], 170); });
@@ -70,7 +70,7 @@ PdgShow.remake('jeopardy', old => {
   const box = e => { const r = e.getBoundingClientRect(), g = st.root.getBoundingClientRect(); return { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2, w: r.width, h: r.height }; };
   const setBox = (e, x, y, w, hh) => Object.assign(e.style, { left: px(x - w / 2), top: px(y - hh / 2), width: px(w), height: px(hh), fontSize: px(Math.min(hh * .74, w * .4)) });
   function shoot(b) {
-    const u = st.u, from = box(b.el), f = flyer(b); b.out = true; b.el.classList.remove('sel'); b.el.style.visibility = 'hidden'; ask(b); const to = st.card.at, k = Math.min(to.h * .62 / from.h, to.w * .8 / from.w); setBox(f, from.x, from.y, from.w, from.h); st.root.append(f); S.fx('swish');
+    const u = st.u, from = box(b.el), f = flyer(b); b.out = true; b.el.classList.remove('pg-on'); b.el.style.visibility = 'hidden'; ask(b); const to = st.card.at, k = Math.min(to.h * .62 / from.h, to.w * .8 / from.w); setBox(f, from.x, from.y, from.w, from.h); st.root.append(f); S.fx('swish');
     play(f, [{ transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: 'translate(' + px((to.x - from.x) * .3) + ',' + px((to.y - from.y) * .3 - u * .8) + ') scale(' + (1 + (k - 1) * .45).toFixed(2) + ') rotate(9deg)', offset: .45 }, { transform: 'translate(' + px(to.x - from.x) + ',' + px(to.y - from.y) + ') scale(' + k.toFixed(2) + ')', offset: .8 }, { transform: 'translate(' + px(to.x - from.x) + ',' + px(to.y - from.y) + ') scale(.02,' + (k * 1.05).toFixed(2) + ')' }], 520, { easing: 'linear', fill: 'forwards' });
     c.later(() => { stack(b.cat, true); c.later(() => S.fx('stamp'), 230); }, 60); c.later(() => st.board.classList.add('away'), 330);
     c.later(() => { f.remove(); S.fx('flip'); st.card.style.visibility = ''; play(st.card, [{ transform: 'scaleX(.02)' }, { transform: 'scale(1.03)', offset: .7 }, { transform: 'none' }], 230, { easing: 'ease-out' }); }, 500);
