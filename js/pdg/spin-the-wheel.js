@@ -8,12 +8,13 @@ PdgShow.remake('wheel', old => {
   let c = null, st = null; const S = PdgShow;
   const show = it => { let m = c.g.show; if (m === 'both' && st.left.length > 24) m = 'pictures'; const p = hasPic(it); return { pic: p && m !== 'words', text: !p || m === 'words' || m === 'both' && !S.long(c.word(it)) }; };   // a whole sentence would be too small to read on the wheel
   function layout() {
-    const { W, H, su: u } = c.size(), D = Math.min(H - u * .5, W - u * 5.7), right = u * .35 + D, w = st.wheel;
+    const { W, H, su: u } = c.size(), D = Math.min(H - u * .5, W - u * 6.65), right = u * .35 + D, w = st.wheel;
     st.goH = u * 1.75; const head = st.goH + u * .16, col = right + u * .75, bw = Math.min(u * 6.4, W - col - u * .4), bx = col + (W - u * .4 - col - bw) / 2, bh = u * 2.2, by = H - u * .42 - bh;
     w.layout(D, right, H - (H - D) / 2, head, Math.min(u * 4.2, (by - u * .1) - (H / 2) + u * 2.6));
     [st.goBtn, st.dingBtn].forEach(b => { b.style.cssText = '--c:' + (b === st.goBtn ? '#5BC763' : '#FFD430') + ';left:' + bx + 'px;top:' + by + 'px;width:' + bw + 'px;height:' + bh + 'px'; });
     st.go.home = { x: bx + u * .75, y: by + bh - u * .02, h: u * 2.55 }; st.go.top = () => w.crown(st.goH);
-    st.card.style.cssText = '--c:' + (st.col || '#fff') + ';left:' + u * .35 + 'px;top:' + (head - 4) + 'px;width:' + (right - u * .35) + 'px;height:' + (H - head - u * .4) + 'px'; S.fit(st.card);
+    const top = H - (H - D) / 2 - w.D * w.kRide;   // the card's top edge is where Go stands
+    st.card.style.cssText = '--c:' + (st.col || '#fff') + ';left:' + u * .35 + 'px;top:' + (top - 4) + 'px;width:' + (right - u * .35) + 'px;height:' + (H - top - u * .4) + 'px'; S.fit(st.card);
   }
   function info() { const n = st.left.length; c.progress(c.g.remove === 'on' ? st.all.length - n : st.n, c.g.remove === 'on' ? st.all.length : st.n); st.back.hidden = c.g.remove !== 'on' || n === st.all.length || st.busy; $('#g-progress').textContent = c.g.remove === 'on' ? n + ' left' : ''; }
   function spin() {

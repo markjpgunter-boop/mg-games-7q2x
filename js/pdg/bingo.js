@@ -27,7 +27,7 @@ PdgShow.remake('bingo', old => {
     const put = (e, x, y, w, hh) => { Object.assign(e.style, { left: px(x), top: px(y), width: px(w), height: px(hh) }); };
     put(st.goBtn, x0, by, gw, bh); put(st.bingoBtn, x0 + gw + u * .75, by, x1 - x0 - gw - u * .75, bh);
     st.go.home = { x: x0 + u * .5, y: by + bh, h: u * 2 }; st.go.top = () => st.wheel.crown(st.goH);
-    const cx = right + popH * 1.08; put(st.card, cx, u * .35, x1 - cx, sy - u * .35 - u * .38); put(st.strip, cx, sy, x1 - cx, strip); S.fit(st.card);
+    const cx = right + popH * 1.08; const ch = Math.min(sy - u * .73, (x1 - cx) * 1.25); put(st.card, cx, sy - u * .38 - ch, x1 - cx, ch); put(st.strip, cx, sy, x1 - cx, strip); S.fit(st.card);
   }
   function call(i) {
     const it = st.deck.splice(i, 1)[0], listen = c.g.call === 'listen', p = hasPic(it) && c.g.call !== 'word', w = c.word(it); st.called.push(it); st.card.style.setProperty('--c', st.wheel.colour(i));
