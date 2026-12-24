@@ -34,6 +34,8 @@ const PdgShow = (() => {
     const to = e.getBoundingClientRect(), f = (from || line).getBoundingClientRect(), dx = f.left + f.width / 2 - to.left - to.width / 2, dy = (from ? f.top + f.height / 2 : to.bottom + 60) - to.top - to.height / 2;
     if (e.animate) e.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (from ? 2.4 : 1.2) + ')', easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: 'translate(' + dx * .25 + 'px,-14px) scale(1.25) rotate(-14deg)', offset: .7, easing: 'ease-in' }, { transform: 'scale(1.12,.8)', offset: .86 }, { transform: 'none' }], { duration: from ? 750 : 520 });
   }
+  /** Undo: the friend who came last goes home again. */
+  function unfriend() { if (!here.length) return; queue.push(here.pop()); line.lastChild.remove(); }
   /** The little nod for games with their own world: Ding pops down from the bar for a second. */
   function ding(ring) {
     const now = performance.now(); if (now - last < 350) return; last = now;   // several answers at once (a list at the end) = one nod
@@ -273,5 +275,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, host, asker, note, teams, deal, cork, wrap, remake, friend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, host, asker, note, teams, deal, cork, wrap, remake, friend, unfriend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();

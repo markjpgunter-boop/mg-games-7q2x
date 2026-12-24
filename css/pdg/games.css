@@ -369,3 +369,28 @@
 .gs-ring.none,.gm-clock.none,.bb-clock.none{display:none}
 .gm-stop{margin-left:auto}
 .gm-clock.off~.gm-stop{display:none}
+
+/* presentation: the big flashcard, Pop and his bubble on the left, the climb on the right (js/pdg/presentation.js) */
+.pf{--k:calc(1.1*var(--gk,1));z-index:3;gap:0;padding:calc(var(--su)*.2) calc(var(--su)*.3) calc(var(--su)*.22);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.pf.pdg-w{position:absolute}
+.pf::after,.pf-mini::after{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:calc(var(--su)*.63) calc(var(--su)*.83) calc(var(--su)*.56) calc(var(--su)*.9)}.pf-mini::after{border-radius:calc(var(--t)*.098) calc(var(--t)*.068) calc(var(--t)*.118) calc(var(--t)*.058)}   /* white inside: the colour only peeks out behind the card, so the picture stays calm */
+.pf.gone{z-index:5;pointer-events:none}
+.pf-pic{flex:1;min-height:0;width:100%;pointer-events:none}
+.pf-w{flex:none;width:100%;display:grid;place-items:center;font-weight:700;line-height:1.08;text-align:center;pointer-events:none}.pf-w span{display:inline-block;padding-bottom:.06em}
+.pf.now .pf-w,.pf.nop .pf-pic{display:none}.pf.nop .pf-w{flex:1}
+.pf-tag{position:absolute;top:5%;left:50%;z-index:2;transform:translateX(-50%) rotate(-3deg);padding:.12em .5em .2em;border:calc(var(--su)*.12) solid #000;border-radius:calc(var(--su)*.6) calc(var(--su)*.46) calc(var(--su)*.68) calc(var(--su)*.42);background:#5BC763;font-size:calc(var(--su)*1.05);line-height:1.05;white-space:nowrap;opacity:0;pointer-events:none}
+.pf-tag.l{left:auto;right:5%;transform:rotate(5deg);background:#FFD430}.pf-tag.u{top:auto;bottom:4%}.pf-tag.r{left:5%;transform:rotate(-5deg);background:#fff}
+.pg-root .pf-b.n{padding:0}.pg-root .pf-undo{position:absolute;z-index:4;font-size:calc(var(--su)*.46);min-height:calc(var(--su)*.92)}
+.pf-ear img{width:52%}.pf-ear svg{left:26%;bottom:auto;top:calc(100% - var(--su)*.04);width:calc(var(--su)*.58)}
+.pf-svg,.pf-goal{position:absolute;pointer-events:none}.pf-svg{z-index:0}.pf-svg svg{display:block;width:100%;height:100%;overflow:visible}
+.pf-goal{z-index:1;width:0;height:0}.pf-goal img{position:absolute;height:auto}
+.pf-step .pf-col{fill:var(--c);opacity:0}.pf-step.on .pf-col{opacity:1}.pf-step{transform-box:fill-box;transform-origin:50% 50%}.pf-step.new{animation:pfStep .5s .12s both}@keyframes pfStep{0%,100%{transform:none}40%{transform:scale(1.22)}}
+.pf-ding{width:calc(var(--su)*1.7);left:calc(var(--su)*-.85);bottom:calc(var(--su)*-.06);transform-origin:50% 90%}.pf-ding.ring{animation:pgRing .8s 2 both}
+.pf-planet{width:calc(var(--su)*2.1);left:calc(var(--su)*-1.05);top:calc(var(--su)*-.98)}.pf-ding.small{width:calc(var(--su)*1.12);left:calc(var(--su)*-.62);bottom:calc(var(--su)*.62)}
+.pf-palm{width:calc(var(--su)*3.5);left:calc(var(--su)*-1.75);top:calc(var(--su)*-1.2)}.pf-ban{width:calc(var(--su)*1.05);left:calc(var(--su)*.12);top:calc(var(--su)*-.06);transform-origin:50% 8%}.pf-ban.ring{animation:pgRing .8s 2 both}
+.pf-rocket{position:absolute;left:0;top:0;z-index:6;width:104px;height:228px;margin:-228px 0 0 -52px;transform-origin:52px 228px;pointer-events:none;will-change:transform}
+.pf-rocket>img{position:absolute;left:52px;top:114px;width:228px;height:auto;transform:translate(-50%,-50%) rotate(-90deg)}.pf-rocket>.pf-fire{width:52px;top:228px;opacity:0}.pf-rocket.fly>.pf-fire{opacity:1}
+.pf-rocket span{position:absolute;left:29px;top:52px;width:46px;height:46px;display:grid;place-items:end center;overflow:hidden;border:7px solid #000;border-radius:52% 47% 50% 48%;background:#CFE0FF}.pf-rocket span img{height:38px;width:auto}
+.pf-all{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pg-root .pf-mini{--k:calc(.5*var(--gk,1));--b:calc(var(--t)*.03);--r:calc(.6*var(--gk,1));position:absolute;display:flex;flex-direction:column;align-items:center;padding:calc(var(--t)*.04);border:calc(var(--t)*.032) solid #000;border-radius:calc(var(--t)*.13) calc(var(--t)*.1) calc(var(--t)*.15) calc(var(--t)*.09);background:#fff;pointer-events:auto;touch-action:manipulation}
+.pf-mini .pic{flex:1;min-height:0;width:100%;pointer-events:none}.pf-mini>span{flex:none;width:100%;height:23%;display:grid;place-items:center;overflow:hidden}.pf-all.long .pf-mini>span{height:35%}.pf-all .pf-mini.nop>span{height:100%}.pf-mini i{display:inline-block;font-style:normal;line-height:1.04;text-align:center;padding-bottom:.05em}
+.pf-mini.hey{animation:pgYes .45s}
