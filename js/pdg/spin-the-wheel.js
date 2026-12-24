@@ -28,7 +28,7 @@ PdgShow.remake('wheel', old => {
     const fill = () => st.card.replaceChildren(...[sp && pic(it, 'pg-pic'), sw && h('div', { class: 'pg-w' + (sp ? '' : ' solo') }, w), sp && sw && norm(it.clue) && h('div', { class: 'pg-clue' }, norm(it.clue)),
       h('div', { class: 'pg-row' }, c.canSpeak && S.speaker(() => c.say(it)), !(sp && sw) && p && S.small(sp ? 'Show the word' : 'Show the picture', () => { sp = sw = true; fill(); c.say(it); }), S.small('Next', () => close(false), 'pg-next'))].filter(Boolean)) || S.fit(st.card);
     fill(); st.card.hidden = false; layout(); S.outOfPop(st.card, st.wheel, st.root); st.goBtn.hidden = true; st.dingBtn.hidden = false; st.dingBtn.classList.remove('off', 'in'); void st.dingBtn.offsetWidth; st.dingBtn.classList.add('in');
-    if (mode === 'both') c.later(() => c.say(it), 350);   // in Pictures or Words mode the children answer first
+    if (mode === 'both') c.later(() => c.say(it), S.AFTER);   // in Pictures or Words mode the children answer first
   }
   function close(right) {
     if (!st.it) return; const it = st.it; st.it = null; st.dingBtn.classList.add('off');

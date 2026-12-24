@@ -18,9 +18,10 @@ const PdgShow = (() => {
   const line = h('div', { class: 'pg-line', 'aria-hidden': 'true' }), nod = h('div', { class: 'pg-nod', 'aria-hidden': 'true' });
   $('.gbar .gtitle').after(line); $('#scr-game .gbar').after(nod);
   let queue = [], here = [], last = 0, nodT = 0;
-  /* Their own sounds (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use (a new take needs a new file name, or iPads keep the old one). LOUD = how loud; the most is .44. */
-  const Snd = makeGameAudio('pdg', {}), FILE = { pop: 'pop-4', ding: 'ding-2', go: 'go-3' }, LOUD = { pop: .4, ding: .42, go: .36 }, ready = () => Snd.open(false, Object.values(FILE));
-  const voice = (who, v) => Snd.play(FILE[who], LOUD[who] * (v || 1)), bell = v => voice('ding', (v || .2) * 5);
+  /* They say their names (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use, with its number on the listening page (a new take needs a new file name, or iPads keep the old one).
+     LOUD = how loud; the most is .44. AFTER = how long to wait after Pop says "Pop!" before the recorded word, so they never talk at the same time. */
+  const Snd = makeGameAudio('pdg', {}), FILE = { pop: 'pop-9', ding: 'ding-9', go: 'go-9' }, LOUD = { pop: .44, ding: .44, go: .42 }, AFTER = 580, ready = () => Snd.open(false, Object.values(FILE).concat('ding-2'));
+  const voice = (who, v) => Snd.play(FILE[who], LOUD[who] * (v || 1)), bell = v => voice('ding', (v || .2) * 5), chime = v => Snd.play('ding-2', v || .3);   // chime = only the ring, for when nobody should talk
   ready(); window.addEventListener('pointerup', () => setTimeout(ready, 60), { once: true });   // sounds can only be fetched after the first tap
   /** A new friend jumps into the line, from an element on the screen (or from under the bar). */
   function friend(from) {
@@ -177,5 +178,5 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { wrap, remake, friend, ding, bell, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  return { AFTER, wrap, remake, friend, ding, bell, chime, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();
