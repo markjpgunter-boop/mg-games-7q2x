@@ -5,7 +5,8 @@
    the question, and what was above it falls down with a bump. Pop asks, and spits out the answers. Then Answer, and who gets the points:
    Go runs in with the block and jumps up against the team's score with it. Nobody = Pop eats the block. An empty tower = its creature
    dances and joins the line of friends. Questions, points and category sets are the same as in js/games/jeopardy.js, which the normal page
-   still uses. New here: Whole class (points for the class) and 15, 20 or 25 questions. No time limits, nothing happens by itself. */
+   still uses. The choices have letters (A to D). A 300 block is a picture game (GAMES: blurry, zoomed in, quick flash, hidden), chosen under More
+   choices (Mark, 25 Dec): the yellow button shows a bit more, Answer shows it all. New here: Whole class (points for the class) and 15, 20 or 25 questions. No time limits, nothing happens by itself. */
 PdgShow.remake('jeopardy', old => {
   let c = null, st = null, T = null; const S = PdgShow, px = x => x.toFixed(1) + 'px';
   const VALUES = [100, 200, 300, 400, 500], KINDS = ['choose3', 'choose4', 'say', 'unscramble', 'spell'], ANSWER = '#5BC763';
@@ -28,9 +29,38 @@ PdgShow.remake('jeopardy', old => {
     else { const v = shuffle(validItems(c.set)), n = v.length, C = Math.min(+c.g.qs || 5, clamp(Math.floor(n / 2), 2, 5)); for (let i = 0; i < C; i++) cats.push({ items: shuffle(VALUES.map((_, r) => v[(5 * i + r) % n])), pool: v }); }
     cats.forEach((cat, i) => {
       const [name, col, who] = TOWERS[i]; cat.name = cat.name || name; cat.col = col; cat.who = who[rnd(who.length)]; cat.wide = PDG_WIDE[cat.who];
-      cat.blocks = cat.items.map((it, r) => ({ cat, r, item: Object.assign({}, it, { id: it.id + '#' + i + r }), value: VALUES[r], kind: kindFor(it, r), used: false, out: false, y: 0 }));
+      cat.blocks = cat.items.map((it, r) => ({ cat, r, item: Object.assign({}, it, { id: it.id + '#' + i + r }), value: VALUES[r], kind: kindFor(it, r), game: null, used: false, out: false, y: 0 }));
     });
+    // the picture games for the 300 blocks: all the chosen ones before one comes back
+    const on = [].concat(c.g.pics || []).filter(k => GAMES[k]), plain = [].concat(c.g.pics || []).includes('pic'); let bag = [];
+    shuffle(cats.flatMap(x => x.blocks).filter(b => b.kind === 'say' && hasPic(b.item))).forEach(b => { if (!bag.length) bag = shuffle(on.concat(plain ? ['pic'] : [])); b.game = GAMES[bag.pop()] || null; });
     return cats;
+  }
+
+  /* ---------- the picture games: start(q) hides the picture, more(q) shows a bit more (false = that was the last bit), all(q) shows it all ---------- */
+  const BLUR = [.08, .052, .032, .017, .008], ZOOM = [6.5, 4, 2.5, 1.6, 1], FLASH = [250, 400, 700, 1200], SQ = 4;   // how blurry, how big, how long (ms), squares in a row
+  const GAMES = {
+    blur: { label: 'Clearer', start(q) { q.step = 0; this.set(q, 0); }, set(q, ms) { const k = q.open ? 0 : BLUR[q.step] * st.card.at.w; q.pic.style.transition = ms ? 'filter ' + ms + 'ms, transform ' + ms + 'ms' : 'none'; q.pic.style.filter = k ? 'blur(' + k.toFixed(1) + 'px)' : 'none'; q.pic.style.transform = k ? 'scale(1.06)' : 'none'; }, more(q) { q.step++; this.set(q, 420); S.note(q.step); return q.step < BLUR.length - 1; }, all(q) { this.set(q, 200); } },
+    zoom: { label: 'Zoom out', start(q) { q.step = 0; q.pic.style.transformOrigin = '50% 45%'; this.set(q, 0); spot(q.pic).then(o => { if (st && st.q === q && !q.step) q.pic.style.transformOrigin = o; }); }, set(q, ms) { q.pic.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.3,1.3,.5,1)' : 'none'; q.pic.style.transform = 'scale(' + (q.open ? 1 : ZOOM[q.step]) + ')'; }, more(q) { q.step++; this.set(q, 420); S.fx('swish', .2); return q.step < ZOOM.length - 1; }, all(q) { this.set(q, 260); } },
+    flash: {
+      label: 'Flash!', start(q) { q.step = 0; q.cover = h('div', { class: 'jb-cover' }, '?'); q.view.append(q.cover); },
+      /** The card flips over, the picture is there for a moment, and it flips back. */
+      more(q) { const flip = (on, cb) => { S.fx('flip'); play(st.card, [{ transform: 'none' }, { transform: 'scaleX(.03)' }], 90); c.later(() => { if (st.q !== q) return; if (!q.open) q.cover.hidden = on; play(st.card, [{ transform: 'scaleX(.03)' }, { transform: 'none' }], 90); if (cb) c.later(cb, 90); }, 88); }; const ms = FLASH[Math.min(q.step++, FLASH.length - 1)]; q.wait = true; flip(true, () => c.later(() => { if (st.q !== q || q.open) return; flip(false, () => { q.wait = false; }); }, ms)); return true; },
+      all(q) { q.cover.hidden = true; }
+    },
+    tiles: {
+      label: 'Pop two!', start(q) { q.tiles = Array.from({ length: SQ * SQ }, (_, i) => { const e = h('button', { type: 'button', class: 'jb-tile', style: '--c:' + S.COLS[(i * 5 + Math.floor(i / SQ) * 2) % 6], 'aria-label': 'Square ' + (i + 1), onclick: () => { if (st.busy || q.open || e.off) return; Sfx.unlock(); this.pop(q, e); if (!q.tiles.some(x => !x.off)) st.more.hidden = true; } }); return e; }); q.grid = h('div', { class: 'jb-grid', style: '--n:' + SQ }, q.tiles); q.view.append(q.grid); },
+      pop(q, e, quiet) { e.off = true; if (!quiet) { S.cork(.3); st.pop.gulp(); } play(e, [{ transform: 'none' }, { transform: 'scale(1.18) rotate(' + (rnd(2) ? 8 : -8) + 'deg)', offset: .4 }, { transform: 'scale(0) rotate(40deg)' }], 200); c.later(() => { e.style.visibility = 'hidden'; }, 190); },
+      more(q) { const left = shuffle(q.tiles.filter(e => !e.off)); this.pop(q, left[0]); if (left[1]) c.later(() => { if (!q.open && !left[1].off) this.pop(q, left[1]); }, 130); return left.length > 2; }, all(q) { shuffle(q.tiles.filter(e => !e.off)).forEach((e, i) => { e.off = true; c.later(() => { e.off = false; this.pop(q, e, i % 3 > 0); }, i * 22); }); }
+    }
+  };
+  /** A good place to zoom in on: somewhere in the drawing, not in the white around it. */
+  async function spot(e) {
+    try {
+      const im = e.querySelector('img'); if (!im) return '50% 45%'; if (!im.complete) await im.decode(); const N = 24, cv = h('canvas', { width: N, height: N }), x = cv.getContext('2d', { willReadFrequently: true }), k = Math.min(N / im.naturalWidth, N / im.naturalHeight), w = im.naturalWidth * k, hh = im.naturalHeight * k; x.fillStyle = '#fff'; x.fillRect(0, 0, N, N); x.drawImage(im, (N - w) / 2, (N - hh) / 2, w, hh);
+      const d = x.getImageData(0, 0, N, N).data, full = (i, j) => { const o = (j * N + i) * 4; return Math.min(d[o], d[o + 1], d[o + 2]) < 225; }, good = []; for (let j = 4; j < N - 4; j++) for (let i = 4; i < N - 4; i++) { let n = 0; for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) if (full(i + a, j + b)) n++; if (n > 22) good.push([i, j]); }
+      if (!good.length) return '50% 45%'; const [i, j] = good[rnd(good.length)]; return ((i + .5) / N * 100).toFixed(0) + '% ' + ((j + .5) / N * 100).toFixed(0) + '%';
+    } catch (err) { return '50% 45%'; }
   }
 
   /* ---------- the towers ---------- */
@@ -87,28 +117,28 @@ PdgShow.remake('jeopardy', old => {
       const parts = wordParts(w); q.right = parts; q.words = scrambleParts(parts).map(wd => ({ el: h('div', { class: 'jb-wd' }), tiles: wd.map(x => ({ ch: x.ch, fixed: x.fixed, el: h('span', { class: x.fixed ? 'jb-fx' : 'jb-lt pdg-w pdg-w' + (1 + rnd(8)), style: '--c:' + b.cat.col }, x.ch) })) })); q.words.forEach(o => o.el.append(...o.tiles.map(t => t.el)));
       view.append(h('div', { class: 'jb-lts' }, q.words.map(o => o.el)), clue ? h('div', { class: 'jb-clue' }, h('span', null, clue)) : '');
     } else if (k === 'read') view.append(h('div', { class: 'jb-text' }, h('span', null, w)));
-    else if (p) { const e = pic(it); e.classList.add('pg-seen'); view.append(e); } else if (clue) view.append(h('div', { class: 'jb-text' }, h('span', null, clue)));
+    else if (p) { const e = pic(it); e.classList.add('pg-seen'); view.append(e); q.pic = e; q.view = view; } else if (clue) view.append(h('div', { class: 'jb-text' }, h('span', null, clue)));
     else view.append(h('button', { type: 'button', class: 'jb-hear', 'aria-label': 'Listen', onclick: () => c.say(it) }, h('img', { src: GAME_ART.sound, alt: '' })));
-    if (k === 'choose3' || k === 'choose4') q.opts = shuffle([it, ...pickItems(it, pool, k === 'choose3' ? 2 : 3, c.word)]).map((o, i) => { const e = answerBtn(c.word(o), i, () => tap(e)); e.ok = same(o); e.style.visibility = 'hidden'; return e; });
+    if (k === 'choose3' || k === 'choose4') q.opts = shuffle([it, ...pickItems(it, pool, k === 'choose3' ? 2 : 3, c.word)]).map((o, i) => { const e = answerBtn(c.word(o), i, () => tap(e), '', 'ABCD'[i]); e.ok = same(o); e.style.visibility = 'hidden'; return e; });
     st.ans.className = 'pg-ans pg-bans'; st.ans.replaceChildren(...(q.opts || [])); st.ans.hidden = !q.opts; q.ear = c.canSpeak && !(k !== 'spell' || !p && !clue) ? S.speaker(() => c.say(it)) : null;
     st.tag = h('b', { class: 'jb-tag', style: '--tc:' + b.cat.col }, b.value); st.card.className = 'pg-bbox jb-card pdg-w pdg-w' + b.shape; st.card.style.setProperty('--c', b.cat.col); st.card.replaceChildren(h('div', { class: 'pg-bin' }, view, st.word), st.tag, q.ear || ''); st.card.hidden = false; st.card.style.visibility = 'hidden';
-    show(); q.pop = false; st.pop.el.hidden = true; st.pop.say(''); if (st.pop.el.style) layQ();
+    show(); q.pop = false; st.pop.el.hidden = true; st.pop.say(''); q.game = b.game; if (q.game) st.more.querySelector('span').textContent = q.game.label; layQ(); if (q.game) q.game.start(q);
   }
-  const answerBtn = (label, i, fn, col) => { const e = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 3 % 8 + 1), onclick: fn }, h('span', null, label)); e.style.setProperty('--n', i); if (col) e.style.setProperty('--c', col); return e; };
+  const answerBtn = (label, i, fn, col, letter) => { const e = h('button', { type: 'button', class: 'pg-an pdg-w pdg-w' + (i * 3 % 8 + 1), onclick: fn }, letter && h('i', { class: 'jb-l' }, letter), h('span', null, label)); e.style.setProperty('--n', i); if (col) e.style.setProperty('--c', col); return e; };
   /** Which of the buttons can be seen. */
-  function show(...on) { [st.back, st.answer, st.yes, st.no].forEach(e => { const see = on.includes(e); if (see) e.classList.remove('off', 'ring'); if (see && e.hidden && e.classList.contains('pg-btn')) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } e.hidden = !see; }); }
+  function show(...on) { [st.back, st.answer, st.more, st.yes, st.no].forEach(e => { const see = on.includes(e); if (see) e.classList.remove('off', 'ring'); if (see && e.hidden && e.classList.contains('pg-btn')) { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } e.hidden = !see; }); }
   function layQ() {
     const q = st.q; if (!q) return; const { u, W, H } = st, top = u * (T ? T.n > 2 ? 1.95 : 1.75 : .5), end = H - u * .42, bh = u * 1.9, by = end - bh, right = W - u * .5, award = st.award, set = (e, x, y, w, hh) => Object.assign(e.style, { left: px(x), top: px(y), width: px(w), height: px(hh) }); let aw = u * 5, x0, cw, cx, cy, w, hh, ph, py, ax, ay, aww, ah;
     const n = st.ans.children.length, one = !award && !!q.opts && q.opts.some(e => S.long(e.textContent)), rows = one ? n : Math.ceil(n / 2); st.ans.classList.toggle('one', one); st.ans.classList.toggle('flat', q.wide); st.ans.style.gridTemplateColumns = '';
     if (q.wide) { ph = Math.min(u * 3, H * .3); hh = end - ph - u * .4 - top; w = W - u; cx = u * .5; cy = top; x0 = u * .55; py = H - u * .3; ax = x0 + ph + u * .3; if (award && T.n > 2) ax = u * .5; aww = right - ax; const cols = n === 5 ? 3 : n, rw = Math.ceil(n / Math.max(1, cols)); ah = Math.min(ph, rw * u * 1.35 + (rw - 1) * u * .28); ay = end - ah - (rw === 1 ? (ph - ah) * .4 : 0); st.ans.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; st.bubW = Math.min(u * 5, right - aw - u * 2.4 - (x0 + ph * .85)); }
     else {
       w = hh = Math.min(end - top, W - u * 8.5); cx = u * .55 + Math.max(0, W - w - u * 11.5) * .3; cy = top + (end - top - hh) / 2; x0 = cx + w + u * .6; cw = right - x0; aw = Math.min(aw, cw - u * 2.05); const low = award ? end : by - u * .35; ah = n ? Math.min(u * (award ? 1.35 : one ? 1.05 : 1.25) * rows + u * .28 * (rows - 1), (low - top) * (one ? .66 : .56)) : 0; ay = low - ah; ax = x0; aww = cw;
-      ph = Math.min(u * (n ? 3.6 : 4.8), (n ? ay : by) - top - u * .3); py = (n ? ay : by) - u * .22; st.bubW = right - (x0 + ph * .85);
+      const g = q.game && !q.open && !award ? by - u * 2.1 : 0, foot = n ? ay : g || by; if (g) set(st.more, right - aw, g, aw, u * 1.65); ph = Math.min(u * (n || g ? 3.6 : 4.8), foot - top - u * .3); py = foot - u * .22; st.bubW = right - (x0 + ph * .85);
     }
-    set(st.card, cx, cy, w, hh); st.card.at = { x: cx + w / 2, y: cy + hh / 2, w, h: hh }; if (n) { set(st.ans, ax, ay, aww, ah); const l = [...st.ans.children]; l.forEach(fitAns); if (!award) { const f = Math.min(...l.map(e => parseFloat(e.firstChild.style.fontSize))); l.forEach(e => { e.firstChild.style.fontSize = px(f); }); } }
+    set(st.card, cx, cy, w, hh); st.card.at = { x: cx + w / 2, y: cy + hh / 2, w, h: hh }; if (n) { set(st.ans, ax, ay, aww, ah); const l = [...st.ans.children]; l.forEach(fitAns); if (!award) { const f = Math.min(...l.map(e => parseFloat(e.lastChild.style.fontSize))); l.forEach(e => { e.lastChild.style.fontSize = px(f); }); } }
     st.pop.at(x0, py, ph); set(st.pop.bub, x0 + ph * .85, py - ph, Math.min(st.bubW, u * 7), Math.max(ph * .52, u * 1.1)); st.pop.fit();
     set(st.answer, right - aw, by, aw, bh); const yw = q.wide ? aw : Math.min(aw, cw - u * 2.95), nw = u * 2.5; set(st.yes, right - yw, by, yw, bh); set(st.no, right - yw - nw - u * .5, by, nw, bh); Object.assign(st.back.style, { left: px(right - aw - u * 2.05), top: px(by + bh - u * .92), width: px(u * 1.5) });
-    fitCard();
+    fitCard(); if (q.game && q.game.set && q.step != null) q.game.set(q, 0);
   }
   function fitAns(e) { const s = e.querySelector('span'); fitTo(s, st.u * .82, s.clientWidth, e.clientHeight * .84); }
   function fitCard() {
@@ -118,14 +148,16 @@ PdgShow.remake('jeopardy', old => {
   function fitWord() { fitTo(st.word.firstChild, st.u * 1.25, st.word.clientWidth, st.u * 1.62); }
   function popAsks() {
     const q = st.q; if (!q) return; st.pop.el.hidden = false; layQ(); q.pop = true; st.pop.say(q.task); play(st.pop.el.firstChild, [{ transform: 'translateY(115%)' }, { transform: 'translateY(-9%) scale(.96,1.05)', offset: .6 }, { transform: 'scale(1.06,.92)', offset: .82 }, { transform: 'none' }], 340, { easing: 'ease-out' });
-    const ready = () => { if (st.q !== q) return; st.busy = false; show(st.back, st.answer); if (q.k === 'spell' && !q.p && !q.clue) c.say(q.it); }; if (!q.opts) { S.cork(.3); return c.later(ready, 300); }
+    const ready = () => { if (st.q !== q) return; st.busy = false; show(st.back, st.answer, q.game && st.more); if (q.k === 'spell' && !q.p && !q.clue) c.say(q.it); }; if (!q.opts) { S.cork(.3); return c.later(ready, 300); }
     st.ans.classList.add('dealt'); c.later(() => S.deal(q.opts, st.pop, st.root, c, 110, ready), 180);
   }
+  /** The yellow button: a bit more of the picture. */
+  function showMore() { const q = st && st.q; if (!q || !q.game || q.open || st.busy || q.wait) return; Sfx.unlock(); st.pop.gulp(); if (!q.game.more(q)) c.later(() => { if (st.q === q && !q.open) { st.more.hidden = true; } }, 200); }
   /** One of the answers is tapped. */
   function tap(e) { const q = st.q; if (!q || q.open || st.busy || e.disabled) return; Sfx.unlock(); if (e.ok) return reveal(true); q.miss = true; e.disabled = true; e.classList.add('bad'); c.sfx('wrong'); }
   /** The answer is shown. hit = the class tapped the right one. */
   function reveal(hit) {
-    const q = st.q; if (!q || q.open || st.busy) return; Sfx.unlock(); q.open = true; st.busy = true; show(); let ms = 500; if (q.opts) q.opts.forEach(e => e.classList.add(e.ok ? 'good' : 'dim')); st.pop.say(''); st.pop.gulp(); const straight = hit && !q.miss && !T;
+    const q = st.q; if (!q || q.open || st.busy) return; Sfx.unlock(); q.open = true; st.busy = true; show(); if (q.game) q.game.all(q); let ms = 500; if (q.opts) q.opts.forEach(e => e.classList.add(e.ok ? 'good' : 'dim')); st.pop.say(''); st.pop.gulp(); const straight = hit && !q.miss && !T;
     if (q.words) ms = sortLetters(q) + 200; else if (q.k !== 'read') {
       const e = st.word.firstChild, chars = [...q.w]; st.card.classList.add('lit'); e.textContent = q.w; fitWord(); S.fx('swish', .16);
       if (q.k === 'spell' && chars.length < 16) { e.replaceChildren(...q.w.split(' ').flatMap((wd, i) => [i ? ' ' : '', h('span', { class: 'jb-w' }, [...wd].map(x => h('i', { class: 'jb-ch' }, x)))])); const l = [...e.querySelectorAll('.jb-ch')], gap = Math.min(150, 1100 / l.length); l.forEach((x, i) => { x.style.animationDelay = 200 + i * gap + 'ms'; c.later(() => S.note(i), 210 + i * gap); }); ms = 350 + l.length * gap; }
@@ -190,7 +222,8 @@ PdgShow.remake('jeopardy', old => {
     blurb: 'Say a tower and a number: “Blue, 300!” Bigger blocks are harder questions and win more points.',
     options: [{ key: 'mode', label: 'Play', choices: [['class', 'Whole class'], ['teams', 'Teams']], def: 'class' },
       { key: 'qs', label: 'Questions', choices: [['3', '15'], ['4', '20'], ['5', '25']], def: '5', show: go => go.cats !== 'sets' },
-      { key: 'cats', label: 'Towers', choices: [['auto', 'These words, mixed'], ['sets', 'A word set for each tower']], def: 'auto' }],
+      { key: 'cats', label: 'Towers', choices: [['auto', 'These words, mixed'], ['sets', 'A word set for each tower']], def: 'auto' },
+      { key: 'pics', label: 'Picture games for 300', multi: true, choices: [['blur', 'Blurry picture'], ['zoom', 'Zoomed in'], ['flash', 'Quick flash'], ['tiles', 'Hidden picture'], ['pic', 'Just the picture']], def: ['blur', 'zoom', 'flash', 'tiles'] }],
     hubExtra(set, redraw) { const e = old.hubExtra(set, redraw), n = chosenSets().length; e.textContent = 'Choose the word sets for the towers (' + (n ? n + ' chosen' : 'none yet') + ')'; return e; },
     init(ctx) {
       c = ctx; T = c.g.mode === 'teams' ? S.teams(c.teams(0, { step: 100, min: -99900 })) : null; if (c.g.cats === 'sets' && chosenSets().length < 2) toast('Choose 2 to 5 word sets first (More choices). Using these words for now.');
@@ -201,8 +234,8 @@ PdgShow.remake('jeopardy', old => {
         cat.el = h('div', { class: 'jb-cr' }, S.img('cast/' + cat.who)); cat.el.firstChild.style.animationDelay = (-Math.random() * 3).toFixed(2) + 's'; cat.star = S.img('star', 'jb-star'); cat.star.hidden = true; cat.sign = h('div', { class: 'jb-sign' }, h('span', null, cat.name)); 
       });
       st.board = h('div', { class: 'jb-board' }, h('i', { class: 'jb-floor' }), st.cats.map(x => [x.sign, x.blocks.map(b => b.el), x.star, x.el])); st.card = h('div', { class: 'pg-bbox jb-card', hidden: true }); st.ans = h('div', { class: 'pg-ans pg-bans', hidden: true });
-      st.answer = S.button('Answer', ANSWER, 1, () => reveal(false), 'ding'); st.yes = S.button('Right', ANSWER, 1, () => give(0), 'ding'); st.no = S.button('Wrong', '#FFD430', 5, () => give(-1)); st.no.classList.add('n'); st.back = S.small('Back', putBack, 'jb-back'); st.finish = S.small('Finish', () => { if (st && !st.busy) c.finish(); }, 'jb-finish'); [st.answer, st.yes, st.no, st.back].forEach(e => { e.hidden = true; });
-      st.board.append(st.finish); st.pop.el.hidden = true; st.pop.say(''); c.stage.append(st.root = h('div', { class: 'pg-root jb-root' }, st.board, T && T.el, st.card, st.ans, st.pop.el, st.pop.bub, st.back, st.no, st.yes, st.answer, st.go.el));
+      st.answer = S.button('Answer', ANSWER, 1, () => reveal(false), 'ding'); st.yes = S.button('Right', ANSWER, 1, () => give(0), 'ding'); st.no = S.button('Wrong', '#FFD430', 5, () => give(-1)); st.no.classList.add('n'); st.more = S.button('Clearer', '#FFD430', 6, showMore); st.more.classList.add('n', 'jb-more'); st.back = S.small('Back', putBack, 'jb-back'); st.finish = S.small('Finish', () => { if (st && !st.busy) c.finish(); }, 'jb-finish'); [st.answer, st.yes, st.no, st.back, st.more].forEach(e => { e.hidden = true; });
+      st.board.append(st.finish); st.pop.el.hidden = true; st.pop.say(''); c.stage.append(st.root = h('div', { class: 'pg-root jb-root' }, st.board, T && T.el, st.card, st.ans, st.pop.el, st.pop.bub, st.back, st.no, st.more, st.yes, st.answer, st.go.el));
       const lay = () => { layBoard(); st.cats.forEach(x => Object.assign(x.star.style, { left: px(x.mid - st.u * .55), top: px(st.floor - st.u * 1.15), width: px(st.u * 1.1) })); layQ(); }; c.onResize(lay); lay(); c.progress(0, st.total); if (T) T.setTurn(0);
       st.cats.forEach(cat => [...cat.blocks].reverse().map(b => b.el).concat(cat.el).forEach(e => { e.style.visibility = 'hidden'; }));
     },
