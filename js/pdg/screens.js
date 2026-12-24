@@ -140,7 +140,7 @@ const PDG = (() => {
   /** A big game card with a creature peeking over it. */
   function bigCard(id, i, text, set) {
     const g = Games.get(id), [col, who] = look(id), [x, up, tall] = PDG_PEEK[who] || PDG_PEEK.blob, no = why(g, set);
-    return h('button', { type: 'button', class: 'pdg-g' + (no ? ' off' : ''), onclick: () => pick(id) },
+    return h('button', { type: 'button', class: 'pdg-g' + (no ? ' off' : ''), 'data-game': id, onclick: () => pick(id) },
       peek(who, x, up, tall), h('span', { class: 'pdg-f pdg-w pdg-w' + WG[i % 6], style: 'border-radius:' + RG[i % 6] + ';--c:' + (no ? 'transparent' : col) },
         h('span', { class: 'pdg-f-pic' }, no ? h('span', { class: 'pdg-no' }, no) : gamePic(id)),
         h('span', { class: 'pdg-f-t' }, g.name, text && h('small', null, text))));
@@ -148,9 +148,32 @@ const PDG = (() => {
   /** A small game card: no colour and a reason when it can't be used with these words. */
   function tile(id, i, set) {
     const g = Games.get(id), no = why(g, set);
-    return h('button', { type: 'button', class: 'pdg-tile pdg-w pdg-wv pdg-b' + (no ? ' off' : ''), style: 'border-radius:' + R[i % 6] + ';--c:' + (no ? 'transparent' : look(id)[0]), onclick: () => pick(id) },
+    return h('button', { type: 'button', class: 'pdg-tile pdg-w pdg-wv pdg-b' + (no ? ' off' : ''), style: 'border-radius:' + R[i % 6] + ';--c:' + (no ? 'transparent' : look(id)[0]), 'data-game': id, onclick: () => pick(id) },
       h('span', { class: 'pdg-tile-pic' }, no ? h('span', { class: 'pdg-no' }, no) : gamePic(id)), h('span', { class: 'pdg-tile-t' }, g.name));
   }
+  /* ---------- the magnifier (Mark, 24 Dec): with a mouse, the game under it grows into a big card with its name and what you do ----------
+     The big card lies on top and lets the mouse through, so moving on to the next game works at once. Only its transform moves, so it stays smooth.
+     No effect with a finger (the iPad). */
+  let lens = null, lensT = 0;
+  function unlens(now) {
+    clearTimeout(lensT); const L = lens; lens = null; if (!L) return; if (now) { L.el.remove(); return; }
+    L.el.style.transform = L.small; L.el.classList.add('bye'); setTimeout(() => L.el.remove(), 240);
+  }
+  function magnify(card) {
+    unlens(); if (!card.isConnected || panel) return;
+    const id = card.dataset.game, g = Games.get(id), no = card.classList.contains('off') && why(g, deck()), [col, who] = look(id), [x, up, tall] = PDG_PEEK[who] || PDG_PEEK.blob;
+    const b = stage.getBoundingClientRect(), s = b.width / stage.offsetWidth, a = card.getBoundingClientRect(), W = stage.offsetWidth, H = stage.offsetHeight, cw = a.width / s, w = Math.min(Math.max(400, cw * 1.28), 560), cx = (a.left + a.width / 2 - b.left) / s, cy = (a.top + a.height / 2 - b.top) / s;
+    const el = h('div', { class: 'pdg-lens', 'aria-hidden': 'true', style: 'width:' + w + 'px' }, peek(who, x, up, tall), h('span', { class: 'pdg-f pdg-w pdg-w3', style: 'border-radius:' + RG[0] + ';--c:' + (no ? '#ddd' : col) },
+      h('span', { class: 'pdg-f-pic' }, gamePic(id)), h('span', { class: 'pdg-f-t' }, g.name, h('small', null, no || PDG_TEXT[id] || g.blurb))));
+    stage.append(el); const hh = el.offsetHeight, left = clamp(cx - w / 2, 22, W - w - 22), top = clamp(cy - hh / 2, up + 14, Math.max(up + 14, H - hh - 26));
+    const small = 'translate(' + (cx - left - w / 2).toFixed(1) + 'px,' + (cy - top - hh / 2).toFixed(1) + 'px) scale(' + (cw / w).toFixed(3) + ')';
+    el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transform = small; void el.offsetWidth; el.classList.add('on'); el.style.transform = 'none'; lens = { el, card, small };
+  }
+  stage.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return; const card = e.target.closest && e.target.closest('[data-game]'); if (lens && card === lens.card) { clearTimeout(lensT); return; }
+    clearTimeout(lensT); if (card) lensT = setTimeout(() => magnify(card), lens ? 30 : 110); else if (lens) lensT = setTimeout(unlens, 130);   // a short wait: crossing a gap, or the whole page, doesn't make it flicker
+  });
+  stage.addEventListener('pointerleave', () => unlens()); stage.addEventListener('scroll', () => unlens(), true); stage.addEventListener('pointerdown', () => unlens(true), true);
   const btn = (label, cls, style, onclick, extra) => h('button', Object.assign({ type: 'button', class: 'pdg-btn pdg-b ' + cls, style, onclick }, extra || {}), label);
 
   /* ---------- 1. home ---------- */

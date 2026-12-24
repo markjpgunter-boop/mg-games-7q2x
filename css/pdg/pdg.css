@@ -122,6 +122,12 @@
 .pdg-every-h h2{margin:0 0 12px!important;font-size:38px}
 .pdg-every-h span{margin:0 0 12px auto;font-size:28px;font-weight:700}
 
+/* the magnifier: the game under the mouse, big (js/pdg/screens.js, magnify) */
+.pdg-lens{position:absolute;z-index:8;display:flex;flex-direction:column;pointer-events:none;will-change:transform;transform-origin:50% 50%;transition:transform .34s cubic-bezier(.22,1.25,.36,1)}
+.pdg-lens.bye{z-index:7;opacity:0;transition:transform .22s ease-in,opacity .08s .14s}
+.pdg-lens .pdg-f-pic{flex:none;aspect-ratio:8/5}.pdg-lens .pdg-f-t{font-size:35px}.pdg-lens .pdg-f-t small{font-size:21px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.pdg-lens,.pdg-lens.bye{transition:none}}
+
 /* surprise me */
 .pdg-sur{position:absolute;inset:0;z-index:5;background:#FF74B4;display:flex;align-items:center;gap:40px;padding:50px 60px 42px 40px}
 .pdg-sur-l{flex:none;width:400px;display:flex;flex-direction:column}
