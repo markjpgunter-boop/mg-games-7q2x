@@ -311,6 +311,37 @@
 .pg-btn small{display:none}.pg-btn.two small{display:block;font-size:calc(var(--su)*.42);font-weight:700}.pdg-new.g-speed .pg-btn.two{font-size:calc(var(--su)*.95)}
 .pr-who{z-index:6;grid-template-columns:1fr}.pr-ask{position:absolute;z-index:6;height:calc(var(--su)*1.1);display:grid;place-items:center;font:700 calc(var(--su)*.75)/1 var(--pdg-font);-webkit-text-stroke:calc(var(--su)*.16) #fff;paint-order:stroke fill}.pr-ask[hidden]{display:none}
 
+/* claw machine: the machine is drawn in units (1220 x 1000) and made as big as the screen allows (js/pdg/claw-machine.js, layout) */
+.cm-m,.cm-w,.cm-in,.cm-full,.cm-back,.cm-logo,.cm-toy,.cm-lamp,.cm-joy,.cm-hang,.cm-claw,.cm-trolley,.cm-cable,.cm-prize,.cm-board,.cm-hold,.cm-win,.cm-star{position:absolute}
+.cm-m{left:0;top:0;width:1220px;height:1000px;transform-origin:0 0;z-index:1;pointer-events:none}.cm-full{left:0;top:0;width:100%;height:100%}.cm-back{inset:0;z-index:0}
+.cm-in{left:70px;top:150px;width:1080px;height:545px;overflow:hidden}.cm-w{left:-70px;top:-150px;width:1220px;height:1000px}
+.cm-logo{left:336px;top:23px;width:548px;height:auto}
+.cm-toy img{display:block;width:100%;height:100%}.cm-b{height:100%;transform-origin:50% 100%;animation:cmBreathe 1.5s var(--d) infinite alternate ease-in-out}@keyframes cmBreathe{from{transform:scale(1.012,.985)}to{transform:scale(.99,1.02)}}
+.cm-toy{transform-origin:50% 100%}.cm-toy.held{transform-origin:50% 0}.cm-toy.heavy .cm-b{transform-origin:50% 0;animation:cmHeavy .09s infinite alternate}@keyframes cmHeavy{from{transform:translateX(-2%) scale(.93,1.12)}to{transform:translateX(2%) scale(.93,1.13)}}
+.cm-tag{position:absolute;right:-12px;bottom:-4px;z-index:2;width:46px;height:46px;display:grid;place-items:center;border:6px solid #000;border-radius:52% 47% 50% 48%;background:#fff;color:#000;font:700 23px/1 var(--pdg-font)}.cm-tag.s2{width:54px;height:54px;font-size:28px}.cm-tag.s3{width:66px;height:66px;font-size:35px}
+.cm-toy.ok .cm-tag{background:var(--tc)}.cm-toy.ok .cm-tag.s1{color:#fff}
+.cm-lamp{display:grid;place-items:center}.cm-lamp img{position:absolute;inset:0;width:100%;height:100%}.cm-lamp .lit{visibility:hidden}.cm-lamp.on .lit{visibility:visible}.cm-lamp b{position:relative;color:#fff;opacity:.55;font:700 1em/1 var(--pdg-font)}.cm-lamp.on b{color:#000;opacity:1}.cm-lamp.on:nth-of-type(1) b{color:#000}
+.cm-lamp.need .lit{animation:cmBlink .34s 5 steps(2,jump-none)}@keyframes cmBlink{from{visibility:visible}to{visibility:hidden}}
+.cm-joy{left:566px;top:722px;width:200px;height:200px;visibility:hidden}.cm-joy.see{visibility:visible}.cm-stick{position:absolute;left:57px;top:0;width:86px;transform-origin:50% 88%}.cm-base{position:absolute;left:28px;top:128px;width:144px}
+.cm-go{margin-top:-200px}
+.cm-hang{left:0;top:0;width:0;height:0}.cm-claw{left:0;top:0;width:0;height:0}.cm-cable{left:-4px;top:-14px;width:8px;background:#000}
+.cm-hub{position:absolute;left:-44px;top:-6px;width:88px;height:auto}.cm-f{position:absolute;left:-76px;top:42px;width:78px;height:120px;transform-origin:75.4% 11.5%}.cm-f.r{left:-41.6px}.cm-mid{position:absolute;left:-18px;top:46px;width:36px;height:102px}
+.cm-trolley{left:-56px;top:224px;width:112px;height:auto}
+.cm-case{--k:calc(.5*var(--gk,1));--b:calc(var(--su)*.1);--r:calc(.5*var(--gk,1));border:calc(var(--su)*.1) solid #000;border-radius:calc(var(--su)*.3) calc(var(--su)*.22) calc(var(--su)*.34) calc(var(--su)*.2);background:#fff}.cm-case.pdg-w{position:absolute}
+.cm-board{left:calc(var(--su)*-.04);right:calc(var(--su)*-.04);background:#FFD430;border:calc(var(--su)*.07) solid #000;border-width:calc(var(--su)*.075) 0 calc(var(--su)*.065)}.cm-empty{position:absolute;height:auto;opacity:.16}.cm-empty[hidden]{display:none}
+.cm-bulb{position:absolute;width:20px;height:20px;border:5px solid #000;border-radius:50% 46% 52% 48%;background:#fff}.cm-m.live .cm-bulb{animation:cmBulb .5s calc(var(--n)*-.25s) infinite steps(2,jump-none)}@keyframes cmBulb{from{background:#fff}to{background:#FFD430}}
+.cm-prize{z-index:4;transform-origin:50% 100%;pointer-events:none}.cm-prize img{display:block;width:100%;height:100%;transform-origin:50% 100%}
+.cm-hold{z-index:5;transform-origin:50% -20%}.cm-hold.up{transform:translateY(-112%);transition:transform .26s ease-in}.cm-hold.in{animation:cmIn .62s both}@keyframes cmIn{0%{transform:translateY(-112%)}48%{transform:translateY(2.5%) rotate(2.4deg)}70%{transform:rotate(-1.6deg)}86%{transform:rotate(.7deg)}100%{transform:none}}
+.cm-card{left:0;right:0;top:22.5%;bottom:0;padding:calc(var(--su)*.2) calc(var(--su)*.24)}.cm-card.pdg-w{position:absolute}.cm-hold.fall .cm-card{transform:translate(-8%,190%) rotate(-24deg);transition:transform .42s cubic-bezier(.5,0,.9,.6)}.cm-hold.fall .cm-rope,.cm-hold.fall .cm-grip{transform:translateY(-260px);transition:transform .34s .06s ease-in}
+.cm-root .cm-word{position:absolute;right:calc(var(--su)*.34);bottom:calc(var(--su)*.34);z-index:3;font-size:calc(var(--su)*.46);min-height:calc(var(--su)*.9)}.cm-word[hidden]{display:none}
+.cm-rope{position:absolute;left:calc(50% - var(--su)*.05);top:-20%;height:30%;width:calc(var(--su)*.1);background:#000}
+.cm-grip{position:absolute;left:50%;top:9.5%;width:0;height:0;z-index:3;scale:calc(var(--gk,1)*1.02)}.cm-grip .cm-f{transform:rotate(26deg)}.cm-grip .cm-f.r{transform:scaleX(-1) rotate(26deg)}
+.cm-star{z-index:8;height:auto;pointer-events:none}
+.cm-shout{margin:-.9em 0 0 -2.6em;animation-duration:1.4s;white-space:nowrap}
+.cm-win{z-index:7;pointer-events:none;visibility:hidden}.cm-win.on{visibility:visible}.cm-win>*{position:absolute}.cm-win .cm-tag.big{right:auto;bottom:auto;border-width:calc(var(--su)*.12);background:var(--tc);animation:cmTag .4s .5s both}@keyframes cmTag{0%{transform:scale(0) rotate(-60deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:rotate(-6deg)}}
+.cm-teams .tm-chip{pointer-events:auto}.pdg-new .cm-teams.tm-bar{inset:0;display:block;background:none;box-shadow:none;border:0;pointer-events:none;z-index:3}
+.pdg-new.g-claw .pg-btn.d{padding:0 calc(var(--su)*.16) 0 calc(var(--su)*1.72);justify-content:center;font-size:calc(var(--su)*.93)}.pdg-new.g-claw .pg-btn.n{font-size:calc(var(--su)*.66);padding:0}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}
