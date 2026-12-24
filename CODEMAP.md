@@ -38,6 +38,22 @@ comment at the top of the single-file version (split up on 6 Dec 2026).
 | `homework-sets.json` | which sets go on the homework site: one `{ "pack": "<file.json>", "set": "<set id>" }` per set; add a line and push, no code change |
 | `wrangler.homework.jsonc` | Cloudflare Worker `mg-hw-4k9p` (homework site, `https://mg-hw-4k9p.mark-jp-gunter.workers.dev/`), serves `./dist-homework` |
 
+## The Pop Ding Go test page (`new.html`, 24 Dec 2026)
+Mark's own site in the new look, beside the normal page. Same sets, pictures and class lists; its choices (timer, teams, game options, ticked
+sets) are kept apart, so it never changes the normal page. The games are the shared files. Rules for the look: the project's `rebrand-plan.md`.
+| File | What |
+|---|---|
+| `new.html` | made from `index.html` by `tools/build_new.py`: never edit it by hand |
+| `js/pdg/keep-apart.js` | keeps this page's choices under `pdg.…` names in the browser's storage |
+| `js/pdg/data.js` | the game groups, each game's colour, creature and short text (a new game: add its id to a group and to `PDG_LOOK`, and its picture as `pics/pdg/games/<id>.webp`) |
+| `js/pdg/screens.js` | the four screens (home, choose words, choose a game, start), More choices, Surprise me; takes over `Library.show` and `Hub.show` |
+| `css/pdg/shapes.css`, `css/pdg/pdg.css` | the eight wobbly colour shapes; all the styles, inside `.pdg` |
+| `pics/pdg/` | Pop, Ding, Go, logos, the creatures (`cast/`) and what each game looks like (`games/`) |
+| `js/pdg/version.json` | the new look's own number, so the normal page isn't offered an update |
+
+After a change to `css/pdg/` or `js/pdg/`: `python3 tools/build_new.py --bump` (not `bump_build.py`), commit, push.
+`bump_build.py` makes `new.html` again by itself. Still the old look: inside the games, the end screens, the timer, the editor, Eiken.
+
 ## The two rules about order
 1. **Scripts run in the order listed in `index.html`**, as classic scripts sharing one global scope, the same order
    as the old single file. A file may use anything declared in the files above it. Code that runs *while a file

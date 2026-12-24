@@ -4,6 +4,7 @@ Changes, all to the same value:
   - the BUILD line in index.html
   - every ?v=... on the css/ and js/ links in index.html
   - "build" in version.json
+  - new.html is made again from index.html (tools/build_new.py)
 
 Usage (from the repo folder):
   python3 tools/bump_build.py               today's date (Japan time) + the next letter, e.g. 2026-12-06b
@@ -41,4 +42,6 @@ html = html.replace(m.group(0), f"const BUILD = '{new}';", 1)
 html, n = re.subn(r'\?v=' + re.escape(old) + r'"', f'?v={new}"', html)
 index.write_text(html, encoding='utf-8')
 (root / 'version.json').write_text(json.dumps({'build': new}) + '\n', encoding='utf-8')
+import build_new   # new.html (the Pop Ding Go test page) is made from index.html
+build_new.build()
 print(f'BUILD {old} -> {new} ({n} file links updated, version.json updated)')
