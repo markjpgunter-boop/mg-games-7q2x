@@ -389,6 +389,20 @@
 .pdg-new.g-peek .pg-bub svg{left:66%}.pdg-new.g-peek .pg-bub{transform-origin:70% 100%;font-size:calc(var(--su)*.85)}
 .pdg-new.g-peek .pg-btn.n{font-size:calc(var(--su)*1.4)}.pdg-new.g-peek .pg-btn.d{padding:0 calc(var(--su)*.12) 0 calc(var(--su)*1.65);justify-content:center;font-size:calc(var(--su)*.96)}.pdg-new.g-peek .pg-btn.d img{left:calc(var(--su)*-.42);height:calc(var(--su)*1.95)}
 
+/* shadow match: a sheet on a rail, a lamp behind it (js/pdg/shadow-match.js). shw-who = somebody behind the sheet: only his shadow */
+.shw-sheet{position:absolute;z-index:2;will-change:transform}.shw-back,.shw-line,.shw-clip{position:absolute;inset:0;pointer-events:none}.shw-back svg,.shw-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.shw-light{transform:scale(.3);transform-origin:50% 50%;opacity:0;transition:transform .16s ease-out,opacity .08s}.shw-sheet.on .shw-light{transform:none;opacity:1}
+.shw-clip{opacity:0;transition:opacity .1s}.shw-sheet.on .shw-clip{opacity:1}
+.shw-sh{position:absolute}.shw-sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.shw-sh[hidden],.shw-rail[hidden]{display:none}
+.shw-who{position:absolute;left:0;top:0;transform-origin:50% 100%;filter:brightness(0)}.shw-who>img:first-child{width:100%;height:100%;object-fit:contain}.shw-zzz{position:absolute;right:-24%;top:-34%;width:46%;height:auto}.shw-clip .pg-go{filter:brightness(0)}
+.shw-rail{position:absolute;z-index:1;overflow:visible}.shw-peg{position:absolute;z-index:3;pointer-events:none}.shw-peg svg{display:block;width:100%;height:100%;overflow:visible}
+.shw-view{position:absolute;overflow:hidden;transform-origin:50% 0;transition:transform .3s .25s ease-out}.lit .shw-view{transform:scale(var(--up,1))}.shw-pic{position:absolute;object-fit:contain}
+.shw-card .pg-bword{transition-delay:.25s}.two .shw-card .pg-bword{height:calc(var(--su)*1.5)}
+.shw-long{--k:calc(.9*var(--gk,1));--b:calc(var(--su)*.13);--r:calc(1*var(--gk,1));position:absolute;z-index:1;display:grid;place-items:center;border:calc(var(--su)*.13) solid #000;border-radius:calc(var(--su)*.6) calc(var(--su)*.5) calc(var(--su)*.7) calc(var(--su)*.46);background:#fff;font-weight:700;line-height:1.05;text-align:center}.shw-long[hidden]{display:none}.shw-long.lit{animation:pgIn .35s both}
+.two .shw-card .pg-say{display:none}.pdg-new.g-shadow .two .pg-btn.d{font-size:calc(var(--su)*.86);padding-left:calc(var(--su)*1.55)}
+.pg-root .shw-opts{position:absolute;z-index:4;display:grid;grid-auto-rows:1fr;gap:calc(var(--su)*.26)}.pg-root .shw-opts[hidden]{display:none}.shw-opts.wait{pointer-events:none}
+.pdg-new.g-shadow .pg-btn.n{font-size:calc(var(--su)*1.35)}.pdg-new.g-shadow .pg-btn.d{padding:0 calc(var(--su)*.12) 0 calc(var(--su)*1.6);justify-content:center;font-size:calc(var(--su)*.88)}.pdg-new.g-shadow .pg-btn.d img{left:calc(var(--su)*-.42);height:calc(var(--su)*1.95)}.pdg-new.g-shadow .pg-bub svg{left:66%}.pdg-new.g-shadow .pg-bub{transform-origin:70% 100%;font-size:calc(var(--su)*.85)}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}

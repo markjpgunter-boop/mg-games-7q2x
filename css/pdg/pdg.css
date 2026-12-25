@@ -250,3 +250,4 @@
 .pdg-notes p{font-size:23px;font-weight:500;line-height:1.35}
 .pdg-crowd{border-top:6px solid #000;height:202px;padding:0 20px;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start}
 .pdg-crowd img{width:auto}
+.pdg-note{margin:-4px 0 0;font-size:21px;line-height:1.25;font-weight:500}

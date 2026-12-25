@@ -100,6 +100,7 @@ const PDG = (() => {
     if (g.gsFrom && gsUnit(set) < g.gsFrom) return 'GrapeSEED Unit ' + g.gsFrom + (g.gsFrom < 8 ? ' or later' : ' only');
     const valid = validItems(set);
     if (valid.length < (g.minItems || 1)) return 'Needs ' + plural(g.minItems, 'word') + ' or more';
+    if (g.needs && valid.filter(g.usable).length < g.needs) return PDG_NEEDS[g.id];   // needs = how many words must fit (Shadow match)
     return g.usable && !valid.some(g.usable) ? PDG_NEEDS[g.id] || 'Needs words with pictures' : '';
   }
   function favourites(set) {
@@ -336,6 +337,7 @@ const PDG = (() => {
             !P.always && h('div', { class: 'pdg-row' }, choice('Whole class', !P.is, 0, P.off, ' wide'), choice('Teams', P.is, 1, P.on)),
             (P.always || P.is) && P.nums.length > 1 && h('div', { class: 'pdg-row' }, P.nums.map((n, i) => choice(n, n === P.num, i, () => P.setNum(n))))),
           T.map(t => h('div', null, h('h2', null, t.label), h('div', { class: 'pdg-row ' + (t.choices.length === 4 || t.choices.length === 5 && t.choices.every(x => String(x[1]).length < 3) ? 'four' : 'wrap') }, t.choices.map(([v, l], i) => choice(l, String(v) === String(t.value), i + 1, () => t.set(v)))))),
+          g.note && set && !no && g.note(set) && h('p', { class: 'pdg-note' }, g.note(set)),
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
             !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
