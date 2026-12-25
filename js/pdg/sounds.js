@@ -31,6 +31,8 @@ const PdgSounds = (() => {
     inflate: ['inflate-1', .34, 1, .05], melt: ['melt-1', .4, 1, .06], crack: ['crack-1', .44, 1, .06],
     // Magic cards: the giant hands, the bomb's fuse (one second of it), Pop swallows it, the cloud snores, somebody freezes, the robot suit falls, round and round
     clap: ['clap-1', .44, 1, .03], fuse: ['fuse-1', .3, 1, .04], gulp: ['gulp-1', .44, 1, .04], snore: ['snore-1', .36, 1, .04], ice: ['ice-1', .4, 1, .04], clank: ['clank-1', .4, 1, .04], whirl: ['whirl-1', .36, 1, .03],
+    // Lava tower: something hits Go on the head, steam, the rubber duck in the hot bath (recorded for Boss battle)
+    bonk: ['../../boss/bonk', .34, 1, .05], steam: ['../../boss/steam1', .24], quack: ['../../boss/duck', .3],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)

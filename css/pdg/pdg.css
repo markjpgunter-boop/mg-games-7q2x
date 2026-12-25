@@ -162,7 +162,7 @@
 /* the themes next to the card: small pictures that share the free space (.z = this game has them: the right side is wider and Go! a little smaller) */
 .pdg-start.z{grid-template-columns:1.28fr 1fr;gap:56px}.pdg-start.z .pdg-choices{gap:16px}.pdg .pdg-start.z .pdg-choices h2{margin-bottom:9px;font-size:27px}.pdg .pdg-start.z .pdg-choice{height:56px;font-size:22px}
 .pdg-themes{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-.pdg-tiles{flex:0 1 calc(var(--rows)*128px);min-height:calc(var(--rows)*82px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:12px 11px}
+.pdg-themes .pdg-tiles{flex:0 1 calc(var(--rows)*128px);min-height:calc(var(--rows)*82px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:12px 11px}
 .pdg .pdg-tile{--k:.6;--b:5px;--r:.35;min-width:0;min-height:0;display:flex;flex-direction:column;padding:3px 0 0;border:5px solid #000;background:#fff;text-align:center;line-height:1}
 .pdg-tile-p{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;margin:0 3px;border-radius:14px 12px 5px 5px;background:#FFD430}.pdg-tile-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pdg-tile-p b{font-size:38px;line-height:1}
 .pdg-tile-n{flex:none;margin:0 -2px;padding:4px 0 5px;font-size:15px;letter-spacing:-.01em;line-height:1;font-weight:700;white-space:nowrap}.pdg-tiles[style*="cols:5"] .pdg-tile-n{font-size:13.5px;letter-spacing:-.02em}.pdg-tiles[style*="cols:3"] .pdg-tile-n{font-size:17px}

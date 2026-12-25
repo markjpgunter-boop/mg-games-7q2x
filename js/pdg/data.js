@@ -99,6 +99,7 @@ const PDG_TEXT = {
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
   peek: "A picture hides behind the squares. Go hops over them. Shout “Stop!” and that square is gone! What is it?",
   pyramid: "Say your answer, then bet: Maybe, Sure or Totally! Climb to the treasure door at the top.",
+  lava: "Go is stuck in a volcano! Every right answer is a new block under his feet. Get to the top before the lava monster!",
   treasure: "Pick a square and answer its question. Right: dig for treasure! Wrong: the tide comes closer.",
   boss: "Choose an attack and answer its question. Right: your hero throws it at the boss!",
   cafe: "One team is the customer and asks for the food. The next team is the shopkeeper.",
