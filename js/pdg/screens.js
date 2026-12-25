@@ -326,24 +326,26 @@ const PDG = (() => {
     return { label: Z.label, big: has(real(now)) && !['missing', 'gameshow'].includes(g.id) ? 'themes/' + g.id + '-' + real(now) : '', set: v => setOpt(g, o.key, v), list: o.choices.map(([v, l]) => ({ v, name: Z.short[v] || l, on: String(v) === now, pic: has(real(String(v))) ? 'themes/' + g.id + '-' + real(String(v)) + '-s' : '', sign: v === 'off' ? '–' : '?' })) };
   }
   function startScreen() {
-    const g = Games.get(S.game), set = deck(), opts = gopt(g), no = why(g, set), [col, friend] = look(g.id), P = who(g, opts), T = long(g, opts), Z = themes(g, opts), [x] = PDG_PEEK[friend] || [55], small = T.length > 3 || Z && T.length + (P ? 1 : 0) > 2;
+    const g = Games.get(S.game), set = deck(), opts = gopt(g), no = why(g, set), halt = set && !no && g.stop ? g.stop(set) : '', mix = set && !no && g.mix ? g.mix(set) : [], note = set && !no && g.note ? g.note(set) : '',   // halt = what is still missing before Go! (Odd one out: a second set), mix = sets that go well with this one
+       [col, friend] = look(g.id), P = who(g, opts), T = long(g, opts), Z = themes(g, opts), [x] = PDG_PEEK[friend] || [55], small = mix.length > 0 || !!(g.stop && note) || T.length > 3 || Z && T.length + (P ? 1 : 0) > 2;
     const choice = (label, on, i, onclick, cls) => h('button', { type: 'button', class: 'pdg-choice pdg-b pdg-wv' + (on ? ' pdg-w' : '') + (cls || ''), 'aria-pressed': on ? 'true' : 'false', style: 'border-radius:' + R[(i + 3) % 6] + ';--c:' + GREEN, onclick: () => { onclick(); draw(); } }, label);
     return h('div', { class: 'pdg-page' }, head('start'),
       h('div', { class: 'pdg-start' + (Z ? ' z' : '') },
         h('div', { class: 'pdg-show' }, peek(friend, x, 84, 160), h('div', { class: 'pdg-show-f pdg-w pdg-w8', style: '--c:' + (no ? 'transparent' : col) }, h('div', { class: 'pdg-show-p' }, Z && Z.big ? img(Z.big) : gamePic(g.id)),
           h('div', { class: 'pdg-show-t' }, h('h1', null, g.name), h('p', null, PDG_TEXT[g.id] || g.blurb)))),
         h('section', { class: 'pdg-choices', 'aria-label': 'Choices' },
+          mix.length > 0 && h('div', { class: 'pdg-mix' }, h('h2', null, 'Mix it with'), h('div', { class: 'pdg-row' }, mix.map((s, i) => choice(nameOf(s), false, i + 2, () => toggle([s]))))),
           P && !(P.always && P.nums.length < 2) && h('div', Z && small ? { class: 'pdg-ask' } : null, h('h2', null, P.always ? 'How many teams?' : Z && small ? 'Who plays?' : 'Who is playing?'),
             !P.always && h('div', { class: 'pdg-row' }, choice('Whole class', !P.is, 0, P.off, ' wide'), choice('Teams', P.is, 1, P.on)),
             (P.always || P.is) && P.nums.length > 1 && h('div', { class: 'pdg-row' }, P.nums.map((n, i) => choice(n, n === P.num, i, () => P.setNum(n))))),
           T.map(t => h('div', small ? { class: 'pdg-ask' } : null, h('h2', null, small && t.short || t.label), h('div', { class: 'pdg-row ' + (t.choices.length === 4 || t.choices.length > 4 && t.choices.length < 8 && t.choices.every(x => String(x[1]).length < 3) ? 'four' : 'wrap') }, t.choices.map(([v, l], i) => choice(l, String(v) === String(t.value), i + 1, () => t.set(v)))))),
-          g.note && set && !no && g.note(set) && h('p', { class: 'pdg-note' }, g.note(set)),
+          note && h('p', { class: 'pdg-note' }, note),
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
             !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
           Z ? h('div', { class: 'pdg-themes' }, h('h2', null, Z.label), h('div', { class: 'pdg-tiles', style: '--cols:' + (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T.length) ? 5 : 4) + ';--rows:' + Math.ceil(Z.list.length / (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T.length) ? 5 : 4)) },
             Z.list.map((q, i) => h('button', { type: 'button', class: 'pdg-tile pdg-b pdg-wv' + (q.on ? ' pdg-w' : ''), 'aria-pressed': q.on ? 'true' : 'false', style: '--c:' + GREEN + ';border-radius:' + R[(i + 2) % 6], onclick: () => { Z.set(q.v); draw(); } }, h('span', { class: 'pdg-tile-p' }, q.pic ? img(q.pic) : h('b', null, q.sign)), h('span', { class: 'pdg-tile-n' }, q.name))))) : h('div', { class: 'pdg-gap' }),
-          no || !set ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || 'Pop needs some words'), h('span', null, set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
+          no || !set || halt ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set && !halt ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || halt || 'Pop needs some words'), h('span', null, halt ? 'Tap one at the top, or tap here for all the words.' : set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
             : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: () => { PdgShow.voice('go'); play(); } }, img('go'), 'Go!'))));
   }
   /** The normal page's settings for every game, without the timer (a limit belongs to one game here). */

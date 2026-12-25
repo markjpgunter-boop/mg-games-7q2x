@@ -160,6 +160,8 @@
 .pdg-more{display:flex;flex-wrap:wrap;gap:8px 28px}
 .pdg-ask{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:0 14px;margin-bottom:-8px}.pdg .pdg-ask h2{margin:0;font-size:22px;line-height:1.02}.pdg .pdg-ask .pdg-row{flex-wrap:nowrap;gap:9px}.pdg .pdg-ask .pdg-choice{flex:1;min-width:0;height:54px;padding:0 4px;font-size:21px}
 .pdg-ask>.pdg-row+.pdg-row{grid-column:2;margin-top:9px}
+/* sets that go well with this one (Odd one out needs two): one tap adds the set */
+.pdg-mix{margin-bottom:6px}.pdg .pdg-mix .pdg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 11px}.pdg .pdg-mix .pdg-choice{min-width:0;padding:0 6px;font-size:20px;overflow:visible;text-overflow:clip}.pdg .pdg-start.z .pdg-mix~.pdg-go.off{flex:0 0 auto;min-height:0;margin-top:4px;padding:14px 34px 16px;border-radius:46px 40px 50px 38px}.pdg-mix~.pdg-go .pdg-go-no{gap:4px;font-size:20px}.pdg-mix~.pdg-go .pdg-go-no b{font-size:28px}
 .pdg-gap{flex:1}
 .pdg .pdg-ask~.pdg-go{min-height:112px;font-size:104px}
 /* the themes next to the card: small pictures that share the free space (.z = this game has them: the right side is wider and Go! a little smaller) */

@@ -781,3 +781,23 @@
 .pg-root.jz-root .pg-btn.jz-fin{right:calc(var(--su)*.35);bottom:calc(var(--su)*.35);width:calc(var(--su)*4.3);height:calc(var(--su)*1.9);z-index:50;font-size:calc(var(--su)*1.1)}
 .jz-title{--k:calc(1.3*var(--gk,1));--b:calc(var(--su)*.14);--r:calc(1.5*var(--gk,1));z-index:46;padding:.02em .4em .1em;border:calc(var(--su)*.14) solid #000;border-radius:calc(var(--su)*.95) calc(var(--su)*.75) calc(var(--su)*1.05) calc(var(--su)*.7);background:#fff;font:700 40px/1.1 var(--pdg-font);white-space:nowrap;pointer-events:none}.jz-title.pdg-w{position:absolute}
 .jz-root .fx-canvas{position:absolute;left:0;top:0;z-index:48;pointer-events:none}
+
+/* ---------- Odd one out (js/pdg/odd-one-out.js, who-inside.js; jz-a and jz-p = somebody on the screen, see Jungle Madness) ---------- */
+.od-root{touch-action:none}
+.od-one{position:absolute;left:0;top:0;width:0;height:0;z-index:2;will-change:transform;transform-origin:0 0}
+.od-card{position:absolute;box-sizing:border-box;z-index:3;border:4px solid #000;background:#fff;transform-origin:50% 0;will-change:transform;pointer-events:none}
+.od-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:inherit}
+.od-in .pic{flex:1;min-height:0;width:100%;margin:1.5% 0 0;object-fit:contain}
+.od-in b{flex:none;width:94%;height:var(--st);display:grid;place-items:center;font:700 20px/1 var(--pdg-font);text-align:center;text-wrap:balance;padding-bottom:.12em;box-sizing:border-box}
+.od-card.nw .od-in b{visibility:hidden;height:4%}
+.od-hands{position:absolute;max-width:none}
+/* over his head the card hangs on two strings */
+.od-card.up::before{content:"";position:absolute;left:18%;right:18%;bottom:100%;height:60vh;border:solid #000;border-width:0 calc(var(--su)*.07);margin-bottom:0}.od-one.low .od-card.up::before{height:calc(var(--su)*.3)}
+.pg-root .od-tap{position:absolute;z-index:8;touch-action:manipulation;border-radius:20px}
+.od-still{position:absolute;width:auto;max-width:none}
+.od-q{position:absolute;z-index:6;pointer-events:none;display:flex;align-items:center;font-weight:700;line-height:1.06}.od-q span{text-wrap:balance}.od-q.side{align-items:flex-start;justify-content:center;text-align:center}
+.od-word{z-index:30;font-size:calc(var(--su)*.86);-webkit-text-stroke-width:calc(var(--su)*.22);animation-name:odWord}@keyframes odWord{0%{transform:scale(.2) rotate(-20deg)}25%{transform:scale(1.2) rotate(-9deg)}40%{transform:rotate(-7deg)}80%{transform:rotate(-7deg);opacity:1}100%{transform:translateY(-20%) rotate(-7deg);opacity:0}}.od-q.right:not(.side){justify-content:flex-end}.od-q span{-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
+.pg-root.od-root .pg-btn{z-index:9;padding-right:calc(var(--su)*.3)}
+.od-root .pg-btn.n,.pg-root.od-side .pg-btn{padding:0;justify-content:center}.od-side .pg-btn img{display:none}
+.pg-btn.od-soft{opacity:.55}.od-root .pg-btn.d img{height:calc(var(--su)*1.85);left:calc(var(--su)*-.3)}.od-root .pg-btn.d{padding-left:calc(var(--su)*1.5)}
+.od-root .fx-canvas{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
