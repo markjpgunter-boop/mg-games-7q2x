@@ -21,7 +21,7 @@ const PdgShow = (() => {
   /* ---------- the line of friends in the top bar ---------- */
   const line = h('div', { class: 'pg-line', 'aria-hidden': 'true' }), nod = h('div', { class: 'pg-nod', 'aria-hidden': 'true' });
   $('.gbar .gtitle').after(line); $('#scr-game .gbar').after(nod);
-  let queue = [], here = [], last = 0, nodT = 0;
+  let queue = [], here = [], last = 0, nodT = 0, headline = '';
   /* They say their names (ElevenLabs, 24 Dec): sounds/pdg/. FILE = the take in use, with its number on the listening page (a new take needs a new file name, or iPads keep the old one).
      LOUD = how loud; the most is .44. The voices are ONLY for the menus, the start screen and the class photo. Inside a game nobody says his name, because it
      comes too often (Mark, 24 Dec): Go is 'zip' or 'run', Pop is 'pop' or 'bubble', Ding is the soft 'ding' (sounds.js). AFTER = the recorded word waits this long after the pop. */
@@ -47,7 +47,7 @@ const PdgShow = (() => {
     nod.classList.remove('on'); void nod.offsetWidth; nod.classList.add('on'); nodT = setTimeout(() => nod.classList.remove('on'), 1500);
   }
   function begin(g, ctx) {
-    ready(); queue = []; here = []; line.innerHTML = ''; nod.classList.remove('on');
+    ready(); queue = []; here = []; headline = ''; line.innerHTML = ''; nod.classList.remove('on');
     line.hidden = !!(typeof HW !== 'undefined' && HW.active); if (line.hidden) return;
     ctx.stage.style.setProperty('--gk', ctx.size().su / 74); ctx.onResize(() => ctx.stage.style.setProperty('--gk', ctx.size().su / 74));
     if (g.pdg) { ctx.stage.classList.add('pdg-new'); return; }   // these games call friend() themselves
@@ -56,7 +56,7 @@ const PdgShow = (() => {
   const wrap = g => { const init = g.init; g.init = function (ctx) { begin(g, ctx); return init.call(this, ctx); }; };
   /** Put a new-look version in the place of a game: same id, name and options; the old one stays on the normal page. */
   function remake(id, make) { const i = Games.list.findIndex(g => g.id === id); if (i >= 0) Games.list[i] = Object.assign({}, Games.list[i], { pdg: true }, make(Games.list[i])); }
-  ['show', 'showPlain', 'showTeams'].forEach(k => { const old = End[k]; End[k] = function (run, reason, t) { if (!run.game.pdg || line.hidden) return old.call(this, run, reason, t); PDG.photo(run, here.slice(), reason); }; });
+  ['show', 'showPlain', 'showTeams'].forEach(k => { const old = End[k]; End[k] = function (run, reason, t) { if (!run.game.pdg || line.hidden) return old.call(this, run, reason, t); run.title = headline; PDG.photo(run, here.slice(), reason); }; });
 
   /* ---------- Go: one picture cut into a body and two legs ---------- */
   /* Everybody who can run: how big the picture is, where his feet are (the middle), and the outlines of the two legs and the body, each with the point it turns on. */
@@ -278,5 +278,7 @@ const PdgShow = (() => {
   const button = (label, col, n, onclick, who) => h('button', { type: 'button', class: 'pg-btn pdg-w pdg-w' + n + (who ? ' d' : ''), style: '--c:' + col, onpointerdown: e => { e.preventDefault(); onclick(e); } }, who && img(who), h('span', null, label));
   const small = (label, onclick, cls) => h('button', { type: 'button', class: 'pg-small ' + (cls || ''), onclick }, label);
   const speaker = onclick => h('button', { type: 'button', class: 'pg-small pg-say', 'aria-label': 'Listen', onclick }, h('img', { src: GAME_ART.sound, alt: '' }));
-  return { AFTER, host, asker, note, teams, deal, cork, wrap, remake, friend, unfriend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
+  /** What the class photo says at the top this time (else "You did it!"). */
+  const title = s => { headline = s; };
+  return { AFTER, title, host, asker, note, teams, deal, cork, wrap, remake, friend, unfriend, ding, bell, fx, voice, go, wheel, outOfPop, fit, long, button, small, speaker, img, friends: () => here.slice(), CAST, COLS };
 })();
