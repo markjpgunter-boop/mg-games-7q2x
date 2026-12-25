@@ -33,6 +33,8 @@ const PdgSounds = (() => {
     clap: ['clap-1', .44, 1, .03], fuse: ['fuse-1', .3, 1, .04], gulp: ['gulp-1', .44, 1, .04], snore: ['snore-1', .36, 1, .04], ice: ['ice-1', .4, 1, .04], clank: ['clank-1', .4, 1, .04], whirl: ['whirl-1', .36, 1, .03],
     // Lava tower: something hits Go on the head, steam, the rubber duck in the hot bath (recorded for Boss battle)
     bonk: ['../../boss/bonk', .34, 1, .05], steam: ['../../boss/steam1', .24], quack: ['../../boss/duck', .3],
+    // Team letters: a balloon bursts, or flies away; the basket goes up; into the mud. And four of the cute gang (cute-gang-bios.md): Tada's trumpet, Clip gallops, Clop doesn't hurry, Zonk snores
+    bang: ['bang-1', .4, 1, .07], pfft: ['pfft-1', .34, 1, .05], lift: ['lift-1', .26, 1, .06], splat: ['splat-1', .42, 1, .05], tada: ['tada-1', .22, 1, .02], clip: ['clip-1', .3, 1, .04], clop: ['clop-1', .4], zonk: ['zonk-1', .2],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)

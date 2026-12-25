@@ -10,7 +10,8 @@
    PdgShow.host() (Pop on his own, with a speech bubble), PdgShow.asker(c) (Pop, the word's picture and the small buttons
    on top of a spelling game), PdgShow.teams(T) (the team chips in the new colours). */
 const PdgShow = (() => {
-  const CAST = ['arms', 'bean', 'bigeye', 'blob', 'cloud', 'cyclops', 'flip', 'hotdog', 'kidney', 'lolly', 'pear', 'plank', 'potato', 'red', 'runner', 'shaggy', 'sun', 'tall', 'teeth', 'three', 'waver', 'worm'];
+  const CAST = ['arms', 'bean', 'bigeye', 'blob', 'cloud', 'cyclops', 'flip', 'hotdog', 'kidney', 'lolly', 'pear', 'plank', 'potato', 'red', 'runner', 'shaggy', 'sun', 'tall', 'teeth', 'three', 'waver', 'worm',
+    'eek', 'teehee', 'zonk', 'tada', 'clip', 'clop'];   // the cute gang (Mark, 24 and 25 Dec): chick, leaf blob, sleeping bean, star, pink unicorn, blue unicorn
   const COLS = ['#FFD430', '#6BA2FF', '#FF74B4', '#5BC763', '#FF9130', '#FF7A72'];
   const BELL = new Set(['boss']);   // games where Ding also rings (the others have their own right-answer sound)
   const img = (src, cls) => h('img', { src: 'pics/pdg/' + src + '.webp', class: cls || '', alt: '', draggable: 'false' });

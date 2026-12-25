@@ -47,7 +47,7 @@ def build(bump=False):
     put(first, js('keep-apart.js') + first)
     last = f'<script src="js/core/boot.js?v={build_no}"></script>\n'
     put(last, js('data.js') + js('screens.js') + js('sounds.js') + js('show.js') + js('spin-the-wheel.js') + js('memory-pairs.js') + js('quick-flash.js') +
-        js('image-quiz.js') + js('noughts-crosses.js') + js('anagram.js') + js('spelling-test.js') + js('thieves.js') + js('whats-missing.js') + js('blurry-picture.js') + js('speed-race.js') + js('claw-machine.js') + js('flight.js') + js('climbs.js') + js('climbs-more.js') + js('presentation.js') + js('magic-moments.js') + js('magic-cards.js') + js('jeopardy.js') + js('stop-the-squares.js') + js('croc-endings.js') + js('hungry-crocodile.js') + js('lava-tower.js') + js('bingo.js') + last)
+        js('image-quiz.js') + js('noughts-crosses.js') + js('anagram.js') + js('spelling-test.js') + js('thieves.js') + js('whats-missing.js') + js('blurry-picture.js') + js('speed-race.js') + js('claw-machine.js') + js('flight.js') + js('climbs.js') + js('climbs-more.js') + js('presentation.js') + js('magic-moments.js') + js('magic-cards.js') + js('jeopardy.js') + js('stop-the-squares.js') + js('croc-endings.js') + js('hungry-crocodile.js') + js('lava-tower.js') + js('sky-jokes.js') + js('team-letters.js') + js('bingo.js') + last)
     html = pdg_patches.make(root, html, build_no, ver)   # the test page's own copies of a few games (js/pdg/games/)
     (root / 'new.html').write_text(html, encoding='utf-8')
     return ver, build_no

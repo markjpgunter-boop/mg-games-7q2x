@@ -144,7 +144,7 @@ const PDG_PEEK = {
 /* Games that are always played in teams: [the numbers of teams to choose from]. Only one number = nothing to choose. */
 const PDG_TEAMS = {
   tug: [2], noughts: [2], fourrow: [2], kingdoms: [2, 3, 4], pegdrop: [2, 3, 4], marblerace: [2, 3, 4], dotboxes: [2, 3, 4], penalty: [2, 3, 4], hoops: [2, 3, 4],
-  baseball: [2, 3, 4], teamletters: [2, 3, 4], pyramid: [2, 3, 4], snap: [2, 3, 4], spotit: [2, 3, 4]
+  baseball: [2, 3, 4], pyramid: [2, 3, 4], snap: [2, 3, 4], spotit: [2, 3, 4]
 };
 /* Why a game can't be used with these words, when none of them fit it. */
 const PDG_NEEDS = {
@@ -152,4 +152,4 @@ const PDG_NEEDS = {
   anagram: 'Needs words with letters', spell: 'Needs words with letters'
 };
 /* How wide each character's picture is compared with its height: the class photo needs it to give everybody enough room. */
-const PDG_WIDE = { arms: 1.18, bean: 1.52, bigeye: 0.83, blob: 0.93, cloud: 1.27, cyclops: 0.9, flip: 0.61, hotdog: 1.5, kidney: 1.05, lolly: 0.52, pear: 0.55, plank: 0.63, potato: 1.25, red: 1.12, runner: 1.19, shaggy: 1.03, sun: 0.98, tall: 0.57, teeth: 0.81, three: 1.26, waver: 1.12, worm: 1.38, pop: 0.85, ding: 1.06, go: 0.95 };
+const PDG_WIDE = { arms: 1.18, bean: 1.52, bigeye: 0.83, blob: 0.93, cloud: 1.27, cyclops: 0.9, flip: 0.61, hotdog: 1.5, kidney: 1.05, lolly: 0.52, pear: 0.55, plank: 0.63, potato: 1.25, red: 1.12, runner: 1.19, shaggy: 1.03, sun: 0.98, tall: 0.57, teeth: 0.81, three: 1.26, waver: 1.12, worm: 1.38, eek: 0.83, teehee: 0.85, zonk: 1.05, tada: 0.97, clip: 1.09, clop: 1.09, pop: 0.85, ding: 1.06, go: 0.95 };

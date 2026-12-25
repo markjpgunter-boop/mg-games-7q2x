@@ -582,3 +582,34 @@
 .pl-bather{position:absolute;left:0;top:0;width:max-content;transform-origin:50% 100%}.pl-bather>img:first-child{display:block;height:100%;width:auto}.pl-bather>img:last-child{position:absolute;width:48%;height:auto;left:17%;top:-7%;transform:rotate(-6deg)}.pl-bather.ding>img:last-child{left:13%;top:-8%;width:42%}.pl-bather.pop>img:last-child{left:21%;top:6%;width:46%}
 .pl-duck{position:absolute;left:0;top:0;height:auto}.pl-sign{position:absolute;top:0;transform:translateY(-150%)}.pl-sign img{display:block;width:100%;height:auto}.pl-sign b{position:absolute;left:0;right:0;top:68%;text-align:center;font:700 calc(var(--su)*.52)/1 var(--pdg-font);white-space:nowrap}.pl-sign.on{transform:none;animation:plSign .8s both}@keyframes plSign{0%{transform:translateY(-150%)}45%{transform:translateY(5%) rotate(3deg)}65%{transform:translateY(-4%) rotate(-2deg)}85%{transform:rotate(1deg)}100%{transform:none}}
 .pl-steam{position:absolute;bottom:34%;height:auto;visibility:hidden}.pl-steam.on{visibility:visible;animation:plSteam 3.2s calc(var(--n)*-1.1s) infinite linear}@keyframes plSteam{0%{transform:translateY(30%) scale(.5);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translateY(-190%) scale(1.1) rotate(8deg);opacity:0}}
+/* team letters: the balloon ride (js/pdg/team-letters.js, js/pdg/sky-jokes.js). It also uses .pc-act, .pc-bit, .pc-tile and .pc-keys of Hungry Crocodile and .pf-win of Presentation. --v = one unit of a basket */
+.tl-root [hidden]{display:none!important}
+.tl-view{background:#A9CBFF}.tl-view *{pointer-events:none}
+.tl-far{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--su)*6);background:url(../../pics/pdg/climb/mist.svg) 0 0/calc(var(--su)*6) auto repeat}.tl-far.stars{background-image:url(../../pics/pdg/climb/stars.svg);opacity:0}
+.tl-world{position:absolute;left:0;top:0;width:100%;height:0;will-change:transform}.tl-scene{position:absolute;max-width:none}
+.tl-wind{position:absolute;inset:0;opacity:0}.tl-wind i{position:absolute;top:0;width:calc(var(--su)*.09);border-radius:9px;background:#fff}
+.tl-guest{position:absolute}.tl-guest>*{display:block;width:100%;height:auto;animation:tlBob 2.6s var(--d) infinite alternate ease-in-out}.tl-guest.hi>*{animation:tlHi .7s both,tlBob 2.6s .7s infinite alternate ease-in-out}
+@keyframes tlBob{from{transform:translateY(-4%) rotate(-3deg)}to{transform:translateY(5%) rotate(3deg)}}
+@keyframes tlHi{0%,100%{transform:translateY(-4%) rotate(-3deg)}35%{transform:translateY(-22%) rotate(6deg) scale(1.06)}70%{transform:translateY(3%) rotate(-5deg) scale(1.04,.95)}}
+.tl-cl{position:relative}.tl-cl img{display:block;width:100%;height:auto}.tl-cl .tl-in{position:absolute;left:24%;width:52%;bottom:52%}.tl-cl.nap .tl-in{bottom:44%;width:56%;left:20%}
+.tl-cl.hide .tl-in{bottom:22%;width:46%;left:27%;transform:translateY(40%)}.tl-guest.hi .hide .tl-in{animation:tlPeek 1.7s .25s both}
+@keyframes tlPeek{0%,100%{transform:translateY(40%)}30%,62%{transform:translateY(-14%) rotate(-3deg)}46%{transform:translateY(-10%) rotate(4deg)}}
+.tl-bb{position:relative}.tl-bb img{display:block;width:100%;height:auto}.tl-bb img:first-child{position:absolute;inset:17%;width:66%;height:66%;object-fit:contain}
+.tl-b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.tl-b.me{z-index:2}.tl-b>svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.tl-str{fill:none;stroke:#000;stroke-width:calc(var(--v)*.045);stroke-linecap:round}.tl-bunch{position:absolute;left:0;top:0;z-index:1}
+.tl-bal{position:absolute;left:0;top:0;width:var(--v);height:calc(var(--v)*1.3);transform-origin:50% 92%;will-change:transform}.tl-bal img{width:100%;height:100%}
+.tl-back,.tl-front{position:absolute;width:calc(var(--v)*2.16);left:calc(var(--v)*-1.08);top:calc(var(--v)*1.17)}.tl-front{z-index:3}.tl-back{z-index:1}
+.tl-man{position:absolute;left:0;top:0;z-index:4;transform-origin:50% 100%;will-change:transform}.tl-man.in{z-index:2}.tl-man>img:first-child{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.tl-hat{position:absolute;left:18%;top:-14%;width:70%;height:auto}.tl-hat.mud{left:14%;top:-9%;width:74%}
+.tl-bag{position:absolute;left:0;top:0;z-index:4}.tl-bag .pc-tile,.tl-fly{--s:calc(var(--v)*.5);position:absolute;width:calc(var(--v)*.5);background:#FF7A72;transform-origin:50% -20%}.tl-fly{left:0;top:0;z-index:9;transform-origin:50% 50%;pointer-events:none}
+.tl-b.low .tl-bag{visibility:hidden}
+.tl-prop{will-change:transform}.tl-view .pc-layer{z-index:1}.tl-view .tl-top{z-index:3}.tl-view .tl-top~.tl-world{z-index:4}.tl-view .tl-over{z-index:5}.tl-view .pg-go{z-index:2}
+.tl-tongue{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.tl-tongue path{fill:none;stroke-linecap:round}
+.tl-pop{position:relative}.tl-pop b{position:absolute;inset:0;display:grid;place-items:center;font:700 calc(var(--v)*.56)/1 var(--pdg-font);padding-bottom:.1em}
+.tl-cactus{position:relative}.tl-cactus img{display:block;width:100%;height:auto}.pc-act .tl-cactus .tl-own{position:absolute;left:18%;width:64%;bottom:112%}.tl-cactus i{position:absolute;left:48.5%;bottom:97%;width:4%;height:18%;background:#000}
+.pc-bit.straw{border:0;background:none}.pc-bit.straw img{width:100%;height:auto}.pc-bit.mud{background:#A9713F}.pc-bit.rubber{border-width:calc(var(--su)*.04);border-radius:50% 20% 60% 30%}
+.tl-cloudtop{position:absolute;left:0;width:100%;height:0}.tl-cloudtop img{position:absolute;height:auto;max-width:none}.tl-cloudtop .tl-ding,.tl-cloudtop .tl-tada{width:auto;transform-origin:50% 90%}.tl-white{position:absolute;left:-5%;width:110%;background:#fff}
+.tl-ding.ring{animation:pgRing .8s 2 both}.tl-tada{transform:translateY(70%) scale(.6)}.tl-tada.up{animation:tlTada .6s both,tlJoy .5s .6s 5 alternate ease-in-out}
+@keyframes tlTada{0%{transform:translateY(70%) scale(.6)}60%{transform:translateY(-26%) scale(.96,1.1) rotate(8deg)}100%{transform:none}}@keyframes tlJoy{to{transform:translateY(-9%) rotate(-6deg)}}
+.tl-keys{--kc:#FFD430}.tl-keys .pg-key{--c:var(--kc)}.tl-keys.many .pg-key.yes{--c:#fff!important}.tl-keys.many .pg-key.yes::before{display:none}.tl-out{opacity:.38!important}
+.pdg-new.g-teamletters .pg-btn{z-index:5}.pdg-new.g-teamletters .pg-btn.n{padding:0 calc(var(--su)*.2)}.pdg-new.g-teamletters .pg-btn.d{justify-content:center;padding:0 calc(var(--su)*.3) 0 calc(var(--su)*1.7)}.tl-bk{position:absolute;z-index:5}
