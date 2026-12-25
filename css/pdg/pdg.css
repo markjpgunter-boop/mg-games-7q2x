@@ -170,7 +170,7 @@
 .pdg .pdg-go{--k:1.5;--b:9px;--r:1.28;flex:0 1 214px;min-height:160px;position:relative;padding:0 34px 0 0;border:9px solid #000;border-radius:70px 56px 78px 52px/62px 74px 54px 70px;background:#fff;text-align:right;font-size:120px;line-height:1;font-weight:700}
 .pdg-go img{position:absolute;left:-62px;top:-34px;width:216px;height:auto}
 .pdg .pdg-start.z .pdg-go{flex:0 1 176px;min-height:124px;font-size:100px;margin-top:14px}.pdg-start.z .pdg-go img{width:168px;left:-46px;top:-22px}
-.pdg .pdg-go.off{padding:0 34px;text-align:left;font-size:24px}
+.pdg .pdg-go.off,.pdg .pdg-start.z .pdg-go.off{padding:0 34px;text-align:left;font-size:24px}
 .pdg-go-no{display:flex;flex-direction:column;gap:10px;font-weight:500;line-height:1.2}
 .pdg-go-no b{font-size:32px;font-weight:700;line-height:1.08}
 
