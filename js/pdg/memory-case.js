@@ -1,23 +1,57 @@
 'use strict';
 /* ===================== WATCH AND MEMORISE: Go's suitcase (25 Dec 2026) =====================
-   The game itself is js/pdg/watch-and-memorise.js. This file is one way to play it: what the pictures go into, and all the jokes.
-   A new way (Pop, the bus) = one more entry in PdgMemoryWays: a function that gets K (the toolkit, explained in watch-and-memorise.js) and returns the
-   same functions as here:
-     ask = the question · els = its elements · place(B, floor) = where it stands · start(k, done) = a new round, k things · take(done, last) = opens for the
-     next picture · got() = the picture is in · mix(done) = something happens to it, so the class has to remember for longer · right() = a right picture comes out (less() = one fewer inside) ·
+   The game itself is js/pdg/watch-and-memorise.js. This file is one way to play it: what the pictures go into, and all the jokes. The other ways: Pop
+   (memory-pop.js) and the bus (memory-bus.js). A new way = one more entry in PdgMemoryWays: a function that gets K (the toolkit, explained in
+   watch-and-memorise.js) and returns the same functions as here (it = the word; the suitcase doesn't need it, the bus does):
+     ask = the question · no = a wrong word · all = the green button that ends the question · look(i) = what is said at picture i · els = its elements · place(B, floor, big) = where it stands (big = while the pictures go in) · start(k, done) = a new round, k things · take(done, last) = opens for the
+     next picture · got(it) = the picture is in · mix(done) = something happens to it, so the class has to remember for longer · right(it) = a right picture comes out (less(it) = one fewer inside) ·
      wrong(done) = something silly comes out · open(done) / shut(done) = open while the pictures are seen (Peek, or the forgotten ones) ·
-     end(all, done) = the end of a round · mouth() = where the pictures go in and out · say(text) · frame(dt)
+     end(all, done) = the end of a round · mouth(it) = where the pictures go in and out · say(text) · frame(dt)
    The suitcase is drawn in three layers of 640 x 420 (tools/draw_case.py): back, front and lid; the lid turns on the point 604, 168; it stands on line 410.
    JOKES = what jumps out when the word isn't in there, TRIPS = what happens before the question, ENDS = when the class found everything.
    A new entry in one of these joins the mix by itself: all of them have a turn before one comes back. */
 const PdgMemoryWays = {};
+/** What all the ways share: pictures, the speech bubble, a mixed bag of jokes, somebody big who stands on a line, and Go's leap. */
+const PdgMemoryKit = K => {
+  const { S, run, at, mix, EASE, px } = K, rad = d => d * Math.PI / 180, img = n => h('img', { src: 'pics/pdg/' + n, alt: '', draggable: 'false' }), svg = n => img((n.includes('/') ? n : 'case/' + n) + '.svg');
+  /** A list in a new order each time: everybody has a turn before one comes back. */
+  const bag = list => { let l = [], last = ''; return () => { if (!l.length) { l = shuffle(Object.keys(list)); if (l.length > 1 && l[l.length - 1] === last) l.unshift(l.pop()); } last = l.pop(); return list[last]; }; };
+  function bubble() {
+    const txt = h('span'), el = h('div', { class: 'pg-bub wk-bub', hidden: true }, txt), A = { el, txt }; el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>');
+    A.fit = () => { if (el.hidden) return; let f = K.u * .72; txt.style.fontSize = px(f); const w = el.clientWidth * .92, hh = el.clientHeight * .8; for (let i = 0; i < 30 && w > 9 && (txt.scrollWidth > w || txt.offsetHeight > hh); i++) txt.style.fontSize = px(f *= .94); };
+    A.say = t => { txt.textContent = t || ''; el.hidden = !t; if (!t) return; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); A.fit(); };
+    /** Say t for ms milliseconds, then then (or nothing), if nobody has said anything else. */
+    A.flash = (t, ms, then) => { A.say(t); at(ms, () => { if (txt.textContent === t) A.say(then || ''); }); };
+    A.place = (x, y, w, hh) => { Object.assign(el.style, { left: px(x), top: px(y), width: px(w), height: px(hh) }); A.fit(); }; return A;
+  }
+  /** Somebody drawn on VW x VH, whose feet are on line foot and who turns round line my. x, y = his feet on the stage; hx, hy, hw = his place and how wide he is; hold = he is on his way somewhere. */
+  function body(VW, VH, foot, my) {
+    const C = { x: 0, y: 0, w: 100, r: 0, sx: 1, sy: 1, lift: 0, hx: 0, hy: 0, hw: 100, hold: false, sq: 0, sv: 0, t: 0 }, scale = () => [C.sx * (1 + C.sq), C.sy * (1 - C.sq)];
+    C.reset = () => Object.assign(C, { r: 0, sx: 1, sy: 1, lift: 0, sq: 0, sv: 0, x: C.hx, hold: true }); C.squash = v => { C.sv += v; }; C.size = el => { C.w = C.hw; el.style.width = px(C.hw); el.style.height = px(C.hw * VH / VW); };
+    /** A point of the drawing → a point on the stage. */
+    C.P = (x, y) => { const k = C.w / VW, [sx, sy] = scale(), a = rad(C.r), m = (foot - my) * k, qx = (x - VW / 2) * k * sx, qy = (y - foot) * k * sy + m; return { x: C.x + qx * Math.cos(a) - qy * Math.sin(a), y: C.y - C.lift - m + qx * Math.sin(a) + qy * Math.cos(a) }; };
+    C.step = dt => { C.t += dt; if (!C.hold) { const e = 1 - Math.exp(-dt * 9); C.x += (C.hx - C.x) * e; C.y += (C.hy - C.y) * e; } C.w = C.hw; C.sv += (-C.sq * 330 - C.sv * 13) * dt; C.sq = clamp(C.sq + C.sv * dt, -.2, .24); };
+    C.css = () => { const k = C.w / VW, [sx, sy] = scale(); return 'translate(' + px(C.x - C.w / 2) + ',' + px(C.y - C.lift - foot * k) + ') translate(50%,' + px(my * k) + ') rotate(' + C.r.toFixed(2) + 'deg) translate(-50%,' + px(-my * k) + ') translate(50%,' + px(foot * k) + ') scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ') translate(-50%,' + px(-foot * k) + ')'; }; return C;
+  }
+  /** Go (G) leaps to a point ({x, y, h}, or a function) and turns over round his middle. */
+  function leap(G, to, secs, arc, spin, done) {
+    const f = Object.assign({}, G.pos || G.home), T = () => typeof to === 'function' ? to() : to;
+    run(secs * 1000, p => { const q = T(), up = Math.sin(p * Math.PI), a0 = (spin || 0) * 360 * EASE.io(p) + 8 * up * (1 - 2 * p), a = rad(a0), k = mix(f.h, q.h, p), x = mix(f.x, q.x, p), y = mix(f.y, q.y, p) - 4 * arc * p * (1 - p) - k / 2; G.pose({ x: x - Math.sin(a) * k / 2, y: y + Math.cos(a) * k / 2, h: k }, a0, .2 + .6 * up); }, () => { G.leap(T(), .01, 0); if (done) done(); });
+  }
+  /** Something small on a drawing of VW x VH (parent). x, y = the middle of its feet and H = how high it is, all in points of the drawing. */
+  function part(parent, e, H, VW, VH) {
+    const box = h('div', { class: 'wk-part' }, e); parent.append(box); box.style.height = (H / VH * 100).toFixed(2) + '%'; const T = { el: box, x: 0, y: 0, r: 0, s: 1 };
+    T.put = p => { Object.assign(T, p); box.style.left = (T.x / VW * 100).toFixed(2) + '%'; box.style.top = (T.y / VH * 100).toFixed(2) + '%'; box.style.transform = 'translate(-50%,-100%) rotate(' + T.r.toFixed(1) + 'deg) scale(' + T.s.toFixed(3) + ')'; return T; };
+    T.to = (p, ms, ease, done, wait) => { const a = {}; run(ms, q => { Object.keys(p).forEach(n => { if (a[n] == null) a[n] = T[n]; T[n] = mix(a[n], p[n], (EASE[ease] || EASE.io)(q)); }); T.put({}); }, done, wait); return T; }; T.bye = () => box.remove(); return T;
+  }
+  return { img, svg, bag, bubble, body, leap, part };
+};
 PdgMemoryWays.case = K => {
-  const { S, run, at, mix, EASE, px } = K, img = n => h('img', { src: 'pics/pdg/' + n, alt: '', draggable: 'false' }), svg = n => img((n.includes('/') ? n : 'case/' + n) + '.svg'), OPEN = 62, rad = d => d * Math.PI / 180;
+  const { S, run, at, mix, EASE, px } = K, { svg, bag, bubble } = PdgMemoryKit(K), talk = bubble(), bub = talk.el, txt = talk.txt, OPEN = 62, rad = d => d * Math.PI / 180;
   const C = { x: 0, y: 0, w: 100, r: 0, hx: 0, hy: 0, hw: 100, hold: false, a: 0, av: 0, open: 0, n: 0, k: 4, f: 0, sq: 0, sv: 0, t: 0, legs: 0 };
   const G = S.go(), M = S.go('monkey'), inside = h('div', { class: 'wk-inside' }), tags = h('div', { class: 'wk-tags' }), lid = svg('lid'), legs = [svg('leg'), svg('leg')], fire = svg('climb/fire'), chute = svg('pants'), hat = svg('pants');
   lid.className = 'wk-lid'; legs.forEach(e => { e.className = 'wk-leg'; }); fire.className = 'wk-fire'; chute.className = 'wk-chute'; hat.className = 'wk-hat'; hat.hidden = true; G.el.append(hat); G.el.classList.add('wk-go'); M.el.hidden = true;
-  const el = h('div', { class: 'wk-case' }, legs, fire, chute, svg('back'), inside, svg('front'), tags, lid), txt = h('span'), bub = h('div', { class: 'pg-bub wk-bub', hidden: true }, txt);
-  bub.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>');
+  const el = h('div', { class: 'wk-case' }, legs, fire, chute, svg('back'), inside, svg('front'), tags, lid);
   let ride = false, fly = false, hats = 0, B = null;
 
   /* ---------- where everything is ---------- */
@@ -116,20 +150,17 @@ PdgMemoryWays.case = K => {
       at(1250, () => { S.fx('pfft', .3, .8); run(1500, p => { C.y = mix(-u * 1.5, y, EASE.out(p) * .35 + p * .65); C.r = Math.sin(p * 10) * 9 * (1 - p); C.x = C.hx + Math.sin(p * 10) * u * .5 * (1 - p); }, () => { C.r = 0; C.x = C.hx; C.hold = false; squash(1.2); S.fx('thump', .3); puffs(); const m = P(320, -160), A = K.act(svg('pants'), C.w / u * 1.05, {}).put({ x: m.x, y: m.y, s: 1, r: 0 }); el.classList.remove('chuted'); A.go(() => ({ x: C.x, y: P(320, 20).y }), 340, { s: .5, r: 8, ease: 'in' }, () => { A.bye(); wear(4000); bub.hidden = !txt.textContent; done(); }); }); });
     }
   };
-  /** A list in a new order each time: everybody has a turn before one comes back. */
-  const bag = list => { let l = [], last = ''; return () => { if (!l.length) { l = shuffle(Object.keys(list)); if (l.length > 1 && l[l.length - 1] === last) l.unshift(l.pop()); } last = l.pop(); return list[last]; }; };
   const joke = bag(JOKES), trip = bag(TRIPS), end = bag(ENDS);
 
   /* ---------- what the game asks for ---------- */
   function tag(n) { [...tags.children].forEach((e, i) => { if (i >= n) e.remove(); }); while (tags.children.length < n) { const i = tags.children.length; tags.append(h('i', { class: 'wk-tag', style: '--i:' + i + ';--s:' + (C.k > 5 ? 11.2 : 16.5) + '%;--t:' + (C.k > 5 ? 12.5 : 15.5) + '%;--r:' + [-5, 6, -3, 4, -6, 3, -4, 5][i % 8] + 'deg' }, svg('tag'), h('b', null, i + 1))); } }
-  function fitBub() { if (bub.hidden) return; let f = K.u * .72; txt.style.fontSize = px(f); const w = bub.clientWidth * .92, hh = bub.clientHeight * .8; for (let i = 0; i < 30 && w > 9 && (txt.scrollWidth > w || txt.offsetHeight > hh); i++) txt.style.fontSize = px(f *= .94); }
   return {
     ask: 'What’s in the suitcase?', jokes: JOKES, trips: TRIPS, ends: ENDS, els: [M.el, el, G.el, bub], mouth, C,
-    say(t) { txt.textContent = t || ''; bub.hidden = !t; if (!t) return; bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in'); fitBub(); },
+    no: 'Not in here!', all: 'Open!', say: talk.say, look: i => i ? 'Say them all!' : 'Say it!',
     /** B = the box at the side; floor = the line it stands on. */
     place(b, floor) {
       B = b; const u = K.u; C.hw = Math.min(b.w * .97, (floor - b.y - u * .95) / 1.24); C.hx = b.x + b.w / 2; C.hy = floor; if (!C.set) { C.set = true; C.x = C.hx; C.y = -u * 3; C.w = C.hw; }
-      el.style.width = px(C.hw); el.style.height = px(C.hw * 420 / 640); el.style.setProperty('--cw', px(C.hw)); const head = floor - C.hw * (.56 * 1.18 + .52), bh = clamp(head - b.y - u * .3, u * .8, u * 1.5), bw = Math.min(b.w, u * 4.9); Object.assign(bub.style, { width: px(bw), height: px(bh), left: px(b.x + (b.w - bw) / 2), top: px(Math.max(b.y, head - u * .34 - bh)) }); fitBub();
+      el.style.width = px(C.hw); el.style.height = px(C.hw * 420 / 640); el.style.setProperty('--cw', px(C.hw)); const head = floor - C.hw * (.56 * 1.18 + .52), bh = clamp(head - b.y - u * .3, u * .8, u * 1.5), bw = Math.min(b.w, u * 4.9); talk.place(b.x + (b.w - bw) / 2, Math.max(b.y, head - u * .34 - bh), bw, bh);
     },
     start(k, done) {
       inside.replaceChildren(); el.classList.remove('hot', 'chuted'); Object.assign(C, { k, n: 0, f: 0, sq: 0, sv: 0, r: 0, a: 0, av: 0, open: 0, legs: 0, hold: true, x: C.hx, w: C.hw }); hat.hidden = true; ride = fly = false; G.el.hidden = true; G.el.style.zIndex = ''; M.el.hidden = true; tag(0);

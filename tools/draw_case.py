@@ -1,8 +1,9 @@
-"""Draws the things of Watch and memorise on the Pop Ding Go test page: pics/pdg/case/*.svg (Go's suitcase and what jumps out of it).
+"""Draws the things of Watch and memorise on the Pop Ding Go test page: pics/pdg/case/*.svg (Go's suitcase, Pop's closed mouth, the bus, and what jumps out of them).
 
 Same hand as tools/draw_race.py. Change a drawing here, then run (from the repo folder): python3 tools/draw_case.py
 Then: python3 tools/build_new.py --bump. js/pdg/watch-and-memorise.js puts the parts together: back, front and lid are drawn on the same 640 x 420
-(the suitcase stands on line 410, the lid turns on the point 604, 168).
+(the suitcase stands on line 410, the lid turns on the point 604, 168). pop-shut lies on top of pics/pdg/pop.webp (640 x 757). The bus is 640 x 560, it stands on
+line 545 and drives to the left: js/pdg/memory-bus.js puts the windows (WIN), the door and the wheels on it.
 """
 import math, sys
 import draw_race as D
@@ -94,6 +95,56 @@ def glove(p):
     p.shape(curve([(74, 238), (22, 200), (24, 128), (74, 108), (124, 140), (132, 206)]), RED, 18, (8, 7), 3)
     p.shape(box(124, 296, 168, 78), WHITE, 18, (0, 0), 3); p.line([(168, 300), (166, 370)], 9, amp=1); p.line([(210, 300), (210, 370)], 9, amp=1); p.line([(250, 300), (252, 370)], 9, amp=1)
     p.line(curve([(226, 78), (290, 96), (318, 148)], False), 19, amp=2, col=WHITE)
+
+
+# ---------- Pop: his picture has an open mouth, this lies on top of it when he shuts it ----------
+@pic(640, 757, 21)
+def pop_shut(p):
+    p.fill(curve([(272, 330), (288, 286), (338, 280), (398, 304), (440, 312), (492, 300), (524, 318), (508, 360), (486, 430), (492, 482), (500, 508), (478, 548), (436, 584), (440, 596), (388, 602), (332, 584), (336, 556), (290, 500), (268, 420)]), '#2D78F6', 1)
+    p.line(curve([(276, 392), (318, 448), (392, 470), (462, 446), (506, 384)], False), 21, amp=2); p.line(curve([(262, 408), (270, 386), (294, 380)], False), 18, amp=1); p.line(curve([(490, 372), (512, 378), (520, 400)], False), 18, amp=1)
+
+
+@pic(420, 300, 22)
+def teeth(p):
+    """False teeth."""
+    for a, b, up in ((16, 146, 1), (154, 284, 0)):
+        p.shape(curve([(30, a + (30 if up else 0)), (110, a), (210, a - 4), (310, a), (392, a + (30 if up else 0)), (398, b - (0 if up else 40)), (310, b), (210, b + 2), (110, b), (24, b - (0 if up else 40))]), PINK, 19, (8, 7), 3)
+        y0, y1 = (a + 62, b + 8) if up else (a - 8, b - 62)
+        for i in range(6): p.shape(box(48 + i * 55, y0, 50, y1 - y0), WHITE, 13, (0, 0), 2, step=14)
+
+
+@pic(460, 380, 23)
+def gas(p):
+    """A big burp."""
+    p.shape(curve([(66, 250), (30, 180), (84, 118), (120, 56), (204, 62), (264, 24), (342, 64), (400, 110), (432, 186), (396, 258), (336, 318), (250, 306), (180, 346), (108, 314)]), LEAF, 20, (11, 9), 5)
+    p.line(curve([(140, 178), (176, 148), (212, 180), (190, 214)], False), 13, amp=2); p.line(curve([(256, 226), (292, 188), (334, 214), (316, 252)], False), 13, amp=2); p.line(curve([(246, 116), (276, 100), (298, 122)], False), 12, amp=2)
+
+
+# ---------- the bus ----------
+@pic(640, 560, 24)
+def bus(p):
+    b = curve([(34, 474), (30, 380), (36, 290), (44, 180), (56, 88), (96, 62), (320, 56), (560, 60), (606, 84), (616, 200), (618, 360), (612, 474), (560, 486), (320, 488), (80, 486)])
+    p.shape(b, RED, 21, (13, 10), 4)
+    p.shape([(38, 232), (614, 232), (614, 266), (36, 266)], WHITE, 14, (0, 0), 3)
+    p.shape(curve([(52, 288), (150, 286), (152, 376), (150, 392), (44, 392), (46, 340)], n=5), SKY, 17, (0, 0), 3)            # the driver's window: Go sits in it
+    p.shape(ell(48, 430, 15, 19), YEL, 12, (3, 3), 2, step=12); p.shape(box(590, 408, 24, 44), YEL, 11, (3, 3), 2, step=12)      # lamps
+    p.shape(box(168, 284, 100, 190), BLACK, 16, (0, 0), 2, '#1F2F63')                                                            # the way in, dark
+    p.line([(292, 440), (396, 440)], 11, amp=2)
+
+
+@pic(120, 210, 25)
+def bus_door(p):
+    p.shape(box(10, 10, 100, 190), RED, 17, (0, 0), 2, RED); p.shape(box(26, 28, 68, 92), SKY, 13, (0, 0), 2, step=14); p.line([(82, 142), (82, 168)], 13, amp=1)
+
+
+@pic(140, 140, 26)
+def bus_wheel(p):
+    p.shape(ell(70, 70, 58), BLACK, 14, (0, 0), 2, BLACK); p.shape(ell(70, 70, 27), WHITE, 9, (0, 0), 1.5, step=12); p.line([(70, 48), (70, 92)], 9, amp=1); p.line([(48, 70), (92, 70)], 9, amp=1)
+
+
+@pic(240, 240, 27)
+def steer(p):
+    p.line(ell(120, 120, 88), 34, True, 2); p.line(ell(120, 120, 88), 13, True, 2, ORG); p.line([(40, 128), (200, 128)], 19, amp=1); p.line([(120, 128), (120, 200)], 19, amp=1); p.shape(ell(120, 128, 24), RED, 12, (0, 0), 1.5, step=12)
 
 
 if __name__ == '__main__':

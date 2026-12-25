@@ -94,7 +94,7 @@ const PDG_LOOK = {
 };
 /* Shorter text for the Start screen (the game's full text is under More choices). A game not listed uses its own text. */
 const PDG_TEXT = {
-  memory: "Pictures go into Go’s suitcase, one at a time. Say them all, every time! Then: what’s in the suitcase?",
+  memory: "Pictures go into Go’s suitcase, into Pop’s tummy or onto the bus. Can you remember them all?",
   present: "Big flashcards for new words. Swipe up: they know it! Swipe left: Pop eats the card, and it comes back later.",
   magic: "Flashcards, but magic cards jump out of Go’s hat! Camera: strike a pose! Bomb: get down!",
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
@@ -128,6 +128,7 @@ const PDG_THEMES = {
   treasure: { key: 'map', label: 'Map', short: { island: 'Pirate island', snow: 'Snowy village', shrine: 'New Year hill' } },
   boss: { key: 'boss', label: 'Boss', short: { island: 'Grumble', snow: 'Mr Frost', shrine: 'Mr Wobble' } },
   gameshow: { key: 'host', label: 'Host', short: { sports: 'Sports', off: 'No host' }, today: () => hostByDate() },
+  memory: { key: 'way', label: 'Where do they go?', short: { mix: 'Surprise', case: 'Suitcase', pop: 'Pop', bus: 'The bus' } },
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
 };
 /* Games where the start screen asks for more than one number: the keys of the game's options, in this order. (Any other game: its rounds or turns.) */

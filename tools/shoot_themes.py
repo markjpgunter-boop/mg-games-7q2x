@@ -39,6 +39,12 @@ def main(want):
                     pg.wait_for_timeout(1000)
                     for _ in range(STEPS.get(v, 2)): pg.evaluate("[...document.querySelectorAll('.pg-btn')].find(b => b.textContent === 'Got it!').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))"); pg.wait_for_timeout(1900)
                     r = pg.evaluate("(() => { const r = document.querySelector('.pf-win').getBoundingClientRect(); return [r.left + 9, r.top, r.width - 18, r.height]; })()"); hh = r[2] * .75; c = pg.evaluate("(() => { const r = document.querySelector('.pf-win :is(.pw-me,.ps-me,.pi-me,.po-me,.pn-me,.pg-go,.pf-ship)').getBoundingClientRect(); return r.top + r.height / 2; })()"); y = min(r[1] + r[3] - hh - 8, max(r[1] + 8, c - hh / 2 + hh * {'summer': .16, 'newyear': .12, 'tree': -.06}.get(v, 0))); small = (r[0], y, r[0] + r[2], y + hh)
+                elif g == 'memory':   # two pictures are in, the third one is on the card
+                    go = "(() => { const b = document.querySelector('.wk-b'), ok = b && !b.hidden && !b.classList.contains('off') && document.querySelector('.wk-big'); if (ok) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); return !!ok; })()"
+                    for _ in range(2): pg.wait_for_function(go, timeout=20000); pg.wait_for_timeout(1900)
+                    pg.wait_for_function("document.querySelector('.wk-big') && !document.querySelector('.wk-b').classList.contains('off')", timeout=20000); pg.wait_for_timeout(700)
+                    r = pg.evaluate("(() => { const a = [...document.querySelectorAll('.wk-case, .wk-body, .wk-go')].filter(e => e.offsetParent && !e.hidden).map(e => e.getBoundingClientRect()); return [Math.min(...a.map(r => r.left)), Math.min(...a.map(r => r.top)), Math.max(...a.map(r => r.right)), Math.max(...a.map(r => r.bottom))]; })()"); w = max(r[2] - r[0], (r[3] - r[1]) / .75) * 1.3; x, y = min((r[0] + r[2] - w) / 2, 1200 - w), (r[1] + r[3] - w * .75) / 2; small = None
+                    see = "document.querySelectorAll('.wk-big, .wk-b, .wk-bub').forEach(e => { e.style.visibility = '%s'; })"; pg.evaluate(see % 'hidden'); save(shot(), name + '-s', (x, y, x + w, y + w * .75), (264, 198)); pg.evaluate(see % '')
                 elif g == 'speed':
                     for _ in range(300):
                         x = pg.evaluate("(() => { const e = document.querySelector('.pr-body'), r = e && e.getBoundingClientRect(); return r && r.width ? (r.left + r.width / 2) / innerWidth : -1; })()")
@@ -46,7 +52,8 @@ def main(want):
                         pg.wait_for_timeout(15)
                     small = (120, 86, 1100, 821)
                 else: pg.wait_for_timeout(2600); small = {'boss': (800, 335, 1200, 635), 'treasure': (112, 96, 872, 666), 'gameshow': (940, 590, 1200, 785)}[g]
-                im = shot(); save(im, name + '-s', small, (264, 198))
+                im = shot()
+                if small: save(im, name + '-s', small, (264, 198))
                 if g != 'gameshow': save(im, name, (0, 76, 1200, 826), (600, 375))
                 pg.evaluate('Runner.stop()'); print(name)
         b.close()
