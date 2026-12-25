@@ -95,7 +95,7 @@ const PDG_LOOK = {
 /* Shorter text for the Start screen (the game's full text is under More choices). A game not listed uses its own text. */
 const PDG_TEXT = {
   present: "Big flashcards for new words. Swipe up: they know it! Swipe left: Pop eats the card, and it comes back later.",
-  magic: "Flashcards with magic cards hidden in the deck. Camera: strike a pose! Bomb: get down!",
+  magic: "Flashcards, but magic cards jump out of Go’s hat! Camera: strike a pose! Bomb: get down!",
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
   peek: "A picture hides behind the squares. Go hops over them. Shout “Stop!” and that square is gone! What is it?",
   pyramid: "Say your answer, then bet: Maybe, Sure or Totally! Climb to the treasure door at the top.",

@@ -29,6 +29,8 @@ const PdgSounds = (() => {
     crane: ['crane-1', .22, 1, .04], clamp: ['clamp-1', .38, 1, .06], lamp: ['lamp-1', .34], chute: ['chute-1', .4, 1, .05],
     // Stop the squares: a square blows up like a balloon, melts, cracks in two
     inflate: ['inflate-1', .34, 1, .05], melt: ['melt-1', .4, 1, .06], crack: ['crack-1', .44, 1, .06],
+    // Magic cards: the giant hands, the bomb's fuse (one second of it), Pop swallows it, the cloud snores, somebody freezes, the robot suit falls, round and round
+    clap: ['clap-1', .44, 1, .03], fuse: ['fuse-1', .3, 1, .04], gulp: ['gulp-1', .44, 1, .04], snore: ['snore-1', .36, 1, .04], ice: ['ice-1', .4, 1, .04], clank: ['clank-1', .4, 1, .04], whirl: ['whirl-1', .36, 1, .03],
     // clocks and wheels
     tick: ['tick', .4], btick: ['tick', .44, .7], softtick: ['tick', .26, .85], tile: ['tick', .12, 1.4, .1], wtick: ['wtick', .32, 1, .08], chime: ['chime', .26],
     // right, wrong, winner (cheer = only for the class photo: a brass band, then the whole class cheers)

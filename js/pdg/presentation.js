@@ -8,7 +8,7 @@
        higher note each time. CLIMBS = eight of them (a surprise each time; the four for a season only in that season).
      Swipe right, or Undo = one step back. Tap the card = hide or show the word (Word only: the picture). Pop's speech bubble = Listen.
    No cards left: all the words together in one picture, to say them once more. Again = Pop eats them all and starts again, Finish = the class photo.
-   Same id, options (Show, Order) and swipes as js/games/presentation-magic.js, which the normal page still uses (Magic cards too). */
+   Same id, options (Show, Order) and swipes as js/games/presentation-magic.js, which the normal page still uses. Its sister game is magic-cards.js. */
 PdgShow.remake('present', old => {
   let c = null, st = null; const S = PdgShow, px = x => x.toFixed(1) + 'px', SIDE = 3.7;   // SIDE = how wide the left and the right column are, in units
   const COLS = S.COLS;
