@@ -313,10 +313,10 @@ const PDG = (() => {
     }
     return null;
   }
-  /** "How long?": the game's own number of rounds or turns, if it has one. (The time limit is under "More choices".) */
+  /** "How long?": the game's own number of rounds or turns, if it has one, or what PDG_ASK says. (The time limit is under "More choices".) */
   function long(g, go) {
-    const o = ['rounds', 'turns', 'drops', 'qs', 'len', 'length', 'goal', 'layers', 'need'].map(k => (g.options || []).find(o => o.key === k && (!o.show || o.show(go)))).find(Boolean);
-    return o ? { label: /^length|^race$/i.test(o.label) ? 'How long?' : o.label, choices: o.choices, value: go[o.key], set: v => setOpt(g, o.key, v) } : null;
+    const opt = k => (g.options || []).find(o => o.key === k && (!o.show || o.show(go))), first = ['rounds', 'turns', 'drops', 'qs', 'len', 'length', 'goal', 'layers', 'need'].map(opt).find(Boolean), list = PDG_ASK[g.id] ? PDG_ASK[g.id].map(opt).filter(Boolean) : first ? [first] : [];
+    return list.map(o => ({ label: /^length|^race$/i.test(o.label) ? 'How long?' : o.label, choices: o.choices, value: go[o.key], set: v => setOpt(g, o.key, v) }));
   }
   /** The game's themes, maps or characters as small pictures: {label, list: [{v, name, pic, on}], big = the picture for the card}, or null. */
   function themes(g, go) {
@@ -335,11 +335,11 @@ const PDG = (() => {
           P && !(P.always && P.nums.length < 2) && h('div', null, h('h2', null, P.always ? 'How many teams?' : 'Who is playing?'),
             !P.always && h('div', { class: 'pdg-row' }, choice('Whole class', !P.is, 0, P.off, ' wide'), choice('Teams', P.is, 1, P.on)),
             (P.always || P.is) && P.nums.length > 1 && h('div', { class: 'pdg-row' }, P.nums.map((n, i) => choice(n, n === P.num, i, () => P.setNum(n))))),
-          T && h('div', null, h('h2', null, T.label), h('div', { class: 'pdg-row ' + (T.choices.length === 4 ? 'four' : 'wrap') }, T.choices.map(([v, l], i) => choice(l, String(v) === String(T.value), i + 1, () => T.set(v))))),
+          T.map(t => h('div', null, h('h2', null, t.label), h('div', { class: 'pdg-row ' + (t.choices.length === 4 || t.choices.length === 5 && t.choices.every(x => String(x[1]).length < 3) ? 'four' : 'wrap') }, t.choices.map(([v, l], i) => choice(l, String(v) === String(t.value), i + 1, () => t.set(v)))))),
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
             !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),
             g.print && set && !no && h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => Print.open(g, set) }, g.printLabel || 'Print worksheet')),
-          Z ? h('div', { class: 'pdg-themes' }, h('h2', null, Z.label), h('div', { class: 'pdg-tiles', style: '--cols:' + (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T) ? 5 : 4) + ';--rows:' + Math.ceil(Z.list.length / (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T) ? 5 : 4)) },
+          Z ? h('div', { class: 'pdg-themes' }, h('h2', null, Z.label), h('div', { class: 'pdg-tiles', style: '--cols:' + (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T.length) ? 5 : 4) + ';--rows:' + Math.ceil(Z.list.length / (Z.list.length < 4 ? 3 : Z.list.length > 8 && (P || T.length) ? 5 : 4)) },
             Z.list.map((q, i) => h('button', { type: 'button', class: 'pdg-tile pdg-b pdg-wv' + (q.on ? ' pdg-w' : ''), 'aria-pressed': q.on ? 'true' : 'false', style: '--c:' + GREEN + ';border-radius:' + R[(i + 2) % 6], onclick: () => { Z.set(q.v); draw(); } }, h('span', { class: 'pdg-tile-p' }, q.pic ? img(q.pic) : h('b', null, q.sign)), h('span', { class: 'pdg-tile-n' }, q.name))))) : h('div', { class: 'pdg-gap' }),
           no || !set ? h('button', { type: 'button', class: 'pdg-go off pdg-b', onclick: () => go(set ? 'games' : 'words') }, h('span', { class: 'pdg-go-no' }, h('b', null, no || 'Pop needs some words'), h('span', null, set ? 'Choose another game, or tap Pop for other words.' : 'Tap here to choose them.')))
             : h('button', { type: 'button', class: 'pdg-go pdg-b pdg-w pdg-w1', style: '--c:' + GREEN, onclick: () => { PdgShow.voice('go'); play(); } }, img('go'), 'Go!'))));
@@ -387,7 +387,7 @@ const PDG = (() => {
     const best = T ? Math.max(...T.scores) : 0, won = T ? T.names.filter((x, i) => T.winner != null ? T.winner === i : T.scores[i] === best) : [], late = reason === 'time';
     const title = T ? (won.length === 1 ? won[0] + (/s$/i.test(won[0]) ? ' win!' : ' wins!') : 'It’s a draw!') : late ? 'Time’s up!' : 'You did it!';
     const pill = (col, a, b) => h('div', { class: 'pdg-photo-s', style: '--tc:' + col }, a, h('b', null, b));
-    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 || !T && run.score > 999 ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
+    return h('div', { class: 'pdg-photo' }, h('div', { class: 'pdg-photo-h' + (title.length > 14 || !T && (run.score > 999 || list.length > 9 && run.score > 99) ? ' long' : '') }, h('h1', null, title), !T && !list.length && img('star'),
       list.length > 0 && [h('div', { class: 'pdg-photo-s' }, img('star'), h('b', null, run.score)), h('button', { type: 'button', class: 'pdg-photo-s', onclick: () => results(run, list) }, 'Right', h('b', null, right + ' / ' + list.length))]),
       h('div', { class: 'pdg-photo-c pdg-w pdg-w5', style: '--c:' + YELLOW }, T && h('div', { class: 'pdg-photo-t' }, T.names.map((x, i) => pill(T.cols[i], h('span', null, x), T.scores[i]))), h('div', { class: 'pdg-photo-in' }, [4, 3, 2, 1].map(k => h('i', { class: 'pdg-riser', 'data-step': k })), img('pop'), img('ding'), img('go'), friends.map(n => img('cast/' + n)))),
       h('div', { class: 'pdg-photo-b' }, to('Play again', 'go', 1, GREEN, () => Runner.start(run.game.id, run.set)), to('New game', 'ding', 5, YELLOW, () => go('games')), to('New words', 'pop', 8, BLUE, () => go('words'))));

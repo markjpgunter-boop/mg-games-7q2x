@@ -94,6 +94,7 @@ const PDG_LOOK = {
 };
 /* Shorter text for the Start screen (the game's full text is under More choices). A game not listed uses its own text. */
 const PDG_TEXT = {
+  memory: "Pictures go into Go’s suitcase, one at a time. Say them all, every time! Then: what’s in the suitcase?",
   present: "Big flashcards for new words. Swipe up: they know it! Swipe left: Pop eats the card, and it comes back later.",
   magic: "Flashcards, but magic cards jump out of Go’s hat! Camera: strike a pose! Bomb: get down!",
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
@@ -128,6 +129,8 @@ const PDG_THEMES = {
   gameshow: { key: 'host', label: 'Host', short: { sports: 'Sports', off: 'No host' }, today: () => hostByDate() },
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
 };
+/* Games where the start screen asks for more than one number: the keys of the game's options, in this order. (Any other game: its rounds or turns.) */
+const PDG_ASK = { memory: ['count', 'rounds'] };
 /* Favourites until there is a history (then the most-played games win). */
 const PDG_FAV = ['treasure', 'hide', 'boss', 'imagequiz', 'croc', 'balloon'];
 /* The six on the home page. */
