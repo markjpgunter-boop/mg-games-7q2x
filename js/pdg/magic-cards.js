@@ -8,21 +8,27 @@
    (Click!, Melt!, Jump! ...) and then turns into Next. A swipe always goes on. Above the hat: the magic cards that are still hidden (?) and the ones they have found.
    Rounds: the same rule as before. The bomb ends the round; the next round has all the words and magic cards again, with the bomb closer to the front each time.
    After every round: Finish = the class photo.
-   Same id, options and rules as js/games/presentation-magic.js, which the normal page still uses. */
+   Same id, options and rules as js/games/presentation-magic.js, which the normal page still uses. This page has 15 new magic cards (EXTRAS), the normal page the first 7. */
 PdgShow.remake('magic', old => {
-  let c = null, st = null; const S = PdgShow, M = PdgMoments.MOMENTS, px = x => x.toFixed(1) + 'px', SIDE = 3.7, COLS = S.COLS, EXTRAS = ['freeze', 'jump', 'spin', 'clap', 'whisper', 'shout', 'robot'], rnd = n => Math.floor(Math.random() * n), svg = PdgMoments.svg;   // SIDE: the same as in Presentation
+  let c = null, st = null; const S = PdgShow, M = PdgMoments.MOMENTS, px = x => x.toFixed(1) + 'px', SIDE = 3.7, COLS = S.COLS, EXTRAS = ['freeze', 'jump', 'spin', 'clap', 'whisper', 'shout', 'robot', 'echo', 'giant', 'slow', 'act', 'rewind', 'wave', 'teacher', 'thief'], rnd = n => Math.floor(Math.random() * n), svg = PdgMoments.svg;   // SIDE: the same as in Presentation
 
   /* ---------- the deck: every word once, and the magic cards (the same rules as on the normal page) ---------- */
   function build() {
-    const its = c.g.order === 'set' ? c.pool.filter(i => c.items.includes(i)) : shuffle(c.items.slice()), words = its.map((it, i) => ({ it, col: COLS[i % 6], n: i % 8 + 1 })), n = words.length, slots = new Map(), used = new Set();
-    // at = how many word cards come before it (1 to n): never the very first card
-    const put = (m, lo, hi) => { lo = Math.max(1, Math.min(lo, n)); hi = Math.max(lo, Math.min(hi, n)); let at = lo + rnd(hi - lo + 1); for (let k = 0; k < 12 && used.has(at); k++) at = lo + rnd(hi - lo + 1); used.add(at); (slots.get(at) || slots.set(at, []).get(at)).push({ m }); };
+    const its = c.g.order === 'set' ? c.pool.filter(i => c.items.includes(i)) : shuffle(c.items.slice()), words = its.map((it, i) => ({ it, col: COLS[i % 6], n: i % 8 + 1 })), n = words.length, slots = new Map(), at1 = x => (slots.get(x) || []), full = new Map();
+    // at = how many word cards come before it (1 to n): never the very first card. The emptiest place, and two cards that change the voice never in the same place, because each needs a word of its own (with very few words one stays out this round)
+    const talk = m => !!M[m].voice, put = (m, lo, hi) => { lo = Math.max(1, Math.min(lo, n)); hi = Math.max(lo, Math.min(hi, n)); const busy = x => (full.get(x) || 0) + (talk(m) && at1(x).some(e => talk(e.m)) ? 99 : 0), at = shuffle(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)).sort((a, b) => busy(a) - busy(b))[0]; if (busy(at) > 98) return; full.set(at, (full.get(at) || 0) + 1); slots.set(at, at1(at).concat({ m })); };
     // the bomb first: round 1 near the end, then a little closer to the front each round, down to straight after the first card, then back near the end
     let bombAt = 0; if (c.g.bomb === 'end') { const prev = st.bombAt, lo = Math.ceil(n * .7); if (!prev || prev <= 1 || n < 2) bombAt = lo + rnd(n - lo + 1); else { const step = Math.max(1, Math.ceil(n * .3)), a = Math.max(1, prev - step); bombAt = a + rnd(prev - a); } } else if (c.g.bomb === 'any') bombAt = 1 + rnd(n);
-    if (bombAt) { bombAt = Math.max(1, Math.min(n, bombAt)); used.add(bombAt); } st.bombAt = bombAt; const before = bombAt ? Math.max(1, bombAt - 1) : n - 1;   // the other magic cards come before the bomb
-    for (let k = 0; k < (+c.g.camera || 0); k++) put('camera', 1, before); shuffle(EXTRAS.slice()).slice(0, +c.g.extras || 0).forEach(m => put(m, 1, before));
-    const out = []; for (let i = 0; i <= n; i++) { (slots.get(i) || []).forEach(e => out.push(e)); if (i === bombAt && bombAt) out.push({ m: 'bomb' }); if (i < n) out.push(words[i]); } return out;
+    if (bombAt) { bombAt = Math.max(1, Math.min(n, bombAt)); full.set(bombAt, 1); } st.bombAt = bombAt; const before = bombAt ? Math.max(1, bombAt - 1) : n - 1;   // the other magic cards come before the bomb
+    for (let k = 0; k < (+c.g.camera || 0); k++) put('camera', 1, before); some(+c.g.extras || 0).forEach(m => put(m, m === 'rewind' ? Math.min(3, before) : 1, before));   // Rewind needs three words before it
+    const out = []; for (let i = 0; i <= n; i++) { at1(i).sort((a, b) => talk(a.m) - talk(b.m)).forEach(e => out.push(e)); if (i === bombAt && bombAt) out.push({ m: 'bomb' }); if (i < n) out.push(words[i]); } return out;
   }
+  /** k of the new magic cards: over the rounds all of them come before one comes back. */
+  function some(k) { const l = new Set(); k = Math.min(k, EXTRAS.length); while (l.size < k) l.add(PdgMoments.next('extras', EXTRAS)); return [...l]; }
+  /** A word for a scene (js/pdg/magic-moments.js, face()): the last words (Rewind), and the word that comes next (the monkey runs off with it). */
+  const forScene = e => ({ it: e.it, col: e.col, text: c.word(e.it), pic: hasPic(e.it) && c.g.show !== 'word' });
+  function lastWords() { const l = []; for (let i = st.hist.length - 1; i >= 0 && l.length < 3; i--) { const e = st.hist[i].e; if (e && e.it && !l.some(x => x.it === e.it)) l.push(e); } return l.map(forScene); }
+  function nextWord() { const e = st.deck.find((x, i) => i && (x.it || x.m === 'bomb')); return forScene(e && e.it ? e : { it: c.items[rnd(c.items.length)], col: COLS[rnd(6)] }); }
   function round() { st.deck = build(); st.all = st.deck.filter(e => e.m).length; st.found = []; st.got = 0; st.voice = null; PdgMoments.ready([...new Set(st.deck.filter(e => e.m).map(e => e.m))]); shelf(); }
 
   /* ---------- where everything is ---------- */
@@ -33,13 +39,14 @@ PdgShow.remake('magic', old => {
     st.bw = bw; st.fitBtn = () => { at(st.againBtn, '#FFD430', lx, u * 1.5, .85); at(st.endBtn, '#fff', lx, u * 1.5, .85); at(st.gotBtn, '#5BC763', rx, u * 1.75, 1.05); }; st.fitBtn();
     st.base = Math.min(bw * 1.06, u * 3.6); st.popX = lx; st.popY = foot - u * 1.5 + u * .06; const ew = Math.min(u * 1.9, bw * .66); st.eh = ew * .78; fat(0, true); Object.assign(st.ear.style, { left: px(lx - ew * .42), width: px(ew), height: px(st.eh) }); Object.assign(st.undoBtn.style, { left: px(lx - bw / 2), top: px(top) });
     // the hat stands on the green button; above it the magic cards of this round
-    const hw = Math.min(bw * 1.02, u * 3.5), hh = hw * 460 / 560, hy = foot - u * 1.75 - hh + u * .1; Object.assign(st.hat.style, { left: px(rx - hw / 2), top: px(hy), width: px(hw), height: px(hh) }); st.hx = rx; st.hy = hy + hh * .24; st.box = { x: rx - bw / 2, y: top, w: bw, h: hy - hw * .34 - top }; slots();
+    const hw = Math.min(bw * 1.02, u * 3.5), hh = hw * 460 / 560, hy = foot - u * 1.75 - hh + u * .1; Object.assign(st.hat.style, { left: px(rx - hw / 2), top: px(hy), width: px(hw), height: px(hh) }); st.hx = rx; st.hy = hy + hh * .24; st.box = { x: rx - bw / 2, y: top, w: bw, h: hy - hw * .44 - top }; slots();
     [...st.root.querySelectorAll('.pf')].forEach(place); if (st.sc) { const k = Math.min(W / st.sc.W, H / st.sc.H); st.sc.box.style.transform = k === 1 ? '' : 'translate(' + px((W - st.sc.W * k) / 2) + ',' + px((H - st.sc.H * k) / 2) + ') scale(' + k + ')'; }
   }
   function place(card) { Object.assign(card.style, { left: px(st.cx - st.cw / 2), top: px(st.cy - st.chh / 2), width: px(st.cw), height: px(st.chh) }); fit(card); }
   /** The word as big as it can be: one line for a word, two lines for a sentence under a picture; alone it may fill the card. */
   function fit(card) {
-    const e = card.querySelector('.pf-w'), s = e && e.firstChild; if (!s || !e.offsetParent) return; const solo = card.classList.contains('nop'), long = S.long(s.textContent), ban = card.querySelector('.mg-ban'), max = (card.clientHeight - (ban ? ban.offsetHeight : 0)) * (solo ? .84 : long ? .27 : .2), w = e.clientWidth + 1;
+    const e = card.querySelector('.pf-w'), s = e && e.firstChild; if (!s || !e.offsetParent) return; const solo = card.classList.contains('nop'), long = S.long(s.textContent), ban = card.querySelector('.mg-ban'); if (ban) { let b = st.u * .86; ban.style.fontSize = ''; for (let i = 0; i < 20 && ban.offsetWidth > card.clientWidth - st.u * .5; i++) ban.style.fontSize = px(b *= .95); }
+    const max = (card.clientHeight - (ban ? ban.offsetHeight : 0)) * (solo ? .84 : long ? .27 : .2), w = e.clientWidth + 1;
     let f = st.u * (solo ? 3 : long ? 1.15 : 1.75); s.style.fontSize = px(f); for (let i = 0; i < 40 && (s.offsetWidth > w || s.offsetHeight > max); i++) s.style.fontSize = px(f *= .94);
   }
   /** Pop's tummy: a little fatter for every card he keeps for later. */
@@ -60,9 +67,11 @@ PdgShow.remake('magic', old => {
   function show(quick) {
     const e = st.deck[0]; $('#g-progress').textContent = 'Round ' + st.round; st.undoBtn.classList.toggle('off', !st.hist.length); if (!e) return scene('curtain', quick); if (e.m) return scene(e.m, quick);
     e.kept = false; buttons(false); const it = e.it, p = hasPic(it), v = st.voice && M[st.voice], card = h('div', { class: 'pg-card pf pdg-w pdg-w' + e.n, style: '--c:' + e.col }, v && h('div', { class: 'mg-ban', style: '--vb:' + v.bg }, svg(v.sign), h('span', null, v.voice)), p && pic(it, 'pf-pic'), h('div', { class: 'pf-w' }, h('span', null, c.word(it))), h('b', { class: 'pf-tag' }));
-    card.classList.toggle('nop', !p || c.g.show === 'word'); card.classList.toggle('now', p && c.g.show === 'pic'); st.card = card; st.hat.dataset.v = st.voice || ''; st.root.insertBefore(card, st.root.firstChild); place(card); hook(card, card.querySelector('.pf-tag'), false); if (!quick) out(card);
+    card.classList.toggle('nop', !p || c.g.show === 'word'); card.classList.toggle('now', p && c.g.show === 'pic'); st.card = card; sign(); st.root.insertBefore(card, st.root.firstChild); place(card); hook(card, card.querySelector('.pf-tag'), false); if (!quick) out(card);
     st.deck.slice(1, 5).forEach(x => { if (x.it && x.it.image) new Image().src = x.it.image; });   // the next pictures are ready before the hat needs them
   }
+  /** What Go in the hat wears or says while the class says the next word in a funny way. */
+  function sign() { st.hat.dataset.v = st.voice || ''; const s = st.voice && M[st.voice].hat || ''; st.says.textContent = s; st.hat.classList.toggle('says', !!s); }
   const mouth = () => { const m = st.pop.mouth(); return [m.x - st.cx, m.y - st.cy]; }, brim = () => [st.hx - st.cx, st.hy - st.cy];
   /** The card flies out of the hat. It can be swiped at once. */
   function out(card) {
@@ -83,7 +92,7 @@ PdgShow.remake('magic', old => {
   function label(s, on) { const e = st.gotBtn.querySelector('span'); if (e.textContent !== s) { e.textContent = s; st.fitBtn(); if (on) jig(st.gotBtn, [['scale(.8)'], ['scale(1.12)', .5], ['none']], 300); } st.gotBtn.classList.toggle('off', !on); st.gotBtn.classList.toggle('mg-call', on && !!st.sc && st.sc.waiting()); }
   function scene(kind, quick) {
     st.card = null; const last = kind === 'bomb' || kind === 'curtain'; buttons(true);
-    const K = st.sc = PdgMoments.stage({ kind, W: st.W, H: st.H, u: st.u, friends: S.friends(), button: (s, on) => { if (st && st.sc === K) label(s, on); }, done: () => { if (!st || st.sc !== K) return; K.over = true; label(last ? 'Round ' + (st.round + 1) : 'Next', true); if (last) { st.endBtn.hidden = false; jig(st.endBtn, [['scale(.6)'], ['scale(1.1)', .5], ['none']], 300); } } });
+    const K = st.sc = PdgMoments.stage({ kind, W: st.W, H: st.H, u: st.u, friends: S.friends(), words: lastWords(), coming: nextWord(), button: (s, on) => { if (st && st.sc === K) label(s, on); }, done: () => { if (!st || st.sc !== K) return; K.over = true; label(last ? 'Round ' + (st.round + 1) : 'Next', true); if (last) { st.endBtn.hidden = false; jig(st.endBtn, [['scale(.6)'], ['scale(1.1)', .5], ['none']], 300); } } });
     K.box = K.el.querySelector('.mg-in'); K.el.style.visibility = 'hidden'; st.root.append(K.el); hook(K.el, K.tag, true);
     const open = () => { if (!st || st.sc !== K) return; K.el.style.visibility = ''; if (K.el.animate) K.el.animate([{ transform: 'scale(.34) rotate(-3deg)', easing: 'cubic-bezier(.2,.8,.4,1)' }, { transform: 'scale(1.02) rotate(.4deg)', offset: .75 }, { transform: 'none' }], { duration: 280 }); S.fx('swish', .3); K.live = true; K.play(); wait(() => { st.busy = false; }, 280); };
     st.busy = true; if (quick || kind === 'curtain') return open();
@@ -103,7 +112,7 @@ PdgShow.remake('magic', old => {
   }
   /** A new round: all the magic cards jump back into the hat. */
   function fresh() {
-    buttons(false); st.againBtn.classList.add('off'); st.ear.hidden = true; label('Got it!', false); $('#g-progress').textContent = 'Round ' + st.round; round(); st.hat.dataset.v = ''; const w = h('b', { class: 'mg-round' }, 'Round ' + st.round); st.root.append(w); c.later(() => w.remove(), 1250); S.fx('open');
+    buttons(false); st.againBtn.classList.add('off'); st.ear.hidden = true; label('Got it!', false); $('#g-progress').textContent = 'Round ' + st.round; round(); sign(); const w = h('b', { class: 'mg-round' }, 'Round ' + st.round); st.root.append(w); c.later(() => w.remove(), 1250); S.fx('open');
     [...st.shelf.children].forEach((e, i) => { if (e.animate) e.animate([{ transform: 'translate(0,' + px(st.hy - e.offsetTop) + ') scale(.1)' }, { transform: 'scale(1.15) rotate(-5deg)', offset: .7 }, { transform: 'none' }], { duration: 420, delay: 180 + i * 90, fill: 'backwards', easing: 'ease-out' }); c.later(() => S.fx('hop', .14, 1 + i * .12), 200 + i * 90); }); c.later(() => { if (st) toss(true); }, 700);
     wait(() => { st.againBtn.classList.remove('off'); show(); if (!st.sc) free(250); }, 1150);
   }
@@ -147,12 +156,13 @@ PdgShow.remake('magic', old => {
     if (k === 'ArrowLeft') again(); else if (k === 'ArrowUp' || k === 'ArrowDown') got(k === 'ArrowDown' ? 1 : -1); else if (k === 'ArrowRight') undo(); else if (k === ' ' || k === 'Enter') { if (!st.sc) flip(); else if (!st.busy) st.sc.press(); } else return; ev.preventDefault();
   }
   return {
+    options: old.options.map(o => o.key === 'extras' ? Object.assign({}, o, { choices: [[0, 'Off'], [2, '2'], [4, '4'], [7, '7'], [15, 'All 15']] }) : o),   // the normal page has only the first seven
     blurb: 'Flashcards, and magic cards are hidden between them. Camera: strike a pose! Bomb: 5, 4, 3, 2, 1, get down! The bomb ends the round and comes a little sooner each round. Swipe up or down: they know it. Swipe left: Pop eats the card and it comes back later. Swipe right: undo.',
     init(ctx) {
       c = ctx; st = { pop: S.host(), token: 0, busy: true, fat: 1, deck: [], known: [], hist: [], again: new Map(), found: [], all: 0, got: 0, round: 1, bombAt: 0, voice: null, sc: null, card: null, u: c.size().su };
       st.againBtn = S.button('Again', '#FFD430', 5, () => again()); st.endBtn = S.button('Finish', '#fff', 7, finish); st.gotBtn = S.button('Got it!', '#5BC763', 1, main); [st.againBtn, st.endBtn, st.gotBtn].forEach(b => b.classList.add('n', 'pf-b')); st.endBtn.hidden = true; st.undoBtn = S.small('Undo', undo, 'pf-undo off');
       st.ear = h('button', { type: 'button', class: 'pg-ear pf-ear', 'aria-label': 'Listen', onclick: () => { const e = !st.sc && st.deck[0]; if (e && e.it) { st.pop.gulp(); c.say(e.it); } } }, h('img', { src: GAME_ART.sound, alt: '' })); st.ear.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 60 50"><path d="M4 2C12 18 14 34 6 48C30 42 46 26 52 2" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/></svg>'); st.ear.hidden = !c.canSpeak;
-      st.hatGo = h('div', { class: 'mg-hatgo' }, S.img('go'), h('i', { class: 'mg-hr' }, svg('robot-head'))); st.hat = h('div', { class: 'mg-hat' }, svg('hat-back'), h('div', { class: 'mg-peek' }, st.hatGo), svg('hat-front'), h('i', { class: 'mg-hs' }, svg('megaphone')), h('b', { class: 'mg-hw' }, 'Shhh!')); st.shelf = h('div', { class: 'mg-shelf' });
+      st.hatGo = h('div', { class: 'mg-hatgo' }, S.img('go'), h('i', { class: 'mg-hr' }, svg('robot-head'))); st.hat = h('div', { class: 'mg-hat' }, svg('hat-back'), h('div', { class: 'mg-peek' }, st.hatGo), svg('hat-front'), h('i', { class: 'mg-hs' }, svg('megaphone')), st.says = h('b', { class: 'mg-hw' })); st.shelf = h('div', { class: 'mg-shelf' });
       c.stage.append(st.root = h('div', { class: 'pg-root' }, st.againBtn, st.endBtn, st.gotBtn, st.undoBtn, st.pop.el, st.ear, st.shelf, st.hat)); round(); c.onResize(layout); layout(); document.addEventListener('keydown', onKey);
     },
     start() { c.loop(dt => { if (!st) return; fat(dt); st.pop.frame(dt); if (st.sc && st.sc.live) st.sc.frame(Math.min(dt, .05)); }); wait(() => { show(); if (!st.sc) free(200); }, 250); },

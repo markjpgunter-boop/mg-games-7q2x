@@ -31,6 +31,8 @@ const PdgSounds = (() => {
     inflate: ['inflate-1', .34, 1, .05], melt: ['melt-1', .4, 1, .06], crack: ['crack-1', .44, 1, .06],
     // Magic cards: the giant hands, the bomb's fuse (one second of it), Pop swallows it, the cloud snores, somebody freezes, the robot suit falls, round and round
     clap: ['clap-1', .44, 1, .03], fuse: ['fuse-1', .3, 1, .04], gulp: ['gulp-1', .44, 1, .04], snore: ['snore-1', .36, 1, .04], ice: ['ice-1', .4, 1, .04], clank: ['clank-1', .4, 1, .04], whirl: ['whirl-1', .36, 1, .03],
+    // the eight cards of 25 Dec: the tape runs back, tiny Pop, slow motion, the big wave
+    rewind: ['rewind-1', .4], squeak: ['squeak-1', .4, 1, .06], slow: ['slow-1', .44], wave: ['wave-1', .5],
     // Lava tower: something hits Go on the head, steam, the rubber duck in the hot bath (recorded for Boss battle)
     bonk: ['../../boss/bonk', .34, 1, .05], steam: ['../../boss/steam1', .24], quack: ['../../boss/duck', .3],
     // Team letters: a balloon bursts, or flies away; the basket goes up; into the mud. And four of the cute gang (cute-gang-bios.md): Tada's trumpet, Clip gallops, Clop doesn't hurry, Zonk snores

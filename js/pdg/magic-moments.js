@@ -13,6 +13,7 @@
        He has x, y (his feet), r (leans, from his feet), rr (turns round his middle), sx, sy, face (1 or -1), lift (above the floor); .to({...}, secs, ease, cb, arc),
        .hop(high, secs, cb), .run(x, secs, cb), .flat(1 or -1), .bump(k), .bye().
      K.at(secs, fn), K.tween(secs, fn(e, v), cb, ease), K.each(fn(t, dt)) run on the scene's own clock, so nothing is left over when it closes.
+     K.wear(somebody, drawing, height, x, y) = a hat, glasses ... K.words = the last words, newest first; K.coming = the word after this card; K.face(word) = its card.
      K.title, K.count, K.say (a speech bubble), K.bits (things that fly apart), K.flash, K.shake, K.dizzy.
    Drawings: tools/draw_magic.py. */
 const PdgMoments = (() => {
@@ -28,7 +29,7 @@ const PdgMoments = (() => {
   function stage(o) {
     const M = MOMENTS[o.kind], { W, H } = o, u = Math.min(o.u, H / 10), box =   // on a low, wide TV everything is a little smaller, so nobody jumps into the big words
       h('div', { class: 'mg-in', style: 'width:' + px(W) + ';height:' + px(H) }), title = h('div', { class: 'mg-title' }), num = h('div', { class: 'mg-num' }), tag = h('b', { class: 'pf-tag' }), el = h('div', { class: 'mg-scene mg-' + o.kind, style: '--su:' + px(u) + ';--bg:' + M.bg + ';--fl:' + M.floor }, h('i', { class: 'mg-rays' }), box, tag);
-    const K = { el, tag, W, H, u, t: 0, F: H - Math.max(u * 2.5, o.u * 2.4), mid: W / 2, fx: S.fx, friends: o.friends || [] }; let timers = [], tweens = [], eachs = [], cast = [], act = null;
+    const K = { el, tag, W, H, u, t: 0, F: H - Math.max(u * 2.5, o.u * 2.4), mid: W / 2, fx: S.fx, friends: o.friends || [], words: o.words || [], coming: o.coming || null, face }; let timers = [], tweens = [], eachs = [], cast = [], act = null;
     box.append(h('i', { class: 'mg-floor', style: 'top:' + px(K.F) }), title, num);
     K.at = (s, fn) => { timers.push({ t: K.t + s, fn }); }; K.tween = (s, fn, cb, ease) => { tweens.push({ t: 0, s, fn, cb, e: EASE[ease] || EASE.io }); }; K.each = fn => { eachs.push(fn); return () => { eachs = eachs.filter(x => x !== fn); }; };
     K.frame = dt => {
@@ -78,6 +79,8 @@ const PdgMoments = (() => {
     K.dizzy = (A, s) => { const l = [0, 1, 2].map(() => K.who('star', .62, { idle: false, z: 7 })), t0 = K.t, off = K.each(t => { const w = A.r * Math.PI / 180, x = A.x + Math.sin(w) * A.h * .82, y = A.y - A.lift - Math.cos(w) * A.h * .95 - Math.abs(Math.sin(w)) * A.h * .5; l.forEach((e, i) => { const a = (t - t0) * 7 + i * TAU / 3; e.x = x + Math.cos(a) * u * .95; e.y = y + Math.sin(a) * u * .26; e.sx = e.sy = 1 + Math.sin(a) * .25; }); }); if (s) K.at(s, () => { off(); l.forEach(e => e.bye()); }); };
     /** A big star of fire. */
     K.boom = (x, y, w) => { const b = K.who(svg('boom'), w * .86, { x, y: y + w * .43 * u, sx: .05, sy: .05, z: 5, idle: false }); b.to({ sx: 1.12, sy: 1.12, rr: 12 }, .16, 'out', () => b.to({ sx: 1, sy: 1, rr: 0 }, .2, 'io', () => K.at(.22, () => b.to({ sx: .02, sy: .02, rr: -30 }, .26, 'in', b.bye)))); };
+    /** Something he wears: the middle of it stays at the same place of his picture (fx, fy = parts of his height, from his feet), whatever he does. .off() = he loses it. */
+    K.wear = (A, e, size, fx, fy, set) => { const P = K.who(e, size, Object.assign({ idle: false, z: A.z + 1 }, set)), R = Math.PI / 180, on = () => { if (P.gone || A.gone) return; const a = A.rr * R, x = fx * A.h, y = (.5 - fy) * A.h, X = (x * Math.cos(a) - y * Math.sin(a)) * A.sx * A.face, Y = (x * Math.sin(a) + y * Math.cos(a) - A.h / 2) * A.sy, r = A.r * R, t = (A.r + A.rr * A.face) * R, k = P.h * A.sy / 2; Object.assign(P, { face: A.face, sx: A.sx, sy: A.sy, r: t / R, x: A.x + X * Math.cos(r) - Y * Math.sin(r) - Math.sin(t) * k, y: A.y - A.lift + X * Math.sin(r) + Y * Math.cos(r) + Math.cos(t) * k }); }; P.off = K.each(on); on(); return P; };
     /* the button */
     K.ready = (label, fn) => { act = () => { act = null; o.button(label, false); fn(); }; o.button(label, true); };
     /** The teacher taps the button, or the scene itself. */
@@ -266,7 +269,7 @@ const PdgMoments = (() => {
     },
     /* Shhh! The cloud is asleep. Go and Ding carry the next card past it on tiptoe. Ding is a bell. */
     whisper: {
-      sign: 'zzz', say: 'Whisper the next word!', voice: 'Whisper it!', bg: SKY, floor: '#2D78F6',
+      sign: 'zzz', say: 'Whisper the next word!', voice: 'Whisper it!', hat: 'Shhh!', bg: SKY, floor: '#2D78F6',
       play(K) {
         K.end(); const { u, W, F, mid } = K, moon = K.who(svg('climb/moon'), 1.9, { x: u * 1.9, y: u * 4.1, z: 1, idle: false }), big = K.who('cast/cloud', 3.7, { x: mid + u * 1.7, idle: false }), go = K.who('go!', 2.6, { x: -u * 1.5, y: F + u * 1.85, z: 8 }), ding = K.who('ding', 2.3, { x: -u * 4, y: F + u * 1.95, z: 8, idle: false }), card = K.who(h('div', { class: 'mg-mini' }, '?'), 1.5, { z: 9, idle: false }); let sleep = 1, tip = true, zt = .2; [[.24, 2.9], [.9, 3.1], [.83, 4.6]].forEach(([x, y]) => K.who('star', .7, { x: W * x, y: y * u, z: 1 }));
         K.each((t, dt) => { if (sleep) { const b = Math.sin(t * 2.5); big.sy = 1 + .055 * b; big.sx = 1 - .035 * b; } if ((zt -= dt) < 0 && sleep) { zt = 1.1; const z = K.who(svg('zzz'), 1.6, { x: big.x + u * 1.5, y: F - u * 3, sx: .2, sy: .2, z: 4, idle: false }); z.to({ x: big.x + u * (3 + Math.random()), y: F - u * 4.2, sx: 1, sy: 1, r: 14 }, 1.3, 'out', () => z.to({ sx: .02, sy: .02 }, .2, 'in', z.bye)); } card.x = go.x + u * .1; card.y = go.y - go.lift - go.h * .92; card.r = Math.sin(t * 6) * 5; }); K.fx('snore', .4); K.at(2.6, () => { if (sleep) K.fx('snore', .34); });
@@ -313,19 +316,183 @@ const PdgMoments = (() => {
         K.at(6.5, () => { K.fx('boing', .34); coil.style.visibility = ''; K.title('Beep…?'); K.tween(.28, e => { A.hy = -1.05 * e; A.spring = e; }, () => K.tween(2.6, (e, v) => { const q = Math.exp(-v * 3.2); A.hy = -1.05 - .42 * Math.sin(v * 46) * q; A.spring = -A.hy / 1.05; A.hr = Math.sin(v * 24) * 18 * q; }, null, 'lin'), 'out'); const p = R.at(0, .55); K.bits(p.x, p.y, 7, { kind: 'puff', far: 1.4, s: .8, ms: 1000, fall: -.6 }); K.bits(p.x, p.y, 6, { cols: ['#C5CCD6', RED], far: 2.4, s: .3 }); [pop, ding].forEach(a => { a.idle = true; a.r = 0; a.lift = 0; a.hop(.7, .4); }); K.at(.4, () => K.fx('ooh', .28)); });
       }
     },
+    /* Go shouts into a cave. Smaller and smaller Gos shout back. And then somebody else does. */
+    echo: {
+      sign: 'echo', say: 'Make an echo!', voice: 'Loud, soft, whisper!', hat: 'Hello…', bg: '#D9C8FF', floor: GRN,
+      play(K) {
+        K.end(); const { u, W, F } = K, cx = W - u * 4.3, cave = K.who(svg('cave'), 6.1, { x: cx, y: F + u * .55, z: 1, idle: false }), pop = K.who('pop', 2.5, { x: -u * 4 }), go = K.who('go!', 3, { x: -u * 2, z: 5 }), deep = [], eyes = K.who(h('div', { class: 'mg-eyes' }, h('i'), h('i')), .8, { x: cx + u * .1, y: F - u * 1.9, z: 2, sy: .02, idle: false }); eyes.el.style.visibility = 'hidden';
+        K.fx('run'); go.run(u * 4.6, .55); K.at(.12, () => pop.run(u * 1.7, .5)); const wave = (x, y, k, d) => { const w = K.who(h('i', { class: 'mg-wave' }), 1.7 * k, { x, y, sx: .5, sy: .5, face: d, z: 5, idle: false }); w.to({ x: x + d * u * 3, sx: 1.3, sy: 1.3, y: y + u * .4 }, .4, 'out', w.bye); };
+        K.at(.8, () => { K.fx('breath', .26, 1.5); go.to({ r: -12, sx: 1.08, sy: 1.08 }, .35, 'io'); });
+        K.at(1.25, () => { go.to({ r: 9, sx: 1, sy: 1 }, .1, 'out'); K.fx('quack', .5); K.shake(.9); K.say(go, 'HELLO!', .95, 1.2); wave(go.x + u * 1.6, F - u * .9, 1.2, 1); K.at(.12, () => wave(go.x + u * 1.6, F - u * .9, 1.2, 1)); K.at(.4, () => go.to({ r: 0 }, .2)); });
+        [[-.95, .25, 1.9, 'Hello!', .72, .26, 1.2], [.75, -.35, 1.25, 'hello!', .5, .13, 1.45], [-.1, -.95, .75, 'hello…', .36, .06, 1.7]].forEach(([dx, dy, s, t, big, loud, fast], i) => K.at(2.35 + i * .95, () => { const g = K.who('go!', s, { x: cx + dx * u, y: F + dy * u, sx: .05, sy: .05, face: -1, z: 4 - i }); deep.push(g); g.to({ sx: 1, sy: 1 }, .16, 'back', () => g.hop(.3 * s / 2, .24)); K.fx('quack', loud, fast); K.say({ x: g.x - u * .1, y: g.y - s * u - u * .1 }, t, .85, big); [go, pop].forEach(a => a.to({ r: 7 }, .2)); }));
+        // two eyes in the dark
+        K.at(5.5, () => { eyes.el.style.visibility = ''; eyes.to({ sy: 1 }, .12, 'out'); K.fx('hmm', .24, .7); K.at(.55, () => eyes.to({ sy: .06 }, .07, 'lin', () => eyes.to({ sy: 1 }, .1))); K.at(.35, () => deep.forEach(g => { g.face = 1; g.bump(.1); })); });
+        K.at(6.75, () => {
+          eyes.bye(); const gh = K.who('ghost', 4.4, { x: cx, y: F + u * .3, sx: .3, sy: .3, z: 6 }); gh.to({ sx: 1, sy: 1 }, .18, 'back'); K.fx('ghost', .4, .8); K.fx('boom', .3, 1.2); K.shake(2.2); K.flash('#fff'); const big = K.add(h('div', { class: 'mg-hello', style: 'left:' + px(u * .7) + ';top:' + px(F - u * 4.3) + ';font-size:' + px(Math.min(u * 1.9, (W - u * 8.8) / 4.9)) }, 'HELLO!!!'), 8);
+          deep.forEach((g, i) => g.to({ x: -u * 3, y: -u * (1 + i), rr: -900 }, .7, 'out', g.bye)); K.fx('fall', .2, 1.5); pop.to({ r: -14 }, .1); const p = pop.at(0, .84); go.face = -1; go.to({ x: p.x, y: p.y, rr: -360, r: 0 }, .5, 'lin', () => { go.rr = 0; K.fx('boing', .3); pop.bump(.2); K.tween(1, (e, v) => { pop.r = Math.sin(v * 44) * 3; go.r = Math.sin(v * 44 + 1) * 5; }, () => { pop.r = go.r = 0; go.face = 1; }, 'lin'); }, 1.4);
+          K.at(1.35, () => big.remove()); K.at(1.7, () => { K.fx('ooh', .2); gh.to({ sx: .5, sy: .5 }, .3, 'io', () => { K.say({ x: gh.x - u * .4, y: gh.y - u * 2.5 }, 'hello…', 2.6, .42); K.fx('quack', .05, 1.9); K.tween(1.6, (e, v) => { gh.r = Math.sin(v * 16) * 9 * (1 - v); }, null, 'lin'); }); });
+        });
+      }
+    },
+    /* Pop grows up to the ceiling and shouts. Then the air comes out, and he is as small as a dot. */
+    giant: {
+      sign: 'grow', say: 'Giant! Then mouse!', voice: 'Giant! Then mouse!', hat: 'BIG!', bg: '#FFC2BB', floor: VIO,
+      play(K) {
+        K.end(); const { u, W, F, mid } = K, pop = K.who('pop', 2.4, { x: mid, idle: false }), go = K.who('go!', 2.5, { x: mid - u * 2.8 }), ding = K.who('ding', 2.4, { x: mid + u * 2.8 }), top = (F - u * .15) / (2.4 * u * .87); [go, ding, pop].forEach((a, i) => { a.y = -u; a.to({ y: F }, .32 + i * .07, 'in', () => { a.bump(.24); K.fx('place'); }); });
+        [.25, .52, .78, 1].forEach((v, i) => K.at(.75 + i * .5, () => { if (i === 1) K.title(''); const s = lerp(1, top, v), d = lerp(2.8, W / 2 / u - 1.7, v) * u; K.fx('inflate', .26, 1.2 - i * .16); pop.to({ sx: s * (i === 3 ? 1.12 : 1), sy: s }, .24, 'back', () => { K.fx('thump', .3 + i * .06, .9 - i * .14); K.shake(.5 + i * .5); [go, ding].forEach(a => a.hop(.4 + i * .25, .26)); }); [[go, -1], [ding, 1]].forEach(([a, k]) => a.to({ x: mid + k * d }, .24)); }));
+        K.at(2.95, () => { K.fx('burp', .5, .5); K.fx('boom', .22, .8); K.shake(2.6); const s = pop.sx; K.tween(.95, (e, v) => { pop.sx = s * (1 + .05 * Math.sin(v * 60)); }, null, 'lin'); const big = K.add(h('div', { class: 'mg-hello', style: 'left:0;right:0;text-align:center;top:' + px(F - u * .2) + ';font-size:' + px(u * 2.5) }, 'HELLO!'), 8); K.at(1.05, () => big.remove()); [[go, -1], [ding, 1]].forEach(([a, k]) => { a.to({ x: a.x + k * u * .5, r: k * 24 }, .15, 'out', () => K.tween(.75, (e, v) => { a.r = k * (24 + Math.sin(v * 50) * 5); }, () => a.to({ r: 0, x: a.x - k * u * .5 }, .2), 'lin')); }); });
+        // the air comes out
+        K.at(4.2, () => {
+          K.fx('pfft', .46); const s = pop.sy; let k = 0; K.title(MOMENTS.giant.say); pop.z = 6; K.tween(1.5, (e, v) => { const q = lerp(s, .15, Math.pow(v, .8)); pop.sx = pop.sy = q; pop.x = mid + Math.sin(v * 15) * W * .33 * (1 - v * v); pop.y = F - Math.abs(Math.sin(v * 11)) * u * 3.6 * (1 - v * v); pop.rr = v * 1440; if (v > k * .09) { k++; const p = pop.at(0, .3); K.bits(p.x, p.y, 2, { kind: 'puff', far: .7, s: .5, ms: 500, fall: 0 }); } }, () => { Object.assign(pop, { sx: .17, sy: .17, x: mid, y: F, rr: 0 }); K.fx('hop', .2, 1.7); K.tween(.3, (e, v) => { pop.lift = Math.sin(v * Math.PI) * u * .5; }); }, 'lin');
+        });
+        K.at(6, () => { [go, ding].forEach((a, i) => { const k = i ? 1 : -1; a.run(mid + k * u * 2.7, .45, () => { a.face = i ? 1 : 1; a.to({ r: -k * 11 }, .2); K.fx('hmm', .24, 1 + i * .2); }); }); K.at(.6, () => K.say(go, '?', .8, .9)); });
+        K.at(7, () => {   // what is that? the magnifying glass
+          const L = K.who(h('div', { class: 'mg-loupe' }, h('i', null, S.img('pop')), svg('loupe')), 5.2, { x: mid + u * 1.5, y: F + u * 9, z: 8, r: 14, idle: false }); K.fx('swish', .26); L.to({ x: mid, y: F - u * .25 + u * 5.2 * .672, r: 0 }, .4, 'back'); const peep = () => { K.fx('squeak', .44); pop.bump(.2); L.bump(.04); K.say({ x: mid + u * 1.5, y: F - u * 1.5 }, 'hello!', 1.1, .42); [go, ding].forEach(a => a.hop(.25, .22)); }; K.at(.65, peep); K.at(2.1, peep); K.at(3.4, () => { L.to({ y: F + u * 9, r: 14 }, .35, 'in', L.bye); K.at(.4, () => { K.fx('pop', .4); K.bits(mid, F - u, 8, { kind: 'star', far: 2, s: .45 }); pop.to({ sx: 1, sy: 1 }, .2, 'back', () => pop.bump(.2)); [go, ding].forEach(a => a.to({ r: 0, x: a === go ? mid - u * 3.4 : mid + u * 3.4 }, .15)); }); });
+        });
+      }
+    },
+    /* Go is the fastest. Then everything goes into slow motion, only the turtle does not. */
+    slow: {
+      sign: 'race/turtle', say: 'Slow motion!', voice: 'Say it slowly!', hat: 'Sloooow…', bg: '#A9CBFF', floor: GRN,
+      play(K) {
+        K.end(); const { u, W, F } = K, end = W - u * 5.4, flag = K.who(svg('flag'), 3.6, { x: end + u * .55, y: F + u * .3, z: 2, idle: false }), feet = [svg('foot'), svg('foot')], T = K.who(h('div', { class: 'mg-turtle' }, feet, svg('race/turtle')), 2.05, { x: u * 2.4, y: F + u * 1.85, z: 8, idle: false }), go = K.who('go!', 3, { x: u * 2.2, z: 4 }), veil = h('i', { class: 'mg-veil' }); K.el.insertBefore(veil, K.tag); let slow = 1, ph = 0, on = false, crawl = 0, say = null, letters = 0;
+        K.each((t, dt) => { feet.forEach((f, i) => { f.style.transform = 'rotate(' + Math.sin(t * 9 * (crawl ? 1 : 0) + i * Math.PI) * 24 + 'deg)'; }); if (crawl) { T.x += crawl * dt; T.r = Math.sin(t * 9) * 1.6; } if (on) { ph += 27 * dt * slow; go.x += u * 11 * dt * slow; go.leg = (1 - Math.cos(ph)) / 2; const up = Math.abs(Math.sin(ph / 2)); go.lift = up * u * (slow < 1 ? 1.5 : .25); go.r = 6 + Math.sin(ph) * (slow < 1 ? 9 : 3); } });
+        K.at(.35, () => { K.fx('whistle', .3); K.at(.35, () => { on = true; crawl = (end - u * 1.2 - T.x) / 5.6; K.fx('run', .36); K.bits(go.x - u, F, 6, { kind: 'puff', far: 1, dx: -1, s: .7, ms: 500, fall: 0, z: 3 }); }); });
+        K.at(1.1, () => { slow = .045; K.el.classList.add('slo'); K.fx('slow', .5); K.fx('clop', .22); go.idle = false; K.at(.4, () => K.bits(go.x + u * .3, F - u * 3.4, 5, { kind: 'drop', far: 1.6, dx: -1, s: .34, ms: 3200, fall: 2.4 })); });
+        K.at(3, () => { K.fx('clop', .26); say = K.say({ x: go.x + u * .4, y: F - u * 4 }, 'N', 0, .85); const t0 = say.firstChild; const more = () => { if (++letters > 6) return; t0.data = 'N' + 'o'.repeat(letters) + (letters > 5 ? '!' : ''); K.fx('hop', .14, 1.1 - letters * .1); K.at(.36, more); }; K.at(.36, more); });
+        K.at(4.6, () => { K.fx('clop', .26); K.say({ x: T.x + u * 1.7, y: T.y - u * 1.9 }, 'Hi!', .9, .6); });
+        K.at(6.3, () => { crawl = 0; T.r = 0; if (say) say.remove(); K.fx('tada', .36); K.title('The turtle wins!'); T.hop(.7, .4, () => T.hop(.5, .32)); K.bits(end, F - u * 2.4, 12, { kind: 'star', far: 3.4, s: .55, ms: 1000 }); flag.bump(.08); });
+        K.at(7.5, () => {   // and at last Go is fast again. Too fast.
+          slow = 1; K.el.classList.remove('slo'); K.fx('skid', .34); T.to({ x: end - u * 3.4 }, .3); on = false; go.running = true; go.lift = 0; go.r = 14; go.to({ x: end + u * .2 }, .3, 'in', () => { go.running = false; K.fx('boing', .4); K.shake(1.6); K.tween(1.1, (e, v) => { flag.r = Math.sin(v * 34) * 15 * (1 - v); }, () => { flag.r = 0; }, 'lin'); go.r = 0; go.leg = 0; go.flat(-1, .4, 1, () => { K.fx('thump'); K.dizzy(go, 2.4); }); });
+        });
+      }
+    },
+    /* Ding holds up a picture, and the friends squeeze together until they are that picture. Without a word. */
+    act: {
+      sign: 'lips', say: 'Be it! No talking!', voice: 'Be it! No talking!', hat: 'Shhh!', bg: '#FFD0E6', floor: SKY,
+      play(K) {
+        K.end(); const { u, W, F, mid } = K, cx = Math.max(mid + u * 1.4, W * .6), S2 = SHAPES[next('act', Object.keys(SHAPES))], ding = K.who('ding', 2.4, { x: -u * 2 }), card = K.who(h('div', { class: 'mg-pic' }, svg(S2.pic)), 2.5, { z: 5, idle: false }); let held = true; K.each(t => { if (held) { card.x = ding.x; card.y = F - ding.lift - ding.h * .92; card.r = Math.sin(t * 4) * 4; } }); ding.run(u * 2.3, .55, () => { ding.face = 1; ding.hop(.35, .28); K.fx('pop', .3); });
+        const l = S2.who.map(([n, s, x, y, r], i) => ({ s, x: cx + x * u, y: F - y * u, r: r || 0, A: K.who('cast/' + n, s, { x: W + u * (1.6 + i * 1.5), idle: false, z: S2.z ? S2.z(i) : 4 }) }));
+        K.at(.75, () => { K.fx('run', .3); l.forEach((m, i) => m.A.run(cx + (i - (l.length - 1) / 2) * Math.min(2.3, 8 / l.length) * u, .55 + i * .05, () => { m.A.idle = true; })); }); const props = (S2.wear || []);
+        // one after another they jump into place
+        const t0 = 1.75; l.forEach((m, i) => K.at(t0 + i * .2, () => { const A = m.A; A.idle = false; K.fx('hop', .2, .8 + i * .1); A.to({ x: m.x, y: m.y, rr: m.r }, .36, 'lin', () => { A.bump(.16); K.fx('place'); }, 1.1); })); const t1 = t0 + l.length * .2 + .45; let worn = [];
+        K.at(t1, () => { if (S2.back) { const [n, s, x, y] = S2.back, b = K.who(svg(n), s, { x: cx + x * u, y: F - y * u, sy: .02, z: 2, idle: false }); b.to({ sy: 1 }, .2, 'back'); worn.push(b); } worn = worn.concat(props.map(([i, n, s, x, y]) => { const P = K.wear(l[i].A, svg(n), s, x, y); return P; })); K.fx('clamp', .3); K.at(.25, () => { K.fx('chime', .4); K.bits(cx, F - u * 2.6, 12, { kind: 'star', far: 4.2, s: .55, ms: 950 }); ding.hop(.6, .34); }); });
+        if (S2.live) K.at(t1 + .5, () => { const s = K.t, off = K.each(t => { if (t - s > 2.3) return off(); l.forEach((m, i) => S2.live(m, i, t - s, u)); }); });
+        K.at(t1 + 3, () => K.tween(.7, (e, v) => { l.forEach((m, i) => { m.A.r = Math.sin(v * 26 + i) * 5 * v; }); }, () => {   // too heavy!
+          K.fx('fall', .24, 1.5); worn.forEach((p, i) => { if (p.off) p.off(); p.to({ y: F + u * .5, x: p.x + (i % 2 ? 1 : -1) * u * 1.8, r: (i % 2 ? 1 : -1) * 80 }, .5, 'in', () => p.to({ sx: .02, sy: .02 }, .3, 'in', p.bye)); });
+          l.forEach((m, i) => { const A = m.A, d = i % 2 ? 1 : -1; A.rr = 0; K.at(i * .07, () => { A.x = lerp(A.x, cx + (i - (l.length - 1) / 2) * Math.min(3, 8 / l.length) * u, .8); A.flat(d, .4, .5, () => { K.fx('thump', .24, 1 + i * .06); if (i < 2) K.dizzy(A, 1.8); }); }); });
+          K.at(.75, () => K.say(l[0].A.at(.2, .4), 'Ouch!', .8, .7)); K.at(1.4, () => { K.say(ding.at(.8, .72), 'Shhh!', 1.5, .8); ding.bump(.12); K.fx('hmm', .22, 1.3); }); K.at(2.6, () => l.forEach((m, i) => K.at(i * .08, () => { m.A.up(m.A.x, .24); m.A.idle = true; })));
+        }));
+      }
+    },
+    /* Everything runs backwards, and Pop spits the last cards out again. */
+    rewind: {
+      sign: 'rewind', say: 'Rewind!', bg: '#FFE27A', floor: PINK,
+      play(K) {
+        const { u, W, H, F } = K, L = K.words.slice(0, 3), n = L.length, left = u * 4, w = Math.min(u * 4, (W - left - u * .6) / Math.max(1, n) - u * .3), hh = Math.min(w / .84, F - u * 2.9) / u, go = K.who('go!', 2.8, { x: W + u * 2, face: 1, z: 6 }), pop = K.who('pop', 3.1, { x: u * 2.05, sx: 1.25, sy: 1.08, z: 5 }), ding = K.who('ding', 2.4, { x: W * .7, r: 90, idle: false }); ding.x = W * .66; ding.y = F - ding.h * .3;
+        if (n > 1) K.title('Rewind! The last ' + n + ' words, backwards!'); const strip = K.add(h('i', { class: 'mg-tape' }), 8), sign = K.who(svg('rewind'), 2.6, { x: W * .5, y: F - u * 2, z: 7, idle: false }); K.el.classList.add('rew'); K.fx('rewind', .42);
+        // Go runs backwards, Ding falls up
+        go.running = true; go.to({ x: -u * 3 }, 1.05, 'lin', go.bye); K.at(.3, () => ding.to({ r: 0, x: W * .72, y: F }, .25, 'out', () => { K.tween(.45, (e, v) => { ding.lift = Math.sin(v * Math.PI / 2) * u * 9; ding.rr = -v * 360; }, ding.bye, 'lin'); })); K.each(t => { if (!sign.gone) sign.sx = sign.sy = 1 + .09 * Math.sin(t * 16); });
+        K.at(1.05, () => { K.el.classList.remove('rew'); strip.remove(); sign.to({ sx: .02, sy: .02 }, .15, 'in', sign.bye); });
+        const cards = L.map((c, i) => { const f = K.face(c), e = h('div', { class: 'mg-flip', style: '--c:' + c.col }, h('b', null, i + 1), f), A = K.who(e, hh, { x: pop.x, y: F - u, sx: .05, sy: .05, z: 4, idle: false }); A.e = e; fitFace(f); A.el.style.visibility = 'hidden'; return A; }), span = n * w + (n - 1) * u * .3, x0 = left + (W - u * .4 - left - span) / 2 + w / 2;
+        cards.forEach((A, i) => K.at(1.15 + i * .55, () => { pop.to({ sx: .92, sy: 1.16 }, .08, 'out', () => pop.to({ sx: 1.25 - .08 * (i + 1), sy: 1.08 - .03 * (i + 1) }, .2, 'back')); K.fx('burp', .3, 1.25 - i * .12); A.el.style.visibility = ''; const m = pop.at(.1, .45); Object.assign(A, { x: m.x, y: m.y + u * .1, rr: 540 }); A.z = 6; A.to({ x: x0 + i * (w + u * .3), y: F + u * .1, sx: 1, sy: 1, rr: 0, r: [-2, 1.5, -1][i] }, .5, 'out', () => { A.z = 4; A.bump(.08); K.fx('place'); }); }));
+        // the class says a word, and the teacher turns the card round
+        const show = i => K.ready('Show ' + (i + 1) + '!', () => { const A = cards[i]; K.fx('flip', .4); A.to({ sx: .02 }, .12, 'in', () => { A.e.classList.add('on'); A.to({ sx: 1.06, sy: 1.06 }, .14, 'out', () => A.to({ sx: 1, sy: 1 }, .12)); K.fx('note', .3, 1 + i * .15); }); pop.hop(.35, .26); if (i < n - 1) show(i + 1); else K.at(.4, () => { K.fx('chime', .36); K.bits(W * .58, F - u * 2, 12, { kind: 'star', far: 5, s: .5, ms: 950, z: 3 }); pop.hop(.8, .4); K.end(); }); });
+        K.at(1.35 + n * .55, () => { if (n) show(0); else K.end(); });
+      }
+    },
+    /* The friends do the wave. And then a real one comes. */
+    wave: {
+      sign: 'surge', say: 'Do the wave!', voice: 'Do the wave!', hat: 'Up!', bg: '#BFE0FF', floor: YEL,
+      play(K) {
+        K.end(); const { u, W, F, H } = K, n = clamp(Math.floor((W - u * .8) / (u * 1.72)), 6, 10), names = [...new Set(K.friends.concat(shuffle(['eek', 'teehee', 'tada'])))].slice(0, n), sw = 11.5, sh = 7.65, base = H + u * .3; shuffle(S.CAST.slice()).forEach(x => { if (names.length < n && !names.includes(x)) names.push(x); }); shuffle(names);
+        const l = names.map((x, i) => K.who('cast/' + x, Math.min(2.3, 2 / (PDG_WIDE[x] || 1)), { x: W / n * (i + .5), y: -u, z: 3 })); l.forEach((A, i) => A.to({ y: F }, .3 + (i * 37 % 5) * .05, 'in', () => { A.bump(.22); if (i % 3 === 0) K.fx('place'); }));
+        const up = (list, high, t) => list.forEach((A, i) => K.at(t + i * .13, () => { K.fx('hop', .2, .75 + i * .09); K.tween(.44, (e, v) => { const s = Math.sin(v * Math.PI); A.lift = s * high * u; A.sy = 1 + .22 * s; A.sx = 1 - .1 * s; }, () => { A.lift = 0; A.sx = A.sy = 1; A.bump(.14); }, 'lin'); }));
+        up(l, 1.3, .85); up(l.slice().reverse(), 1.9, 2.5);
+        K.at(4.25, () => { K.fx('boom', .16, .6); K.shake(.7); l.forEach(A => { A.face = -1; A.to({ r: -6 }, .2); }); K.say(l[1], '?!', .8, .9); });
+        K.at(4.75, () => {
+          const sea = K.who(svg('sea'), sh, { x: -u * 6.5, y: base, z: 5, idle: false }), surf = K.who(svg('surf'), .8, { z: 6, idle: false }), go = K.who('go!', 2.7, { z: 7 }), cool = K.wear(go, svg('climb/shades'), .52, .05, .655), TOP = [[-.5, .08], [-.44, .16], [-.34, .3], [-.24, .5], [-.13, .7], [0, .83], [.14, .87], [.25, .82], [.32, .7], [.36, .3], [.44, .17], [.5, .08]], high = q => { for (let i = 1; i < TOP.length; i++) if (q <= TOP[i][0]) { const [a, b] = TOP[i - 1], [c, d] = TOP[i]; return lerp(b, d, (q - a) / (c - a)); } return 0; };
+          K.fx('wave', .55); K.at(.5, () => K.shake(1)); const wet = new Set(), gone = () => { off(); [sea, surf, go, cool].forEach(a => a.bye()); }; sea.to({ x: W + u * 8 }, 2.9, 'lin', () => { gone(); after(); });
+          const off = K.each(t => {
+            const X = sea.x - u * .9, Y = base - .765 * sh * u; surf.x = X; surf.y = Y + u * .55 + Math.sin(t * 9) * u * .08; surf.r = -24 + Math.sin(t * 9) * 5; go.x = X; go.y = surf.y - u * .42; go.r = -10 + Math.sin(t * 9) * 9; go.leg = .35 + .25 * Math.sin(t * 9);
+            l.forEach((A, i) => { const q = (A.x - sea.x) / (sw * u); if (q < -.5 || q > .5) { if (q < -.5 && !wet.has(i)) { wet.add(i); A.y = F; A.r = 0; A.rr = 0; A.bump(.3); K.fx('hop', .14, .7); K.bits(A.x, F - u * 1.4, 5, { kind: 'drop', far: 1.7, s: .26 }); } return; } A.y = Math.min(F, base - high(q) * sh * u + A.h * .34); A.rr = clamp((F - A.y) / u * 14, 0, 62) * (i % 2 ? 1 : -1) * (q > .3 ? -.4 : 1); });
+          });
+        });
+        const after = () => { K.fx('splash', .4); const fish = K.who(svg('race/fish'), 1, { x: l[2].x, y: -u, r: 90, z: 6, idle: false }), A = l[2]; K.fx('fall', .2, 1.6); fish.to({ y: A.y - A.h * .98 + u * .1 }, .5, 'in', () => { K.fx('slide', .2, 1.5); A.bump(.3); let k = 0; K.tween(2.2, (e, v) => { fish.sx = 1 + .1 * Math.sin(v * 60); fish.r = 90 + Math.sin(v * 40) * 26; fish.x = A.x; fish.y = A.y - A.lift - A.h * .98 + u * .1; }, () => fish.to({ x: A.x + u * 3, y: H + u, r: 400 }, .5, 'lin', fish.bye, 1.6), 'lin'); }); l.forEach((B, i) => { B.face = 1; K.at(.3 + i * .05, () => { K.tween(.5, (e, v) => { B.r = Math.sin(v * 45) * 9 * (1 - v); }, () => { B.r = 0; }, 'lin'); K.bits(B.x, B.y - u * 1.3, 4, { kind: 'drop', far: 1.8, s: .22 }); }); }); up(l, 1.3, 1.1); };
+      }
+    },
+    /* The class is the teacher. Ding has the glasses and the hat, and he gets everything wrong. */
+    teacher: {
+      sign: 'board', say: 'Tell your teacher what to do!', bg: '#FFE8A3', floor: ORG,
+      play(K) {
+        const { u, W, F, mid } = K, words = ['Jump', 'Spin', 'Dance', 'Sleep', 'Fly', 'Swim'], bx = Math.max(u * 3.9, W * .27), B = K.who(h('div', { class: 'mg-board' }, svg('board'), h('div', null, words.map(w => h('b', null, w + '!')))), 5, { x: bx, y: F + u * .15, z: 1, idle: false }), rows = [...B.el.querySelectorAll('b')], home = Math.max(mid + u * .9, bx + u * 4.7), ding = K.who('ding', 3, { x: W + u * 2, idle: false }), specs = K.wear(ding, svg('glasses'), .62, -.045, .675, { z: 6 }), cap = K.wear(ding, svg('cap'), 1.05, -.07, 1.0, { z: 6 }), go = K.who('go!', 1.95, { x: -u * 2, y: F + u * 2.15, z: 8 }), pop = K.who('pop', 1.9, { x: -u * 4, y: F + u * 2.15, z: 8 }); let mode = 0, turn = 0;
+        B.y = -u; B.to({ y: F + u * .15 }, .4, 'in', () => { B.bump(.1); K.fx('thump', .3); K.shake(.6); }); K.fx('run', .24); ding.run(home, .6, () => { ding.face = 1; ding.bump(.15); K.fx('ding', .24); }); K.at(.2, () => { go.run(bx + u * .9, .6); pop.run(bx - u * 1.9, .7); });
+        const rest = cb => { Object.assign(ding, { rr: 0, sx: 1, sy: 1, lift: 0, z: 3 }); ding.face = 1; ding.to({ r: 0, x: home, y: F }, .25, 'back', () => { ding.bump(.12); K.at(.5, cb); }); }, shake = (s, k, cb) => K.tween(s, (e, v) => { ding.r = Math.sin(v * 9 * s * 3) * k; }, cb, 'lin');
+        const DO = {
+          Jump: cb => { ding.to({ sy: .8, sx: 1.12 }, .25, 'io', () => { K.fx('zip', .3); ding.to({ sy: 1.1, sx: .94, y: u * 1.4 }, .3, 'out', () => { K.fx('bonk', .4); K.shake(1); ding.to({ rr: 180, y: F + u * .85, sx: 1, sy: 1 }, .4, 'in', () => { K.fx('thump'); K.shake(1); K.bits(ding.x, F, 6, { kind: 'puff', far: 1.6, s: .7, ms: 600, fall: 0 }); shake(1.1, 10, () => { K.fx('pop', .4); ding.to({ rr: 360, y: F }, .35, 'lin', () => rest(cb), 1.2); }); }); }); }); },
+          Spin: cb => { K.fx('whirl', .34, 1.1); K.tween(1.5, (e, v) => { const s = Math.cos(e * TAU * 5); ding.sx = Math.sign(s || 1) * Math.max(.1, Math.abs(s)); ding.x = home + Math.sin(v * 6) * u * .9; }, () => { ding.sx = 1; K.dizzy(ding, 1.7); K.tween(.9, (e, v) => { ding.r = Math.sin(v * 12) * 16; }, () => ding.flat(-1, .25, 0, () => { K.fx('thump'); K.at(.7, () => rest(cb)); }), 'lin'); }); },
+          Dance: cb => { [0, 1, 2, 3, 4, 5].forEach(i => K.at(i * .24, () => { K.fx('hop', .18, i % 2 ? 1.2 : .9); ding.to({ r: i % 2 ? 16 : -16, x: home + (i % 2 ? .4 : -.4) * u }, .14, 'back'); ding.face = i % 4 < 2 ? 1 : -1; })); K.at(1.5, () => { K.fx('skid', .28); ding.to({ x: home - u * .4 }, .15); ding.flat(-1, .32, .8, () => { K.fx('thump'); K.shake(.7); K.dizzy(ding, .9); K.at(.9, () => rest(cb)); }); }); },
+          Sleep: cb => { ding.flat(1, .3, 0, () => { K.fx('thump', .3); K.fx('snore', .4); const z = K.who(svg('zzz'), 1.5, { x: ding.x + u * 1.2, y: F - u * 1.6, sx: .2, sy: .2, z: 6, idle: false }); z.to({ x: ding.x + u * 2.2, y: F - u * 3, sx: 1, sy: 1, r: 12 }, 1.3, 'out', z.bye); K.at(1.5, () => { K.say(pop, 'Wake up!', .9, .75); pop.hop(.5, .3); K.at(.35, () => { K.fx('ding', .34); ding.to({ r: 0, y: F }, .15, 'out', () => { ding.hop(1.1, .4, () => rest(cb)); }); }); }); }); },
+          Fly: cb => { K.tween(.7, (e, v) => { ding.r = Math.sin(v * 40) * 9; ding.lift = Math.abs(Math.sin(v * 20)) * u * .35; }, () => { ding.lift = 0; K.fx('flap', .34); ding.to({ r: 75, x: home + u * .4, y: F - u * 2.6 }, .35, 'out', () => K.at(.3, () => { K.fx('fall', .26, 1.4); K.say({ x: ding.x + u * .4, y: ding.y - u * 1.4 }, 'Uh-oh!', .5, .6); K.at(.4, () => ding.to({ r: 90, y: F - ding.h * .3 }, .2, 'in', () => { K.fx('splat', .3); K.shake(1.2); ding.bump(.3); K.bits(ding.x + u, F, 6, { kind: 'puff', far: 1.6, s: .7, ms: 600, fall: 0 }); K.at(.7, () => rest(cb)); })); })); }, 'lin'); },
+          Swim: cb => { ding.flat(1, .3, .3, () => { K.fx('splash', .24); const x = ding.x; K.tween(1.8, (e, v) => { ding.x = x + Math.sin(v * TAU) * u * 1.3; ding.r = 90 + Math.sin(v * 34) * 9; ding.lift = Math.abs(Math.sin(v * 17)) * u * .22; }, () => { ding.lift = 0; rest(cb); }, 'lin'); [0, 1, 2, 3].forEach(i => K.at(.2 + i * .4, () => { K.fx('hop', .14, 1.3); K.bits(ding.x + u, F, 5, { kind: 'drop', far: 1.4, s: .28 }); })); }); }
+        };
+        const order = shuffle(words.slice()), go1 = () => { if (mode) return bow(); const w = order[turn++ % words.length], who = turn % 2 ? go : pop; rows.forEach(r => r.classList.toggle('on', r.textContent === w + '!')); K.say({ x: who.x, y: who.y - who.h - u * .02 }, w + '!', 1, .85); who.hop(.4, .3); K.fx('hop', .16, 1.3); K.at(.75, () => DO[w](go1)); };
+        const bow = () => { rows.forEach(r => r.classList.remove('on')); ding.face = -1; ding.to({ r: -34 }, .3, 'io', () => { K.fx('zip', .2); [specs, cap].forEach((p, i) => { p.off(); p.to({ y: F + u * .1, x: ding.x - u * (2.3 + i * .9), rr: -360 }, .4, 'in', () => { p.rr = 0; p.r = i ? 0 : 8; K.fx('place'); }); }); K.at(.6, () => ding.to({ r: 0 }, .25, 'back', () => { ding.hop(.6, .36); })); }); };
+        K.at(1.35, () => { go1(); K.ready('Well done!', () => { mode = 1; K.title('Thank you, teacher!'); K.fx('clap', .4); [.18, .36, .54].forEach(t => K.at(t, () => K.fx('clap', .36, 1.1))); [go, pop].forEach(a => a.hop(.9, .4, () => a.hop(.9, .4))); K.bits(home, F - u * 2.6, 12, { kind: 'star', far: 4.4, s: .55, ms: 950 }); K.end(); }); });
+      }
+    },
+    /* The monkey runs off with the next card. Behind the hedge you only see a bit of it. */
+    thief: {
+      sign: 'mask', say: 'Stop! My card!', bg: '#BFE8FF', floor: '#FFD9A8',
+      play(K) {
+        const { u, W, H, F, mid } = K, C = K.coming, s = 4.2, front = C && K.face(C, true), sheet = h('div', { class: 'mg-flip', style: '--c:' + VIO }, h('b', null, '?'), front), card = K.who(sheet, s, { x: mid, y: -u, z: 5, idle: false }), M = K.who('monkey!', 2.9, { x: -u * 3, z: 6 }), mask = K.wear(M, svg('mask'), .5, .085, .672, { z: 7 }), go = K.who('go!', 2.8, { x: mid - u * 4, z: 4 }), hk = 620 / 2600, hh = Math.max((W + u * 2.5) * hk, u * 4.6), top = H - hh + u * .75, hedge = K.who(svg('hedge'), hh / u, { x: mid, y: H + hh, z: 8, idle: false }); if (C) fitFace(front); let held = false, level = 0, mode = 0, gen = 0;
+        K.each(t => { if (held) { card.x = M.x + M.face * u * .15; card.y = M.y - M.lift - M.h * .9; card.r = Math.sin(t * 22) * 7; } });
+        // he takes it and runs, there and back
+        K.fx('fall', .2, 1.4); card.to({ y: F + u * .3 }, .4, 'in', () => { card.bump(.14); K.fx('place'); }); K.at(.75, () => { K.fx('monkey', .34); M.run(mid - u * .3, .5, () => { held = true; card.sx = card.sy = .72; go.hop(.7, .3); K.say(go, 'Stop!', .8, .95); K.fx('run', .3); M.run(W + u * 4, .5, () => { M.x = W + u * 5; K.at(.35, () => { K.fx('run', .3); M.run(-u * 5, .75); K.at(.3, () => go.run(-u * 4, .75)); }); }); K.at(.2, () => go.run(W + u * 3, .55)); }); });
+        K.at(3.1, () => { K.fx('lift', .3); if (C) sheet.classList.add('on'); hedge.to({ y: H + u * .75 }, .4, 'back', () => { K.fx('thump', .2); }); K.title(C ? 'What is it?' : 'Where is he?'); });
+        /* he looks out and shows a bit of the card, here and there. More! = a little more of it. */
+        const SPOT = [.24, .5, .77], SHOW = [.3, .5, .74], STAY = [1.5, 1.9, 2.6], flip = C && C.pic; let last = -1;
+        const peek = () => {
+          if (mode) return; const my = ++gen, k = card.h / u; let i; do i = Math.floor(Math.random() * 3); while (i === last); last = i; const x = W * SPOT[i], side = i === 2 ? -1 : i ? any([-1, 1]) : 1, f = SHOW[level]; held = false; Object.assign(card, { x, y: H + s * u, sx: 1, sy: 1, r: 0, rr: (flip && Math.random() < .3 ? 180 : 0) + any([-9, 7, 11]), z: 6 }); M.running = false; Object.assign(M, { x: x + side * u * 3, y: H + u * 3, face: -side, r: 0, rr: 0, lift: 0, leg: 0, z: 7 }); mask.z = 7;
+          K.fx('hop', .2, 1 + level * .15); hedge.bump(.02); K.bits(x, top + u * .4, 5, { cols: [GRN, '#2F8F3C'], far: 1.8, s: .3, z: 9 }); card.to({ y: top + (1 - f) * s * u + u * .3 }, .22, 'back'); K.at(.15, () => { if (my === gen) M.to({ y: top + u * 1.55 }, .2, 'back'); }); K.at(.7, () => { if (my === gen && Math.random() < .5) K.fx('monkey', .14, 1.15); });
+          K.at(STAY[level], () => { if (my !== gen) return; [card, M].forEach(a => a.to({ y: H + u * 5 }, .18, 'in')); K.fx('swish', .12); K.at(.45, () => { if (my === gen) peek(); }); });
+        };
+        const tap = () => { if (level < 2) { level++; gen++; [card, M].forEach(a => a.to({ y: H + u * 5 }, .12, 'in')); K.at(.2, peek); ask(); } else grab(); }, ask = () => K.ready(level < 2 ? 'More!' : 'Catch him!', tap);
+        const grab = () => {
+          mode = 1; gen++; const x = card.x; Object.assign(go, { x: -u * 2, y: F, z: 9 }); K.fx('run', .36); go.run(Math.max(u * 2, x - u * 3.4), .4, () => { K.fx('zip', .34); go.to({ x, y: top + u * .6, rr: 360 }, .38, 'lin', () => {
+            go.rr = 0; go.z = 6; go.y = H + u * 3; [card, M].forEach(a => a.to({ y: H + u * 5 }, .1, 'in')); K.fx('bang', .26); K.shake(1.4); hedge.bump(.06); K.bits(x, top, 12, { cols: [GRN, '#2F8F3C', RED, YEL], far: 3, dy: -1.6, s: .34, z: 9 }); [0, .16, .32, .48].forEach((t, i) => K.at(t, () => { K.fx(i % 2 ? 'thump' : 'bonk', .24, 1 + i * .1); hedge.bump(.035); K.bits(x + (i % 2 ? 1 : -1) * u, top + u * .2, 4, { kind: 'puff', far: 1.4, s: .8, ms: 500, fall: -.4, z: 9 }); }));
+            K.at(.62, () => {   // out he flies, and here is the card
+              K.fx('monkey', .4, 1.2); M.z = 9; mask.z = 10; Object.assign(M, { x, y: top + u * 2, rr: 0 }); M.to({ x: x < mid ? W + u * 3 : -u * 3, y: -u * 2, rr: 1080 }, .8, 'lin', null, 1); card.z = 9; Object.assign(card, { y: H + u * 3, r: 0, rr: 0 }); K.fx('swish'); K.at(.15, () => { card.to({ x: mid, y: F + u * 1.35, sx: 1.42, sy: 1.42, rr: 360 }, .5, 'back', () => { card.rr = 0; K.fx('chime', .4); K.title('Got it!'); K.bits(mid, F - u * 1.6, 12, { kind: 'star', far: 5.2, s: .6, ms: 950, z: 8 }); K.end(); Object.assign(go, { x: mid - u * 5.2 }); go.to({ y: top + u * 1.9 }, .25, 'back', () => go.bump(.1)); }); });
+            });
+          }, 1.3); });
+        };
+        K.at(3.6, () => { ask(); peek(); });
+      }
+    },
     /* Not a card: the end of a round without a bomb. */
     curtain: {
       sign: '', say: 'Well done!', bg: PINK, floor: YEL,
       play(K) { const { u, F, mid } = K, C = trio(K, [.24, .5, .76], 3.3), all = [C.go, C.ding, C.pop]; K.fx('open'); all.forEach((a, i) => { a.y = -u; a.to({ y: F }, .32 + i * .12, 'in', () => { a.bump(.26); K.fx('place'); }); }); K.at(.8, () => { K.fx('ooh'); all.forEach((a, i) => K.at(i * .1, () => a.hop(1, .42, () => a.to({ r: [12, -12, 12][i] }, .2, 'out', () => K.at(.5, () => a.to({ r: 0 }, .2)))))); K.bits(mid, F - u * 2, 12, { kind: 'star', far: 5, s: .6, ms: 1000 }); }); K.at(1, K.end); }
     }
   };
+  /* Be it! What the friends make. who: [name, height, x, how high above the floor, turned]; wear: [which friend, drawing, height, x, y on his picture]; back = a drawing behind them. */
+  const SHAPES = {
+    snowman: { pic: 'race/snowman', who: [['three', 2.3, 0, -.1], ['red', 1.95, 0, 1.75], ['cyclops', 1.5, 0, 3.3]], wear: [[2, 'top-hat', .95, 0, 1.12], [2, 'carrot', .42, .3, .5]], z: i => 6 - i },
+    flower: { pic: 'flower', who: [['sun', 1.9, 0, 2.45], ...['eek', 'teehee', 'cloud', 'red', 'blob', 'shaggy'].map((n, i) => { const a = (i * 60 - 60) * Math.PI / 180, s = n === 'cloud' ? 1.2 : 1.45; return [n, s, Math.sin(a) * 1.5, 3.4 + Math.cos(a) * 1.42 - s / 2, i * 60 - 60]; })], back: ['stem', 3.1, 0, -.3], z: i => i ? 4 : 5, live: (m, i, t, u) => { m.A.r = Math.sin(t * 5) * 3; } },
+    bug: { pic: 'bug', who: [['red', 2, 3.1, 0], ['three', 1.65, 1.35, 0], ['cloud', 1.6, -.4, 0], ['potato', 1.6, -2.1, 0], ['blob', 1.9, -3.7, 0]], wear: [[0, 'feelers', .95, 0, 1.13]], z: i => 6 - i, live: (m, i, t, u) => { m.A.lift = Math.max(0, Math.sin(t * 7 + i * 1.5)) * u * .5; m.A.x = m.x + Math.sin(t * 1.4) * u * .8; } }
+  };
+  /** The front of a word card: its picture and its word. (Word only, or no picture: the word.) */
+  function face(w, noWord) { const p = w.pic; return h('div', { class: 'mg-front' + (p ? '' : ' solo'), style: '--c:' + w.col }, p && pic(w.it, 'mg-fp'), (!p || !noWord) && h('span', null, w.text)); }
+  /** Its word as big as it can be (when the card is on the stage). */
+  function fitFace(e) { const s = e.querySelector('span'); if (!s) return; const W = e.clientWidth, H = e.clientHeight, solo = e.classList.contains('solo'); let f = H * (solo ? .3 : .15); s.style.fontSize = px(f); for (let i = 0; i < 40 && (s.scrollWidth > W * .92 || s.offsetWidth > W * .92 || s.offsetHeight > H * (solo ? .82 : .27)); i++) s.style.fontSize = px(f *= .93); }
   /** A whirlwind: white with black lines that run round. */
   function twister(u) { const n = 7, l = Array.from({ length: n }, (_, i) => { const w = 60 + 128 * Math.pow(1 - i / (n - 1), 1.25), y = 40 + i * 62; return '<ellipse cx="' + (200 + Math.sin(i * 1.7) * 9) + '" cy="' + y + '" rx="' + w.toFixed(0) + '" ry="' + (w * .23).toFixed(0) + '" pathLength="100" style="--n:' + i + '"/>'; }).reverse(), e = h('div', { class: 'mg-twist' }); e.innerHTML = '<svg viewBox="0 0 400 460"><path d="M12 40C10 120 150 300 142 412Q200 438 262 412C250 300 392 120 388 40Q200 -4 12 40Z" fill="#fff" stroke="#000" stroke-width="13" stroke-linejoin="round"/>' + l.join('') + '</svg>'; return e; }
 
   /* pictures that must be there before a card opens */
-  const PICS = { camera: ['camera', 'lens', 'tripod'], bomb: ['bomb', 'spark', 'boom'], freeze: ['ice', 'flake', 'puddle'], jump: ['climb/spring', 'hole'], spin: ['turn'], clap: ['hand', 'fly'], whisper: ['zzz', 'climb/moon'], shout: ['megaphone', 'glasses'], robot: ['robot-head', 'robot-body', 'robot-arm', 'robot-leg', 'climb/spring'] };
-  const WEBP = { camera: ['monkey', 'ghost', 'ufo', 'gran-yes'], bomb: ['puff', 'puff-blow'], freeze: ['puff', 'puff-blow', 'monkey', 'cast/sun'], whisper: ['cast/cloud'], shout: ['gran', 'gran-yes'] }, kept = {};
+  const PICS = { camera: ['camera', 'lens', 'tripod'], bomb: ['bomb', 'spark', 'boom'], freeze: ['ice', 'flake', 'puddle'], jump: ['climb/spring', 'hole'], spin: ['turn'], clap: ['hand', 'fly'], whisper: ['zzz', 'climb/moon'], shout: ['megaphone', 'glasses'], robot: ['robot-head', 'robot-body', 'robot-arm', 'robot-leg', 'climb/spring'],
+    echo: ['echo', 'cave'], giant: ['grow', 'loupe'], slow: ['race/turtle', 'foot', 'flag'], act: ['lips', 'race/snowman', 'top-hat', 'carrot', 'flower', 'stem', 'bug', 'feelers'], rewind: ['rewind'], wave: ['surge', 'sea', 'surf', 'climb/shades', 'race/fish'], teacher: ['board', 'glasses', 'cap', 'zzz'], thief: ['mask', 'hedge'] };
+  const WEBP = { camera: ['monkey', 'ghost', 'ufo', 'gran-yes'], bomb: ['puff', 'puff-blow'], freeze: ['puff', 'puff-blow', 'monkey', 'cast/sun'], whisper: ['cast/cloud'], shout: ['gran', 'gran-yes'], echo: ['ghost'], act: ['three', 'red', 'cyclops', 'sun', 'eek', 'teehee', 'cloud', 'blob', 'shaggy', 'potato'].map(n => 'cast/' + n), wave: ['cast/eek', 'cast/teehee', 'cast/tada'], thief: ['monkey'] }, kept = {};
   /** Load the pictures of these cards (and keep them, so nothing blinks). */
   const ready = kinds => kinds.concat('any').forEach(k => { (PICS[k] || (k === 'any' ? ['race/dust'] : [])).map(n => 'pics/pdg/' + (n.includes('/') ? n : 'magic/' + n) + '.svg').concat((WEBP[k] || (k === 'any' ? ['pop', 'ding', 'go', 'star'] : [])).map(n => 'pics/pdg/' + n + '.webp')).forEach(f => { if (!kept[f]) { kept[f] = new Image(); kept[f].src = f; } }); });
-  return { stage, ready, MOMENTS, svg, next, PHOTOS, BOMBS };
+  return { stage, ready, MOMENTS, svg, next, PHOTOS, BOMBS, SHAPES };
 })();
