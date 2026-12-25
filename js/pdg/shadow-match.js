@@ -132,38 +132,66 @@ PdgShow.remake('shadow', old => {
     tween(.32, v => { a.y = y + (1 - back(v)) * st.shh; a.put(); }, () => { S.fx(s); say('Oops!'); tween(.6, v => { a.r = Math.sin(v * 16) * 5; a.put(); }, () => { S.fx('zip'); tween(.3, v => { a.y = y - Math.sin(Math.min(1, v * 2) * Math.PI) * st.u * .6 + v * v * st.shh * 1.2; a.r = 40 * v; a.put(); }, () => { a.bye(); cb(); }); }); });
   }
 
-  /* ---------- the answer: how the sheet goes. Each one gives the seconds until the picture is free ---------- */
+  /* ---------- the answer: how the sheet goes. Each one ends with gone() = the picture is free ----------
+     Mark, 25 Dec, 15:27: they were too quick. So everybody comes in, stops for a moment (the class sees who it is), and only then takes the sheet: about 2 s.
+     PACE = all of them slower (more than 1) or quicker (less than 1). */
+  const PACE = 1, tw = (s, fn, cb) => tween(s * PACE, fn, cb);
+  /** The lamp goes off: only when the sheet is really taken, so the shadow stays while somebody comes in. */
+  const dark = () => { S.fx('lamp', .16, 1.3); st.sheet.classList.remove('on'); };
   const EXITS = {
-    /** Pop eats it. */
-    eat() { const m = st.pop.mouth(), x = m.x - st.sx - st.sw / 2, y = m.y - st.sy - st.shh / 2; pegs(); st.pop.chew(true); S.fx('breath', .3, 1.4); tween(.62, v => { const e = v * v * (2.2 * v - 1.2), k = lerp(1, .05, Math.max(0, e)); cloth1(x * Math.max(0, e), y * Math.max(0, e) - Math.sin(v * Math.PI) * st.u * .6, 200 * Math.max(0, e), k * (1 + .05 * Math.sin(v * 30) * (1 - v)), k, '50% 50%'); }, () => { gone(); st.pop.chew(false); st.pop.gulp(); S.fx('gulp'); later(() => { S.fx('burp', .3); st.pop.jump(null, .12); }, .55); }); return .66; },
-    /** The pegs pop off, the sheet falls on somebody, and off he goes as a ghost. */
-    fall() { pegs(); S.fx('drop'); later(() => S.fx('fall', .2, 1.4), .12); tween(.55, v => cloth1(Math.sin(v * 9) * st.u * .15, st.H * 1.05 * v * v, Math.sin(v * 7) * 4, 1, 1, '50% 0'), () => { gone(); const a = actor(['ghost'], st.u * 3, .86), y = st.H + st.u * .3; S.fx('ghost', .28); tween(.95, v => { const up = Math.min(1, v * 5); a.at(lerp(st.sx + st.sw * .8, st.W + st.u * 3, v * v), y + st.u * 3 * (1 - up) - Math.abs(Math.sin(v * 15)) * st.u * .35, Math.sin(v * 15) * 7); }, () => a.el.remove()); }); return .5; },
-    /** Go jumps up, takes a corner and runs away with it. */
-    go() { const G = st.go, u = st.u, hh = u * 2.6, y = st.H - u * .15; G.el.hidden = false; S.fx('run'); G.dash({ x: st.W + u * 2, y, h: hh }, { x: st.sx + st.sw * .82, y, h: hh }, .34, () => { pegs(); S.fx('swish', .3); const from = { x: st.sx + st.sw * .82, y, h: hh }; G.dash(from, { x: -u * 3, y, h: hh }, .55, () => { G.el.hidden = true; gone(); }); tween(.55, v => cloth1((-st.sx - st.sw * 1.15) * v * (.35 + .65 * v), st.shh * .32 * out(v), -13 * out(v), lerp(1, .8, v), lerp(1, .55, v), '80% 100%')); }); return .86; },
+    /** Pop breathes in, the sheet shakes and pulls towards him, and he eats it. */
+    eat() {
+      const m = st.pop.mouth(), x = m.x - st.sx - st.sw / 2, y = m.y - st.sy - st.shh / 2, u = st.u; st.pop.chew(true); S.fx('breath', .34, 1);
+      tw(.6, v => cloth1(u * .28 * v + Math.sin(v * 38) * u * .05 * v, 0, -1.6 * v, 1 + .012 * v, 1, '20% 0'), () => { dark(); pegs(); tw(.9, v => { const e = Math.max(0, v * v * (1.9 * v - .9)), k = lerp(1, .05, e); cloth1(u * .28 * (1 - v) + x * e, y * e - Math.sin(v * Math.PI) * u * .7, 200 * e, k * (1 + .05 * Math.sin(v * 30) * (1 - v)), k, '50% 50%'); }, () => { gone(); st.pop.chew(false); st.pop.gulp(); S.fx('gulp'); later(() => { S.fx('burp', .3); st.pop.jump(null, .12); }, .6); }); });
+    },
+    /** One peg after another pops off, the sheet falls on somebody, he waves his arms as a ghost, and off he goes. */
+    fall() {
+      const u = st.u, y = st.H + u * .3, x0 = st.x0 + st.col * .28; st.pegs.forEach((p, i) => later(() => { S.fx('drop'); fly1(p, i); }, i * .17 * PACE));
+      tw(.6, v => cloth1(0, 0, 5 * v * v, 1, 1, '96% 0'), () => { dark(); S.fx('fall', .2, 1.2); tw(.8, v => cloth1(Math.sin(v * 9) * u * .15, st.H * 1.05 * v * v, 5 * (1 - v) + Math.sin(v * 7) * 4, 1, 1, '96% 0'), () => { gone(); const a = actor(['ghost'], u * 3, .86); tw(.35, v => a.at(x0, y + u * 3 * (1 - back(v)), 0), () => { S.fx('ghost', .28); tw(.55, v => a.at(x0, y - Math.abs(Math.sin(v * 9.4)) * u * .25, Math.sin(v * 18) * 8), () => tw(1, v => a.at(lerp(x0, st.W + u * 3, v * v), y - Math.abs(Math.sin(v * 15)) * u * .35, Math.sin(v * 15) * 7), () => a.el.remove())); }); }); });
+    },
+    /** Go runs in, takes a corner, and runs away with it. */
+    go() {
+      const G = st.go, u = st.u, hh = u * 2.6, y = st.H - u * .15, at = { x: st.sx + st.sw * .82, y, h: hh }; G.el.hidden = false; S.fx('run'); G.dash({ x: st.W + u * 2, y, h: hh }, at, .75 * PACE, () => { S.fx('place', .2); tw(.4, v => cloth1(0, 0, -.9 * Math.sin(v * Math.PI), 1, 1 - .012 * Math.sin(v * Math.PI), '80% 0'), () => {
+        dark(); pegs(); S.fx('swish', .3); S.fx('run'); G.dash(Object.assign({}, at), { x: -u * 3, y, h: hh }, .95 * PACE, () => { G.el.hidden = true; gone(); }); tw(.95, v => cloth1((-st.sx - st.sw * 1.15) * v * (.35 + .65 * v), st.shh * .32 * out(v), -13 * out(v), lerp(1, .8, v), lerp(1, .55, v), '80% 100%')); }); });
+    },
     /** Clip never looks where she is going: straight through it. */
     rip() {
-      const u = st.u, a = actor(['clip-run'], u * 3.3, 1.09), y = st.sy + st.shh * .52, Z = Array.from({ length: 13 }, (_, i) => [i / 12 * 100, 52 + (i % 2 ? 5 : -5) + Math.sin(i * 2.1) * 2]), cut = l => 'polygon(' + l.map(p => p[0] + '% ' + p[1] + '%').join(',') + ')', low = st.sheet.cloneNode(true); S.fx('clip');
-      st.sheet.after(low); st.extra.push(low); const ragged = cut([[-10, -10], [110, -10], ...Z.slice().reverse().map(p => [p[0] === 100 ? 110 : p[0] ? p[0] : -10, p[1]])]); low.style.clipPath = low.style.webkitClipPath = cut([...Z.map(p => [p[0] === 100 ? 110 : p[0] ? p[0] : -10, p[1]]), [110, 112], [-10, 112]]); st.sheet.style.clipPath = st.sheet.style.webkitClipPath = ragged;
-      tween(.55, v => { const x = lerp(st.W + u * 2, -u * 3, v); a.at(x, y + u * 1.5 - Math.abs(Math.sin(v * 13)) * u * .4, Math.sin(v * 13) * 5); }, () => a.el.remove()); later(() => S.fx('rip'), .16);
-      later(() => { pegs(); S.fx('fall', .14, 1.6); tween(.5, v => { cloth1(-u * v, -st.H * .75 * v * v, -9 * v, 1, 1, '50% 50%'); low.style.transform = 'translate(' + px(u * v) + ',' + px(st.H * .75 * v * v) + ') rotate(' + (8 * v).toFixed(1) + 'deg)'; }, () => { gone(); low.remove(); }); }, .34); return .8;
+      const u = st.u, a = actor(['clip-run'], u * 3.3, 1.09), y = st.sy + st.shh * .52, Z = Array.from({ length: 13 }, (_, i) => [i / 12 * 100, 52 + (i % 2 ? 5 : -5) + Math.sin(i * 2.1) * 2]), cut = l => 'polygon(' + l.map(p => p[0] + '% ' + p[1] + '%').join(',') + ')', low = st.sheet.cloneNode(true), wide = l => l.map(p => [p[0] === 100 ? 110 : p[0] ? p[0] : -10, p[1]]); S.fx('clip'); later(() => S.fx('clip', .22), .45 * PACE);
+      tw(1.35, v => a.at(lerp(st.W + u * 2, -u * 3, v), y + u * 1.5 - Math.abs(Math.sin(v * 19)) * u * .4, Math.sin(v * 19) * 5), () => a.el.remove());
+      later(() => { S.fx('rip'); dark(); low.classList.remove('on'); st.sheet.after(low); st.extra.push(low); low.style.clipPath = low.style.webkitClipPath = cut([...wide(Z), [110, 112], [-10, 112]]); st.sheet.style.clipPath = st.sheet.style.webkitClipPath = cut([[-10, -10], [110, -10], ...wide(Z).reverse()]); tw(.4, v => { cloth1(0, -u * .22 * v, -1.2 * v, 1, 1, '0% 50%'); low.style.transform = 'translate(0,' + px(u * .22 * v) + ')'; }); }, .55 * PACE);
+      later(() => { pegs(); S.fx('fall', .14, 1.4); tw(.75, v => { cloth1(-u * v, -u * .22 - st.H * .75 * v * v, -1.2 - 8 * v, 1, 1, '0% 50%'); low.style.transform = 'translate(' + px(u * v) + ',' + px(u * .22 + st.H * .75 * v * v) + ') rotate(' + (8 * v).toFixed(1) + 'deg)'; }, () => { low.remove(); gone(); }); }, 1.02 * PACE);
     },
-    /** The wind cloud takes a deep breath. */
-    wind() { const u = st.u, a = actor(['puff', 'puff-blow'], u * 2.9, 1.52), x1 = st.x0 + st.col * .45, y = u * 3.9; S.fx('breath'); tween(.42, v => { a.at(lerp(st.W + u * 3, x1, out(v)), y, 0, 1 + .1 * v, 1 + .12 * v); }, () => { a.pic(1); S.fx('blow'); pegs(1); tween(.6, v => { a.at(x1 + Math.sin(v * 50) * u * .04, y, 0, .96, .96); cloth1(-(st.sx + st.sw * 1.3) * v * v * v, -st.H * .5 * v * v, (v < .4 ? Math.sin(v * 34) * 5 : 0) - 46 * v * v, 1 - .25 * v, 1 + .05 * Math.sin(v * 40), '0% 0%'); }, () => { gone(); a.pic(0); tween(.35, v => a.at(lerp(x1, st.W + u * 3, v * v), y), () => a.el.remove()); }); }); return .92; },
-    /** The frog's tongue. */
+    /** The wind cloud floats in, takes a deep breath, and blows. */
+    wind() {
+      const u = st.u, a = actor(['puff', 'puff-blow'], u * 2.9, 1.52), x1 = st.x0 + st.col * .45, y = u * 3.9;
+      tw(.75, v => a.at(lerp(st.W + u * 3, x1, out(v)), y + Math.sin(v * 6) * u * .15, 0), () => { S.fx('breath'); tw(.55, v => { a.at(x1 + u * .3 * v, y, 3 * v, 1 + .16 * v, 1 + .2 * v); cloth1(u * .12 * v, 0, -.8 * v, 1, 1, '0% 0%'); }, () => { a.pic(1); S.fx('blow'); dark(); pegs(1);
+        tw(1, v => { a.at(x1 + Math.sin(v * 70) * u * .04, y, 0, .96, .96); cloth1(-(st.sx + st.sw * 1.3) * v * v * v, -st.H * .5 * v * v, (v < .4 ? Math.sin(v * 34) * 5 : 0) - 46 * v * v, 1 - .25 * v, 1 + .05 * Math.sin(v * 40), '0% 0%'); }, () => { gone(); a.pic(0); tw(.7, v => a.at(lerp(x1, st.W + u * 3, v * v), y), () => a.el.remove()); }); }); });
+    },
+    /** The frog looks at it for a moment. Then his tongue. */
     frog() {
       const u = st.u, hh = u * 3.6, a = actor(['frog', 'frog-open'], hh, .975), x = st.x0 + st.col * .42, y = st.H - u * .1, m = { x: x - .16 * hh * .975, y: y - .58 * hh }, t = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); t.setAttribute('class', 'pg-over2'); t.setAttribute('width', st.W); t.setAttribute('height', st.H); st.fly.append(t); st.extra.push(t);
-      const tong = (px1, py1) => { const l = q => '<path d="M' + m.x + ' ' + m.y + 'L' + px1 + ' ' + py1 + '" stroke-linecap="round" fill="none" ' + q + '/>'; t.innerHTML = l('stroke="#000" stroke-width="' + u * .56 + '"') + l('stroke="#FF74B4" stroke-width="' + u * .34 + '"') + '<circle cx="' + px1 + '" cy="' + py1 + '" r="' + u * .45 + '" fill="#FF74B4" stroke="#000" stroke-width="' + u * .11 + '"/>'; }, X = st.sx + st.sw * .55, Y = st.sy + st.shh * .5; S.fx('ribbit');
-      tween(.24, v => a.at(x, y + hh * (1 - back(v)), 0, -1, 1), () => { a.pic(1); S.fx('tongue'); tween(.11, v => tong(lerp(m.x, X, v), lerp(m.y, Y, v)), () => { pegs(); S.fx('place'); tween(.34, v => { const e = v * v; tong(lerp(X, m.x, e), lerp(Y, m.y, e)); cloth1((m.x - X) * e, (m.y - Y) * e, 90 * e, lerp(1, .06, e), lerp(1, .06, e), '55% 50%'); }, () => { gone(); t.remove(); a.pic(0); S.fx('gulp'); tween(.5, v => a.at(x, y, 0, -(1 + .2 * Math.sin(v * Math.PI)), 1 - .1 * Math.sin(v * Math.PI)), () => { tween(.25, v => a.at(x, y + hh * v * v * 1.1, 0, -1, 1), () => a.el.remove()); }); }); }); }); return .78;
+      const tong = (px1, py1) => { const l = q => '<path d="M' + m.x + ' ' + m.y + 'L' + px1 + ' ' + py1 + '" stroke-linecap="round" fill="none" ' + q + '/>'; t.innerHTML = l('stroke="#000" stroke-width="' + u * .56 + '"') + l('stroke="#FF74B4" stroke-width="' + u * .34 + '"') + '<circle cx="' + px1 + '" cy="' + py1 + '" r="' + u * .45 + '" fill="#FF74B4" stroke="#000" stroke-width="' + u * .11 + '"/>'; }, X = st.sx + st.sw * .55, Y = st.sy + st.shh * .5;
+      tw(.45, v => a.at(x, y + hh * (1 - back(v)), 0, -1, 1), () => { S.fx('ribbit'); tw(.5, v => a.at(x, y, 0, -(1 + .07 * Math.sin(v * Math.PI * 2)), 1 - .07 * Math.sin(v * Math.PI * 2)), () => { a.pic(1); S.fx('tongue'); tw(.18, v => tong(lerp(m.x, X, v), lerp(m.y, Y, v)), () => { S.fx('place');
+        tw(.32, v => { const q = Math.sin(v * Math.PI * 2) * .035; tong(lerp(X, m.x, Math.abs(q)), lerp(Y, m.y, Math.abs(q))); cloth1((m.x - X) * Math.abs(q), 0, q * 40, 1, 1, '50% 0'); }, () => { dark(); pegs(); tw(.6, v => { const e = v * v; tong(lerp(X, m.x, e), lerp(Y, m.y, e)); cloth1((m.x - X) * e, (m.y - Y) * e, 90 * e, lerp(1, .06, e), lerp(1, .06, e), '55% 50%'); }, () => {
+          t.remove(); a.pic(0); S.fx('gulp'); gone(); tw(.7, v => a.at(x, y, 0, -(1 + .2 * Math.sin(v * Math.PI)), 1 - .1 * Math.sin(v * Math.PI)), () => tw(.4, v => a.at(x, y + hh * v * v * 1.1, 0, -1, 1), () => a.el.remove())); }); }); }); }); });
     },
-    /** Eek pulls the string, and up it goes, with him. */
-    blind() { const u = st.u, a = actor(['cast/eek'], u * 2.3, .83), x = st.sx + st.sw * .5, y0 = st.sy + st.shh + u * .1; S.fx('hop', .22); tween(.3, v => a.at(x, y0 + u * 2.4 - Math.sin(v * Math.PI * .5) * u * 2.2, Math.sin(v * 12) * 6), () => { S.fx('squeak'); tween(.16, v => { cloth1(0, 0, 0, 1, 1 + .05 * Math.sin(v * Math.PI), '50% 0'); a.at(x, y0 + u * (.2 + .25 * Math.sin(v * Math.PI))); }, () => { S.fx('zip', .3, 1.2); S.fx('flap', .3); tween(.26, v => { const e = v * v; cloth1(0, 0, 0, 1, Math.max(.02, 1 - e), '50% 0'); a.at(x, lerp(y0 + u * .2, st.sy + u * 1.2, e), 360 * e); }, () => { gone(); S.fx('bonk', .22, 1.3); const f = st.sy + u * 1.2; tween(.6, v => a.at(x + st.sw * .62 * v, f - Math.sin(v * Math.PI) * u * .8 + v * v * (st.H + u * 2.5 - f), 360 + 400 * v), () => a.el.remove()); }); }); }); return .74; },
+    /** Eek hops up, hangs on the end of the sheet, looks around, pulls, and up it goes, with him. */
+    blind() {
+      const u = st.u, a = actor(['cast/eek'], u * 2.3, .83), x = st.sx + st.sw * .5, y0 = st.sy + st.shh + u * .1, f = st.sy + u * 1.2; S.fx('hop', .22);
+      tw(.5, v => a.at(x, y0 + u * 2.4 - Math.sin(v * Math.PI * .5) * u * 2.2, Math.sin(v * 12) * 6), () => tw(.5, v => a.at(x, y0 + u * .2, Math.sin(v * Math.PI * 2) * 9), () => { S.fx('squeak'); tw(.35, v => { cloth1(0, 0, 0, 1, 1 + .05 * Math.sin(v * Math.PI), '50% 0'); a.at(x, y0 + u * (.2 + .4 * Math.sin(v * Math.PI))); }, () => { dark(); S.fx('zip', .3, 1); S.fx('flap', .3);
+        tw(.5, v => { const e = v * v; cloth1(0, 0, 0, 1, Math.max(.02, 1 - e), '50% 0'); a.at(x, lerp(y0 + u * .2, f, e), 360 * e); }, () => { gone(); S.fx('bonk', .22, 1.3); tw(1, v => a.at(x + st.sw * .62 * v, f - Math.sin(v * Math.PI) * u * .8 + v * v * (st.H + u * 2.5 - f), 360 + 400 * v), () => a.el.remove()); }); }); }));
+    },
     /** The monkey wants a cape. */
-    cape() { const M = st.monkey, u = st.u, hh = u * 3, y = st.sy + st.shh * .8; M.el.hidden = false; S.fx('monkey'); M.leap && (M.home = { x: -u * 3, y, h: hh }); M.dash({ x: -u * 3, y, h: hh }, { x: st.sx + st.sw * .3, y, h: hh }, .3, () => { pegs(); S.fx('swish', .3); M.dash({ x: st.sx + st.sw * .3, y, h: hh }, { x: st.W + u * 4, y: y - u, h: hh }, .62, () => { M.el.hidden = true; gone(); }); tween(.62, v => { const e = out(Math.min(1, v * 1.8)), g = M.pos || { x: 0, y }; cloth1(lerp(0, g.x - st.sx - st.sw * .72, e), lerp(0, g.y - hh * .95 - st.sy, e), 8 * Math.sin(v * 20), lerp(1, .42, e), lerp(1, .34, e), '0% 0%'); }); }); return .74; }
+    cape() {
+      const M = st.monkey, u = st.u, hh = u * 3, y = st.sy + st.shh * .8, at = { x: st.sx + st.sw * .3, y, h: hh }; M.el.hidden = false; S.fx('run', .22); M.dash({ x: -u * 3, y, h: hh }, at, .7 * PACE, () => { S.fx('monkey'); M.leap(Object.assign({}, at), .5 * PACE, u * .9, () => {
+        dark(); pegs(); S.fx('swish', .3); S.fx('run', .22); M.dash(Object.assign({}, at), { x: st.W + u * 4, y: y - u, h: hh }, 1.1 * PACE, () => { M.el.hidden = true; }); tw(1.1, v => { const e = out(Math.min(1, v * 1.8)), g = M.pos || { x: 0, y }; cloth1(lerp(0, g.x - st.sx - st.sw * .72, e), lerp(0, g.y - hh * .95 - st.sy, e), 8 * Math.sin(v * 26), lerp(1, .42, e), lerp(1, .34, e), '0% 0%'); }, gone); }); });
+    }
   };
   /** The pegs jump off (one = only the ones on the right). */
   function pegs(one) { st.pegs.forEach((p, i) => { if (one && i < 1) { later(() => fly1(p, i), .3); return; } fly1(p, i); }); }
   function fly1(p, i) { if (p.gone) return; p.gone = true; S.fx('tile', .14, 1.2 + i * .1); const dx = (i - 1.5) * st.u * .7, r = (i % 2 ? 1 : -1) * 400; tween(.55, v => { p.style.transform = 'translate(' + px(dx * v) + ',' + px(st.u * (-3.4 * v + 13 * v * v)) + ') rotate(' + r * v + 'deg)'; p.style.opacity = v > .8 ? (1 - v) * 5 : 1; }, () => { p.style.visibility = 'hidden'; }); }
-  const gone = () => { st.sheet.style.visibility = 'hidden'; };
+  /** The sheet is away: the word comes. */
+  const gone = () => { st.sheet.style.visibility = 'hidden'; const f = st.free; st.free = null; if (f) f(); };
 
   /* ---------- a round ---------- */
   const text = () => { const l = st.items; if (l.length < 2) return sentence() ? PdgSay.it(norm(l[0].word), l[0].group) : ''; return PdgSay.see(l.map(i => [norm(i.word), i.group])) || l.map(i => norm(i.word)).join(' and '); };
@@ -193,14 +221,13 @@ PdgShow.remake('shadow', old => {
   function choose(o, b) {
     if (!st || st.busy || st.lit) return; Sfx.unlock(); if (!st.items.includes(o)) { st.miss = true; b.disabled = true; b.classList.add('bad'); c.sfx('wrong'); return; } if (st.found.has(o)) return; st.found.add(o); b.classList.add('good'); b.style.setProperty('--c', '#5BC763'); if (st.found.size < st.items.length) { S.bell(.16); return; } answer(b);
   }
-  /** Answer: every shadow jumps to its place, the lamp goes off, the sheet goes. */
+  /** Answer: every shadow jumps to its place, then somebody takes the sheet. */
   function answer(b) {
     if (!st || st.busy || st.lit) return; Sfx.unlock(); const step = st.step; ++st.token; st.tw = []; const my = st.token, on = () => st && st.token === my; st.busy = true; st.i++; if (st.i >= st.rounds.length) c.stopClock(); say(''); buttons(); S.bell(.2); if (!b) { st.ansBtn.classList.remove('ring'); void st.ansBtn.offsetWidth; st.ansBtn.classList.add('ring'); } S.friend(b || st.ansBtn.querySelector('img')); st.items.forEach(it => c.record(it, !st.miss, st.miss ? 'not first try' : last() && !step ? 'first look' : ''));
     if (st.zonk) { const Z = st.zonk; st.zonk = null; const x = Z.x, y = Z.y; tween(.4, v => { Z.x = x + st.side * st.sw * .8 * v; Z.y = y + v * v * st.shh * .4; Z.r = st.side * 200 * v; Z.put(); }, Z.bye); } st.sgo.el.hidden = true;
     const far = st.parts.some(p => Math.abs(p.now.x) + Math.abs(p.now.y) > 2 || p.now.r || Math.abs(p.now.sx - 1) + Math.abs(p.now.sy - 1) > .01), t0 = far ? .3 : .02; if (far) { S.fx('swish', .2); st.parts.forEach(p => move(p, () => HOME, .28, back)); }
     c.later(() => {
-      if (!on()) return; S.fx('lamp', .16, 1.3); st.sheet.classList.remove('on'); const list = Object.assign({}, EXITS); if (+c.g.choices) delete list.eat; const k = pick('exit', list), secs = EXITS[k]();
-      c.later(() => { if (on()) reveal(step); }, secs * 1000);
+      if (!on()) return; const list = Object.assign({}, EXITS); if (+c.g.choices) delete list.eat; st.free = () => { if (on()) reveal(step); }; EXITS[pick('exit', list)]();
     }, (t0 + .16) * 1000);
   }
   function reveal(step) {
