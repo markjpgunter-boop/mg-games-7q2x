@@ -100,6 +100,7 @@ const PDG_TEXT = {
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
   peek: "A picture hides behind the squares. Go hops over them. Shout “Stop!” and that square is gone! What is it?",
   magiceyes: "Say all the cards. Touch one, and somebody takes it away! Can you still say them all? Then say them back, and the cards come home.",
+  hide: "The animals have run away, and they hide behind the cards! Say the word and turn its card. Who does the zookeeper want? And … watch out!",
   shadow: "A shadow comes, a bit at a time. What is it? Too thin, upside down, too big … More! Then the sheet goes, and there it is!",
   penalty: "Say the words, and the octopus loses his gloves. Then say where to shoot, and kick! Every glove he still has saves one square.",
   spotit: "Round tummies, full of pictures! One picture is the same. Find it and say it: “There’s cheese in my tummy!” Or write it on a whiteboard.",
@@ -137,7 +138,7 @@ const PDG_THEMES = {
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
 };
 /* Games where the start screen asks for more than one number: the keys of the game's options, in this order (four or more, or three next to the themes: small rows, with the option's `short` name). (Any other game: its rounds or turns.) */
-const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'], magiceyes: ['cards', 'say', 'sound'], spotlight: ['who', 'text'], penalty: ['words', 'text', 'aim', 'dive'], spotit: ['kids', 'text', 'answer'] };
+const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'], magiceyes: ['cards', 'say', 'sound'], spotlight: ['who', 'text'], penalty: ['words', 'text', 'aim', 'dive'], spotit: ['kids', 'text', 'answer'], hide: ['count', 'how'] };
 /* Favourites until there is a history (then the most-played games win). */
 const PDG_FAV = ['treasure', 'hide', 'boss', 'imagequiz', 'croc', 'balloon'];
 /* The six on the home page. */
