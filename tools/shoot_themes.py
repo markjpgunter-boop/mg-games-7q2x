@@ -67,14 +67,6 @@ def main(want):
                         pg.wait_for_timeout(700); part = (640, 82, 1190, 700)
                     else: pg.evaluate(go); pg.wait_for_timeout(900); part = (30, 82, 1170, 700)
                     see = "document.querySelectorAll('.si-say, .si-act, .si-loose').forEach(e => { e.style.visibility = '%s'; })"; pg.evaluate(see % 'hidden'); q = shot().crop([v2 * 2 for v2 in part]); pg.evaluate(see % ''); q.thumbnail((256, 192), Image.LANCZOS); z = Image.new('RGB', (264, 198), 'white'); z.paste(q, ((264 - q.width) // 2, (198 - q.height) // 2)); z.save(OUT / (name + '-s.webp'), quality=84, method=6); small = None
-                elif g == 'odd':   # inside: two eyes in the dark (small), then Grandma (big); why: everybody is open. Two sets together: the odd one is the food
-                    pg.evaluate("([v]) => { localStorage.setItem('wg.oddCostume', v === 'why' ? '[\"feelers\"]' : '[\"horns\"]'); localStorage.setItem('wg.oddInside2', '[\"gran\",\"keeper\",\"chicks\",\"ghost\"]'); Lesson.picked = new Set(APP.sets.filter(s => ['U1 · Zoo animals', 'U5 · Fruits'].includes(s.title)).map(s => s.id)); Runner.start('odd', Lesson.deck()); Lesson.picked.clear(); Lesson.keep(); }", [v]); pg.wait_for_timeout(2300)
-                    tap = "(i) => document.querySelectorAll('.od-tap')[i].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))"; spot = lambda i, m: pg.evaluate("([i, m]) => { const r = document.querySelectorAll('.od-tap')[i].getBoundingClientRect(), h = r.height * m, w = h / .75, x = r.left + r.width / 2; return [x - w / 2, r.bottom - h + 6, x + w / 2, r.bottom + 6]; }", [i, m])
-                    if v == 'why':
-                        for i in (0, 1, 2): pg.evaluate(tap, i); pg.wait_for_timeout(350)
-                        pg.wait_for_timeout(2300); r = spot(1, 1.02); save(shot(), name + '-s', r, (264, 198))
-                    else: fruit = pg.evaluate("(() => { const F = new Set(APP.sets.find(s => s.title === 'U5 · Fruits').items.map(i => i.word.toLowerCase())); const a = [...document.querySelectorAll('.od-tap')].map(e => F.has(e.getAttribute('aria-label').toLowerCase())), n = a.filter(Boolean).length; return a.indexOf(n === 1); })()"); pg.evaluate(tap, fruit); pg.wait_for_timeout(1230); r = spot(fruit, .66); r[0], r[2] = (r[0] - min(0, r[0]) - max(0, r[2] - 1200), r[2] - min(0, r[0]) - max(0, r[2] - 1200)); save(shot(), name + '-s', r, (264, 198)); pg.wait_for_timeout(2100)
-                    pg.evaluate("document.querySelectorAll('.od-word, .od-root .pg-btn').forEach(e => { e.style.visibility = 'hidden'; })"); small = None
                 else: pg.wait_for_timeout(2600); small = {'boss': (800, 335, 1200, 635), 'treasure': (112, 96, 872, 666), 'gameshow': (940, 590, 1200, 785)}[g]
                 im = shot()
                 if small: save(im, name + '-s', small, (264, 198))

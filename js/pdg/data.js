@@ -134,7 +134,6 @@ const PDG_THEMES = {
   treasure: { key: 'map', label: 'Map', short: { island: 'Pirate island', snow: 'Snowy village', shrine: 'New Year hill' } },
   boss: { key: 'boss', label: 'Boss', short: { island: 'Grumble', snow: 'Mr Frost', shrine: 'Mr Wobble' } },
   gameshow: { key: 'host', label: 'Host', short: { sports: 'Sports', off: 'No host' }, today: () => hostByDate() },
-  odd: { key: 'way', label: 'How do you play?', short: { inside: 'Who’s inside?', why: 'Say why!' } },
   spotit: { key: 'way', label: 'How do you play?', short: { each: 'One each', shirt: 'The shirt', race: 'The race' } },
   memory: { key: 'way', label: 'Where do they go?', short: { mix: 'Surprise', case: 'Suitcase', pop: 'Pop', bus: 'The bus' } },
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }

@@ -1,9 +1,8 @@
 'use strict';
 /* ===================== ODD ONE OUT, new look (25 Dec 2026) =====================
-   A row of creatures in the same costume, each holds a picture. One picture doesn't belong. Two ways to play (option "way"):
-   inside = "Who's inside?": the class says the odd one, the teacher taps it: the card goes up, the zip comes down, two eyes in the dark, and somebody climbs out (who-inside.js). The wrong one: "Not me!".
-            Help! = the one in the costume gets nervous.
-   why    = "Say why!": one set is enough. Every picture can be the odd one if a child gives a reason: tap it and see who is inside. All open = the whole row is a party.
+   A row of creatures in the same costume, each holds a picture. One picture doesn't belong: the class says it, the teacher taps it, the card goes up,
+   the zip comes down, two eyes in the dark, and somebody climbs out (who-inside.js). The wrong one: "Not me!". Help! = the one in the costume gets nervous.
+   One way to play: "Say why!" was a second one for some minutes; Mark took it out, because it was the same game (26 Dec).
    Only words, no sentences: the teacher does those (Mark, 25 Dec).
    Drawings: tools/draw_odd.py (pics/pdg/odd/, js/pdg/odd-art.js); FOLK there = the costumes. (0, 0) of everybody = the ground between his feet; everything is counted in units of the drawings, st.k = pixels for one unit.
    PdgOddGroups = which words belong together, and which words would make a question unfair. */
@@ -38,13 +37,13 @@ const PdgOddGroups = (() => {
     return APP.sets.filter(s => { const t = topic(shortTitle(s)); return good.has(t) && !topics.has(t) && !names.has(bare(shortTitle(s))) && !/phrases|phonics|grammar|steam/i.test(shortTitle(s)) && validItems(s).filter(hasPic).length > 4; })
       .map(s => { const f = folderOf(s) || '', n = unit(s); return { s, t: topic(shortTitle(s)), d: f === home ? 0 : u && n ? (n < u ? u - n : 8 + n - u) : !f ? 40 : u || !n ? 20 : 30 }; }).sort((a, b) => a.d - b.d).filter(x => !at[x.t] && (at[x.t] = 1)).slice(0, max || 4).map(x => x.s);
   }
-  return { vague: it => NAMES.has(low(it)), groups, clear, twice, enough, partners, topic, song, bare };
+  return { groups, clear, twice, enough, partners, topic, song, bare };
 })();
 
 PdgShow.remake('odd', old => {
   let c = null, st = null; const S = PdgShow, G0 = PdgOddGroups, ODD = PdgOddArt, JUN = PdgJungleArt, px = v => v.toFixed(1) + 'px', PI = Math.PI, ease = q => q * q * (3 - 2 * q), back = v => 1 + 2.7 * Math.pow(v - 1, 3) + 1.7 * Math.pow(v - 1, 2), fx = S.fx;
   const FOLK = ['horns', 'feelers', 'ears', 'tuft'], CARD = { w: 440, h: 500, top: -596 }, TALL = 864, SLOT = 498, UP = { y: -856, k: .84 }, ROOM = 424;   // UP = where the card is when it is over his head, ROOM = what is left under it
-  const art = n => ODD[n] || JUN[n], url = n => 'pics/pdg/' + (ODD[n] ? 'odd/' : 'jungle/') + n + '.webp', why = () => c.g.way === 'why';
+  const art = n => ODD[n] || JUN[n], url = n => 'pics/pdg/' + (ODD[n] ? 'odd/' : 'jungle/') + n + '.webp';
   const rot = (key, list) => { let b = []; try { b = JSON.parse(localStorage.getItem(key) || '[]').filter(x => list.includes(x)); } catch (e) { /* no storage */ } if (!b.length) b = shuffle(list.slice()); const x = b.shift(); try { localStorage.setItem(key, JSON.stringify(b)); } catch (e) { /* no storage */ } return x; };   // everybody has a turn before one comes back, also in the next game
   const ready = n => { if (st.pre.has(n)) return; const i = new Image(); i.src = url(n); st.pre.set(n, i); if (i.decode) i.decode().catch(() => {}); };
 
@@ -122,7 +121,6 @@ PdgShow.remake('odd', old => {
   const fresh = (list, n) => shuffle(list.slice()).sort((a, b) => (st.seen.get(a.id) || 0) - (st.seen.get(b.id) || 0)).slice(0, n), see = it => st.seen.set(it.id, (st.seen.get(it.id) || 0) + 1);
   function question() {
     const k = clamp(+c.g.size || 4, 3, 5);
-    if (why()) { const seen = c.pool.filter(hasPic), pool = seen.filter(it => !G0.vague(it)), list = shuffle(fresh(pool.length >= k ? pool : seen.length >= 3 ? seen : c.pool, k)); return { list, odd: null }; }
     const m = st.m, names = [...m.keys()]; let best = null;
     names.forEach(B => names.forEach(A => {   // A = the group, B = where the odd one comes from. Everybody has a turn, no odd word twice; if a group is small, there is one picture less
       if (A === B) return; const a = G0.clear(m, A, B, st.twice), b = G0.clear(m, B, A, st.twice), n = Math.min(k, a.length + 1); if (n < 3) return; const left = b.filter(it => !st.odds.has(it.id)), v = (st.used[B] || 0) + (st.main[A] || 0) * .5 + (k - n) * .8 + (left.length ? 0 : 4) + Math.random() * .4; if (!best || v < best.v) best = { v, A, B, a, n, b: left.length ? left : b };
@@ -138,21 +136,21 @@ PdgShow.remake('odd', old => {
       const o = { it, i, D: st.D, x: 0, y: 0, home: 0, lift: 0, r: 0, push: 0, up: 0, mood: 'walk', moodT: 0, next: 1, eyes: 0, was: '', out: false }; o.el = h('div', { class: 'od-one' }); o.body = actor(st.D + '-walk', st.k || .5, 1, o.el);
       o.card = h('div', { class: 'od-card' + (words ? '' : ' nw') }, h('div', { class: 'od-in' }, pic(it), h('b', null, c.word(it))), o.hands = h('img', { src: url(st.D + '-hands'), class: 'od-hands', alt: '', draggable: 'false' })); o.tap = h('button', { type: 'button', class: 'od-tap', 'aria-label': c.word(it), onpointerdown: e => { e.preventDefault(); tap(o); } }); o.el.append(o.card, o.tap); st.root.append(o.el); return o;
     });
-    buttons(); st.q.classList.remove('right'); say(why() ? 'Which one is different? Say why!' : 'Which one is different?'); layout(); const G = st.main0 = group(), n = st.n, last = n - 1; let k = 0;
+    buttons(); st.q.classList.remove('right'); say('Which one is different?'); layout(); const G = st.main0 = group(), n = st.n, last = n - 1; let k = 0;
     st.row.forEach((o, i) => { o.x = -st.slot; place(o); const from = o.home - st.W - st.slot * .3, late = (last - i) * .1; G.wait(late).then(() => G.run(1.15, (e, v) => { const q2 = 1 - (1 - v) * (1 - v) * (1 - v * .35); o.x = from + (o.home - from) * q2; o.lift = -Math.abs(Math.sin(v * PI * 5)) * st.u * .16 * (1 - v * .5); o.r = Math.sin(v * PI * 5) * 1.6 * (1 - v); })).then(() => { o.x = o.home; o.r = o.lift = 0; mood(o, 'wait'); o.body.bump(1.6); fx('hop', .1); if (++k === n) { G.end(); st.phase = 'ask'; buttons(); if (st.want) { const w = st.want; st.want = null; tap(w); } } }); });
     fx('run', .2); nextUp();
   }
   /** Who is going to be inside: chosen before, so that his pictures are ready. */
   function nextUp() {
-    const need = why() ? st.n : 1; while (st.who.length < need) { const list = Object.keys(PdgInside).filter(n => !(PdgInside[n].animal && st.animals)), key = rot('wg.oddInside' + (st.animals ? '2' : ''), list), I = PdgInside[key]; st.who.push([I, I.pick ? I.pick() : '']); }
-    st.who.slice(0, need).forEach(([I, n]) => (n ? [n] : { gran: ['gran'], keeper: ['man-oops', 'man-sniff', 'man-sneeze', 'man-bare', 'man-cheer', 'man-look', 'stache'], zonk: ['snot'], chicks: ['chick', 'chick-up'], ghost: ['ghost'] }[Object.keys(PdgInside).find(q => PdgInside[q] === I)] || []).forEach(ready));
+    if (!st.who.length) { const list = Object.keys(PdgInside).filter(n => !(PdgInside[n].animal && st.animals)), key = rot('wg.oddInside' + (st.animals ? '2' : ''), list), I = PdgInside[key]; st.who.push([I, I.pick ? I.pick() : '']); }
+    st.who.forEach(([I, n]) => (n ? [n] : { gran: ['gran'], keeper: ['man-oops', 'man-sniff', 'man-sneeze', 'man-bare', 'man-cheer', 'man-look', 'stache'], zonk: ['snot'], chicks: ['chick', 'chick-up'], ghost: ['ghost'] }[Object.keys(PdgInside).find(q => PdgInside[q] === I)] || []).forEach(ready));
   }
   function buttons() {
-    const w = why(), all = st.row.length && st.row.every(o => o.out), told = st.phase === 'told', end = st.r + 1 >= st.rounds; st.help.hidden = w || st.phase !== 'ask'; const see = w ? st.phase === 'ask' || told : told, was = st.go.hidden; st.go.hidden = !see; st.go.querySelector('span').textContent = end ? 'Finish' : 'Next'; if (see && was) { st.go.classList.remove('in'); void st.go.offsetWidth; st.go.classList.add('in'); } st.go.classList.toggle('od-soft', w && !all && !st.row.some(o => o.out));
+    const see = st.phase === 'told', end = st.r + 1 >= st.rounds, was = st.go.hidden; st.help.hidden = st.phase !== 'ask'; st.go.hidden = !see; st.go.querySelector('span').textContent = end ? 'Finish' : 'Next'; if (see && was) { st.go.classList.remove('in'); void st.go.offsetWidth; st.go.classList.add('in'); }
   }
   function tap(o) {
     if (!st || o.out) return; Sfx.unlock(); if (st.phase === 'in') { st.want = o; return; } if (st.phase !== 'ask') return;
-    if (!why() && o.it !== st.odd) {   // not him
+    if (o.it !== st.odd) {   // not him
       st.miss = true; fx('wrong'); mood(o, 'no', 1.15); o.body.bump(2); const x = o.x; word('Not me!', x, o.y - st.u * 1.15); st.base.run(.36, (e, v) => { o.lift = -Math.sin(v * PI) * st.u * .42; }); return;
     }
     open(o);
@@ -162,18 +160,16 @@ PdgShow.remake('odd', old => {
 
   /* ---------- somebody climbs out ---------- */
   async function open(o) {
-    const w = why(), my = st.r, D = o.D, B = o.body, u = st.u, others = st.row.filter(q => q !== o && !q.out); o.out = true; o.k0 = st.k; o.mood = 'open'; o.moodT = 0; o.lift = 0; B.sy = 1; o.el.style.zIndex = 5; const G = o.G = group(), here = () => st && st.r === my && st.groups.has(G);
-    if (!w) st.phase = 'show'; buttons(); c.record(o.it, !st.miss || w); if (!st.miss || w) c.addScore(10); fx('ding'); c.later(() => c.say(o.it), S.AFTER); if (c.g.labels === 'off') { o.card.classList.remove('nw'); shape(o); } if (!w) { st.q.classList.toggle('right', o.x < st.W * .52); say(c.word(o.it) + (/[.!?]$/.test(c.word(o.it)) ? '' : '!')); } others.forEach(q => mood(q, 'stand', w ? .9 : 9, q.i < o.i ? 3 : 2));
+    const my = st.r, D = o.D, B = o.body, u = st.u, others = st.row.filter(q => q !== o && !q.out); o.out = true; o.k0 = st.k; o.mood = 'open'; o.moodT = 0; o.lift = 0; B.sy = 1; o.el.style.zIndex = 5; const G = o.G = group(), here = () => st && st.r === my && st.groups.has(G);
+    st.phase = 'show'; buttons(); c.record(o.it, !st.miss); if (!st.miss) c.addScore(10); fx('ding'); c.later(() => c.say(o.it), S.AFTER); if (c.g.labels === 'off') { o.card.classList.remove('nw'); shape(o); } st.q.classList.toggle('right', o.x < st.W * .52); say(c.word(o.it) + (/[.!?]$/.test(c.word(o.it)) ? '' : '!')); others.forEach(q => mood(q, 'stand', 9, q.i < o.i ? 3 : 2));
     // the card goes up over his head, and there is a zip
     await G.run(.36, (e, v) => { card(o, back(v), Math.sin(v * PI) * -4); B.set(D + '-up', v < .35 ? 0 : v < .75 ? 1 : 2); o.lift = -Math.sin(v * PI) * u * .3; }); if (!here()) return; card(o, 1); o.lift = 0; B.bump(1.6); await G.wait(.12);
     fx('rip', .4); for (let i = 0; i < 3; i++) { B.set(D + '-zip', i); await G.wait(.13); } await G.wait(.2); for (const s of [3, 4, 5]) { B.set(D + '-zip', s); await G.wait(s === 5 ? .1 : .22); } if (!here()) return;
     await G.run(.26, (e, v) => { B.dx = Math.sin(v * 38) * u * .1; B.sy = 1 + .04 * v; }); B.dx = 0; B.sy = 1; if (!here()) return;
     // the costume falls down
     o.hands.style.visibility = 'hidden'; o.card.classList.add('up'); B.set(D + '-pile', 0); fx('pop', .4); const K = kit(o, G); K.puff(); G.wait(.09).then(() => { B.set(D + '-pile', 1); B.bump(2.4); }); G.run(.7, (e, v) => card(o, 1, Math.sin(v * 14) * 4 * (1 - v)));
-    others.forEach(q => { if (!q.out) { mood(q, 'gasp', .95, q.i < o.i ? 1 : 0, () => { if (here() && !q.out) mood(q, 'laugh', 2.4); }); q.body.bump(2); } }); S.friend(); if (!w) { st.phase = 'told'; buttons(); } const [I, n] = st.who.shift() || [PdgInside.gran, '']; await I.play(K, n); if (!here()) return;
-    st.done++; if (w && st.phase === 'ask') { if (st.row.every(q => q.out) && st.done >= st.row.length) party(); } buttons();
+    others.forEach(q => { if (!q.out) { mood(q, 'gasp', .95, q.i < o.i ? 1 : 0, () => { if (here() && !q.out) mood(q, 'laugh', 2.4); }); q.body.bump(2); } }); S.friend(); st.phase = 'told'; buttons(); const [I, n] = st.who.shift() || [PdgInside.gran, '']; await I.play(K, n);
   }
-  function party() { st.phase = 'told'; const cols = S.COLS, { W, H, u } = st; fx('fanfare', .3); say('Everybody is different!'); st.parts.firework(W * .25, H * .3, cols); st.parts.firework(W * .7, H * .26, cols); }
   /** What somebody inside can use: see the top of who-inside.js. */
   const first = A => { A.fresh = true; A.el.style.visibility = 'hidden'; return A; };
   function kit(o, G) {
@@ -189,30 +185,30 @@ PdgShow.remake('odd', old => {
   /** Everybody walks off to the right, then the next ones come in. */
   function next() {
     if (!st || st.go.hidden) return; Sfx.unlock(); st.phase = 'out'; st.go.hidden = st.help.hidden = true; const row = st.row, { W, u } = st, G = group(); say(''); fx('run', .24);
-    row.forEach(o => { if (!o.out) { mood(o, 'walk', 99); } }); G.run(.62, (e, v) => row.forEach((o, i) => { o.x = o.home + (W * 1.12) * v * (.35 + .65 * v); if (!o.out) { o.lift = -Math.abs(Math.sin(v * PI * 4 + i)) * u * .16; } else { o.lift = -Math.abs(Math.sin(v * PI * 3 + i)) * u * .3; o.r = Math.sin(v * PI * 6) * 2.5; } })).then(() => { G.end(); row.forEach(o => { if (o.G) o.G.end(); o.el.remove(); }); st.row = []; st.done = 0; st.r++; if (st.r >= st.rounds) { st.phase = 'end'; c.finish(); } else round(); });
+    row.forEach(o => { if (!o.out) { mood(o, 'walk', 99); } }); G.run(.62, (e, v) => row.forEach((o, i) => { o.x = o.home + (W * 1.12) * v * (.35 + .65 * v); if (!o.out) { o.lift = -Math.abs(Math.sin(v * PI * 4 + i)) * u * .16; } else { o.lift = -Math.abs(Math.sin(v * PI * 3 + i)) * u * .3; o.r = Math.sin(v * PI * 6) * 2.5; } })).then(() => { G.end(); row.forEach(o => { if (o.G) o.G.end(); o.el.remove(); }); st.row = []; st.r++; if (st.r >= st.rounds) { st.phase = 'end'; c.finish(); } else round(); });
   }
 
-  const two = set => !!set && G0.enough(G0.groups(validItems(set))), way = () => (O.game.odd || {}).way || 'inside';
+  const two = set => !!set && G0.enough(G0.groups(validItems(set)));
   return {
-    blurb: 'Everybody in the row wears the same costume and holds a picture. One picture doesn’t belong: say it, tap it, and see who’s inside! Choose two sets of words, and the odd one comes from the other set. In “Say why!” one set is enough: every picture can be the odd one, if somebody can say why.',
+    blurb: 'Everybody in the row wears the same costume and holds a picture. One picture doesn’t belong: say it, tap it, and see who’s inside! Choose two sets of words, and the odd one comes from the other set.',
     options: [
-      { key: 'way', label: 'How do you play?', choices: [['inside', 'Who’s inside?'], ['why', 'Say why!']], def: 'inside' },
       { key: 'size', label: 'Pictures', choices: [[3, '3'], [4, '4'], [5, '5']], def: 4 },
       { key: 'rounds', label: 'Rounds', choices: [[5, '5'], [8, '8'], [10, '10']], def: 5 },
       { key: 'labels', label: 'Words', choices: [['on', 'Show words'], ['off', 'Pictures only']], def: 'on' }
     ],
     /** The start screen (screens.js): stop = why Go! can't start yet, mix = sets that go well with this one, note = a line of text. */
-    stop: set => way() === 'inside' && !two(set) ? 'Choose one more set' : '',
-    mix: set => way() === 'inside' && !two(set) ? G0.partners(set, 4) : [],
+    stop: set => !two(set) ? 'Choose one more set' : '',
+    mix: set => !two(set) ? G0.partners(set, 4) : [],
     note(set) {
-      if (way() !== 'inside' || !two(set)) return ''; const m = G0.groups(validItems(set)), t = [...m.topic.values()]; if (!m.sets) return ''; const l = Lesson.order().map(shortTitle);
+      if (!two(set)) return ''; const m = G0.groups(validItems(set)), t = [...m.topic.values()]; if (!m.sets) return ''; const l = Lesson.order().map(shortTitle);
       if (l.some(G0.song)) return 'Songs and stories have all kinds of words. Two topics, such as animals and food, are clearer.'; return t.length > 1 && t[0] && t.every(x => x === t[0]) ? 'These sets are nearly the same. It is easier with two different ones.' : '';
     },
     init(ctx) {
-      c = ctx; const m = G0.groups(c.pool), W = c.pool.map(it => ' ' + norm(it.word).toLowerCase().replace(/s$/, '') + ' ').join('');
-      st = { m, twice: c.set.temp ? G0.twice() : new Set(), n: 4, r: 0, rounds: +c.g.rounds || 5, row: [], who: [], seen: new Map(), odds: new Set(), used: {}, main: {}, phase: '', done: 0, t: 0, k: 0, groups: new Set(), pre: new Map(), animals: /giraffe|tiger|lion|hippo|monkey|panda|alligator|crocodile|zebra|gorilla|elephant| bear|rabbit| dog | cat | pig | cow /.test(W) };
+      c = ctx; let m = G0.groups(c.pool); if (!G0.enough(m)) { const s = G0.partners(c.set, 1)[0]; if (!s) return needGroups(c); m = G0.groups(c.pool.map(it => Object.assign({}, it, { src: shortTitle(c.set) })).concat(validItems(s).map(it => Object.assign({}, it, { id: s.id + ':' + it.id, src: shortTitle(s) })))); }   // started without the start screen, with one set: a set that goes well with it comes too
+      const W = [...m.values()].flat().map(it => ' ' + norm(it.word).toLowerCase().replace(/s$/, '') + ' ').join('');
+      st = { m, twice: c.set.temp ? G0.twice() : new Set(), n: 4, r: 0, rounds: +c.g.rounds || 5, row: [], who: [], seen: new Map(), odds: new Set(), used: {}, main: {}, phase: '', t: 0, k: 0, groups: new Set(), pre: new Map(), animals: /giraffe|tiger|lion|hippo|monkey|panda|alligator|crocodile|zebra|gorilla|elephant| bear|rabbit| dog | cat | pig | cow /.test(W) };
       st.q = h('div', { class: 'od-q', 'aria-live': 'polite' }, h('span')); st.go = S.button('Next', '#5BC763', 1, next, 'go'); st.help = S.button('Help!', '#FFD430', 5, help); st.help.classList.add('n'); st.go.hidden = st.help.hidden = true;
-      st.root = h('div', { class: 'pg-root od-root' }, st.q, st.go, st.help); c.stage.append(st.root); st.parts = makeParticles(st.root); st.base = group(); if (!why() && !two(c.set) && !G0.enough(m)) { c.g.way = 'why'; }
+      st.root = h('div', { class: 'pg-root od-root' }, st.q, st.go, st.help); c.stage.append(st.root); st.parts = makeParticles(st.root); st.base = group();
       ready('puff'); JmAudio.open(false, st.animals ? ['chase'] : PdgInsideSounds); c.onResize(() => { if (st && st.phase !== 'out') layout(); });
     },
     start() { if (!st) return; round(); c.loop(dt => { if (st) tick(dt); }); },

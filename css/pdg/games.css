@@ -799,5 +799,5 @@
 .od-word{z-index:30;font-size:calc(var(--su)*.86);-webkit-text-stroke-width:calc(var(--su)*.22);animation-name:odWord}@keyframes odWord{0%{transform:scale(.2) rotate(-20deg)}25%{transform:scale(1.2) rotate(-9deg)}40%{transform:rotate(-7deg)}80%{transform:rotate(-7deg);opacity:1}100%{transform:translateY(-20%) rotate(-7deg);opacity:0}}.od-q.right:not(.side){justify-content:flex-end}.od-q span{-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
 .pg-root.od-root .pg-btn{z-index:9;padding-right:calc(var(--su)*.3)}
 .od-root .pg-btn.n,.pg-root.od-side .pg-btn{padding:0;justify-content:center}.od-side .pg-btn img{display:none}
-.pg-btn.od-soft{opacity:.55}.od-root .pg-btn.d img{height:calc(var(--su)*1.85);left:calc(var(--su)*-.3)}.od-root .pg-btn.d{padding-left:calc(var(--su)*1.5)}
+.od-root .pg-btn.d img{height:calc(var(--su)*1.85);left:calc(var(--su)*-.3)}.od-root .pg-btn.d{padding-left:calc(var(--su)*1.5)}
 .od-root .fx-canvas{position:absolute;left:0;top:0;z-index:20;pointer-events:none}
