@@ -51,6 +51,22 @@ def main(want):
                         if .4 < x < .62: break
                         pg.wait_for_timeout(15)
                     small = (120, 86, 1100, 821)
+                elif g == 'spotit':   # each: two have found theirs; shirt: one button is gone; race: ready to look
+                    tap = "([n, i]) => { const q = [...document.querySelectorAll('.tu-cv')][n].getBoundingClientRect(), a = [[0, .53], [.46, -.27], [-.46, -.27]][i]; document.querySelector('.si-root').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: q.x + q.width / 2 * (1 + a[0]), clientY: q.y + q.height / 2 * (1 + a[1]) })); }"
+                    go = "document.querySelectorAll('.si-root .pg-btn').forEach(b => { if (!b.hidden && b.textContent === 'Go!') b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); })"; pg.wait_for_timeout(2600)
+                    if v == 'each':
+                        first = pg.evaluate("[...document.querySelectorAll('.tu')].findIndex(e => e.querySelector('.si-sign'))")
+                        for n in (0, 3):
+                            for i in range(3): pg.evaluate(tap, [first + n, i]); pg.wait_for_timeout(120)
+                        pg.wait_for_timeout(1500); part = (50, 82, 820, 826)
+                    elif v == 'shirt':
+                        for _ in range(9):   # until the answer was "No!" once
+                            a = pg.evaluate("[...document.querySelectorAll('.tu')].findIndex(e => !e.querySelector('.tu-shirt'))"); pg.evaluate(tap, [a, 1]); pg.wait_for_timeout(1350)
+                            if 'No' in pg.evaluate("document.querySelector('.si-say').textContent"): break
+                            pg.evaluate("([g, k, v, s]) => { Runner.start(g, APP.sets.find(x => x.title === s)); }", [g, key, v, SET]); pg.wait_for_timeout(2600)
+                        pg.wait_for_timeout(700); part = (640, 82, 1190, 700)
+                    else: pg.evaluate(go); pg.wait_for_timeout(900); part = (30, 82, 1170, 700)
+                    see = "document.querySelectorAll('.si-say, .si-act, .si-loose').forEach(e => { e.style.visibility = '%s'; })"; pg.evaluate(see % 'hidden'); q = shot().crop([v2 * 2 for v2 in part]); pg.evaluate(see % ''); q.thumbnail((256, 192), Image.LANCZOS); z = Image.new('RGB', (264, 198), 'white'); z.paste(q, ((264 - q.width) // 2, (198 - q.height) // 2)); z.save(OUT / (name + '-s.webp'), quality=84, method=6); small = None
                 else: pg.wait_for_timeout(2600); small = {'boss': (800, 335, 1200, 635), 'treasure': (112, 96, 872, 666), 'gameshow': (940, 590, 1200, 785)}[g]
                 im = shot()
                 if small: save(im, name + '-s', small, (264, 198))

@@ -102,6 +102,7 @@ const PDG_TEXT = {
   magiceyes: "Say all the cards. Touch one, and somebody takes it away! Can you still say them all? Then say them back, and the cards come home.",
   shadow: "A shadow comes, a bit at a time. What is it? Too thin, upside down, too big … More! Then the sheet goes, and there it is!",
   penalty: "Say the words, and the octopus loses his gloves. Then say where to shoot, and kick! Every glove he still has saves one square.",
+  spotit: "Round tummies, full of pictures! One picture is the same. Find it and say it: “There’s cheese in my tummy!” Or write it on a whiteboard.",
   spotlight: "It’s night! Go’s torch shines on a tricky bit of the picture first. What is it? More! Then the light goes on, and somebody is caught …",
   pyramid: "Say your answer, then bet: Maybe, Sure or Totally! Climb to the treasure door at the top.",
   lava: "Go is stuck in a volcano! Every right answer is a new block under his feet. Get to the top before the lava monster!",
@@ -131,11 +132,12 @@ const PDG_THEMES = {
   treasure: { key: 'map', label: 'Map', short: { island: 'Pirate island', snow: 'Snowy village', shrine: 'New Year hill' } },
   boss: { key: 'boss', label: 'Boss', short: { island: 'Grumble', snow: 'Mr Frost', shrine: 'Mr Wobble' } },
   gameshow: { key: 'host', label: 'Host', short: { sports: 'Sports', off: 'No host' }, today: () => hostByDate() },
+  spotit: { key: 'way', label: 'How do you play?', short: { each: 'One each', shirt: 'The shirt', race: 'The race' } },
   memory: { key: 'way', label: 'Where do they go?', short: { mix: 'Surprise', case: 'Suitcase', pop: 'Pop', bus: 'The bus' } },
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
 };
-/* Games where the start screen asks for more than one number: the keys of the game's options, in this order (four or more: small rows, with the option's `short` name). (Any other game: its rounds or turns.) */
-const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'], magiceyes: ['cards', 'say', 'sound'], spotlight: ['who', 'text'], penalty: ['words', 'text', 'aim', 'dive'] };
+/* Games where the start screen asks for more than one number: the keys of the game's options, in this order (four or more, or three next to the themes: small rows, with the option's `short` name). (Any other game: its rounds or turns.) */
+const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'], magiceyes: ['cards', 'say', 'sound'], spotlight: ['who', 'text'], penalty: ['words', 'text', 'aim', 'dive'], spotit: ['kids', 'text', 'answer'] };
 /* Favourites until there is a history (then the most-played games win). */
 const PDG_FAV = ['treasure', 'hide', 'boss', 'imagequiz', 'croc', 'balloon'];
 /* The six on the home page. */
@@ -152,7 +154,7 @@ const PDG_PEEK = {
 /* Games that are always played in teams: [the numbers of teams to choose from]. Only one number = nothing to choose. */
 const PDG_TEAMS = {
   tug: [2], noughts: [2], fourrow: [2], kingdoms: [2, 3, 4], pegdrop: [2, 3, 4], marblerace: [2, 3, 4], dotboxes: [2, 3, 4], hoops: [2, 3, 4],
-  baseball: [2, 3, 4], pyramid: [2, 3, 4], snap: [2, 3, 4], spotit: [2, 3, 4]
+  baseball: [2, 3, 4], pyramid: [2, 3, 4], snap: [2, 3, 4]
 };
 /* Why a game can't be used with these words, when none of them fit it. */
 const PDG_NEEDS = {

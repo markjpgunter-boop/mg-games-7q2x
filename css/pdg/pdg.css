@@ -159,6 +159,7 @@
 .pdg-lim{align-self:center;font-size:22px;font-weight:600}
 .pdg-more{display:flex;flex-wrap:wrap;gap:8px 28px}
 .pdg-ask{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:0 14px;margin-bottom:-8px}.pdg .pdg-ask h2{margin:0;font-size:22px;line-height:1.02}.pdg .pdg-ask .pdg-row{flex-wrap:nowrap;gap:9px}.pdg .pdg-ask .pdg-choice{flex:1;min-width:0;height:54px;padding:0 4px;font-size:21px}
+.pdg-ask>.pdg-row+.pdg-row{grid-column:2;margin-top:9px}
 .pdg-gap{flex:1}
 .pdg .pdg-ask~.pdg-go{min-height:112px;font-size:104px}
 /* the themes next to the card: small pictures that share the free space (.z = this game has them: the right side is wider and Go! a little smaller) */
@@ -172,6 +173,7 @@
 .pdg .pdg-go{--k:1.5;--b:9px;--r:1.28;flex:0 1 214px;min-height:160px;position:relative;padding:0 34px 0 0;border:9px solid #000;border-radius:70px 56px 78px 52px/62px 74px 54px 70px;background:#fff;text-align:right;font-size:120px;line-height:1;font-weight:700}
 .pdg-go img{position:absolute;left:-62px;top:-34px;width:216px;height:auto}
 .pdg .pdg-start.z .pdg-go{flex:0 1 176px;min-height:124px;font-size:100px;margin-top:14px}.pdg-start.z .pdg-go img{width:168px;left:-46px;top:-22px}
+.pdg .pdg-start.z .pdg-choices:has(.pdg-ask>.pdg-row+.pdg-row) .pdg-note{display:none}.pdg .pdg-start.z .pdg-choices:has(.pdg-ask>.pdg-row+.pdg-row) .pdg-go{min-height:104px;font-size:84px;margin-top:4px}
 .pdg .pdg-go.off,.pdg .pdg-start.z .pdg-go.off{padding:0 34px;text-align:left;font-size:24px}
 .pdg-go-no{display:flex;flex-direction:column;gap:10px;font-weight:500;line-height:1.2}
 .pdg-go-no b{font-size:32px;font-weight:700;line-height:1.08}

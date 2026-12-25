@@ -2,6 +2,7 @@
 /* ===================== CORRECT LITTLE SENTENCES for the words of the sets (25 Dec 2026) =====================
    PdgSay.it('tiger') = "It’s a tiger!", 'cookies' = "They’re cookies!", 'water' = "It’s water!", 'sunny' = "It’s sunny!".
    PdgSay.see(['tiger', 'cookies']) = "I can see a tiger and cookies!". PdgSay.np('elephant') = "an elephant".
+   PdgSay.can('Ride a bike') = "ride a bike" (an action), PdgSay.am('happy') = "happy" (how somebody is); '' when it is something else.
    Only words in these lists get a sentence. Everything else (actions such as "play tennis", whole sentences, new words) comes back as it is, because
    a guess could be bad English: it() gives the word itself, np() and see() give ''. To teach it a new word: add it to the right list.
    "green frog", "big brother" and "my toy box" work by themselves: the last word decides. */
@@ -14,6 +15,10 @@ const PdgSay = (() => {
     one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty`);
   const NAME = L(`China, Christmas, Australia, France, Germany, Great Britain, Italy, Japan, Mexico, New Zealand, South Africa, Spain, June, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Jonny, Jonny Bear, Marvin, Sam, Santa, Santa Claus, Sue, Tonya, Arty`), FIRST = L('my, his, her, our, your, this, that');
   const FOOD = L('chicken, fish, turkey, lamb'), THE = L('sun, moon, sky, ocean, sea');   // an animal: "a chicken"; in a food set: "chicken"
+  /* Actions somebody can do, and how somebody can feel or be: for "Can you ride a bike?" and "Are you happy?" (Spot it). Words such as "pick" or "look for" need something after them: not here. */
+  const VERB = L(`play, sit, run, walk, jump, wave, sleep, stomp, fly, dance, hop, clap, wiggle, cry, climb, wash, laugh, drink, eat, hide, spin, sneeze, cough, throw, drive, wake, sing, blow, fix, write, watch, brush, march, bounce, cut, yawn, hit, crawl, comb, swim, tiptoe, read, listen, shiver, talk, smile, kick, scratch, ride, whistle, draw, take, make, cook, do, go, build, jog, stretch, surf, catch, stand, count, paint, recycle, skate, ski, dig, roar, warm, open, shut, push, pull, tie, ring, feed, bake, act, type, fish`);
+  const ALONE = L('watch, wash, brush, comb, take, make, do, go, fix, cut, open, shut, wake, warm, tie, ring, feed, fish, push, pull, stand'), NOT = L('me, us, our, him, her, his, them, you, this, that, without'), HANG = L('for, to, at, with, in, on, off, under, over, from, of, the, a, an, and, it');
+  const FEEL = L('afraid, angry, bored, cold, cool, dirty, excited, friendly, funny, happy, healthy, helpful, hot, hungry, jealous, kind, lazy, naughty, old, young, proud, sad, scared, shy, sick, sleepy, slow, smart, strong, surprised, tall, thirsty, tired, wet, big, small, short, fast');
   const mend = w => String(w).replace(/\s+/g, ' ').trim();
   /** What kind of word it is: 'one', 'many', 'some', 'like', 'name', 'the' (the moon), 'done' (starts with a or an), or '' (not sure). */
   function kind(word, group) {
@@ -34,5 +39,9 @@ const PdgSay = (() => {
   function it(word, group) { const w = mend(word), k = kind(w, group), n = np(w, group); return k === 'many' ? 'They’re ' + n + '!' : n ? 'It’s ' + n + '!' : k === 'like' ? 'It’s ' + w.toLowerCase() + '!' : w; }
   /** list = [[word, group], …] → "I can see an elephant and a giraffe!", or '' when one of them isn't a thing. */
   function see(list) { const n = list.map(([w, g]) => np(w, g)); return n.every(Boolean) ? 'I can see ' + n.join(' and ') + '!' : ''; }
-  return { kind, np, it, see };
+  /** The word as an action: "ride a bike", or ''. who = your, my or their: "brush my teeth" → "brush your teeth". */
+  function can(word, who) { const l = mend(word).toLowerCase(), p = l.split(' '); if (!/^[a-z' ]+$/i.test(l) || p.length > 4 || !VERB.has(p[0]) || kind(word) || p.length === 1 && ALONE.has(l) || HANG.has(p[p.length - 1]) || p.some(x => NOT.has(x))) return ''; return p.map((x, i) => x === 'my' || x === 'your' ? who || 'my' : /^(tv|pe)$/.test(x) ? x.toUpperCase() : x).join(' '); }
+  /** The word as something you are: "happy", or ''. */
+  function am(word) { const l = mend(word).toLowerCase(); return FEEL.has(l) ? l : ''; }
+  return { kind, np, it, see, can, am };
 })();
