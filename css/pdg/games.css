@@ -417,6 +417,23 @@
 .mx-title i{display:block;width:1.15em}.mx-title svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 50%;animation:mxBlink 1.3s infinite}.mx-ball{animation:mxLook 1.3s infinite alternate ease-in-out}
 @keyframes mxBlink{0%,86%,100%{transform:none}93%{transform:scaleY(.08)}}@keyframes mxLook{0%,25%{transform:translateX(-24px)}75%,100%{transform:translateX(24px)}}
 
+/* spotlight: night, Go with a torch (js/pdg/spotlight.js). sp-under = who stands in the dark, sp-dark = the dark with the hole, sp-cone = the light between the torch and the picture */
+.sp-root{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.sp-root .sp-card{z-index:1}.sp-view{position:absolute;overflow:hidden}.sp-pic{position:absolute}.sp-pic>img,.sp-pic>.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sp-card .pg-bword{left:2%;right:2%;transition:transform .28s ease-out}.sp-under{position:absolute;inset:0;z-index:2;pointer-events:none}
+.sp-dark{position:absolute;inset:0;z-index:3;overflow:hidden}.sp-sheet,.sp-hole,.sp-cone,.sp-torch,.sp-rope{position:absolute;left:0;top:0;will-change:transform}.sp-hole{transform-origin:50% 50%}.sp-hole svg{display:block;width:100%;height:100%}
+.sp-cone{width:100px;height:100px;transform-origin:0 0;background:#FFF1A8;opacity:.2}
+.sp-torch{z-index:7;width:calc(var(--su)*3.1);height:auto;margin:calc(var(--su)*-.775) 0 0 calc(var(--su)*-2.587);transform-origin:83.46% 50%;pointer-events:none}
+.sp-root .pg-bub{z-index:9;font-size:calc(var(--su)*.78)}.sp-root .pg-bub svg{left:58%}.sp-root .pg-bub{transform-origin:62% 100%}.sp-root .sp-shout{transform:translate(-30%,-100%);animation:none;padding:.1em .4em;font-size:calc(var(--su)*.9)}
+.sp-root .pg-btn.n{padding:0;justify-content:center}.sp-root .pg-btn.n.off:not([hidden]){opacity:.4}.sp-root .pg-btn.d{padding:0 calc(var(--su)*.2) 0 calc(var(--su)*1.7);justify-content:center}
+.sp-root.lit .sp-dark,.sp-root.lit .pg-go,.sp-root.lit .sp-torch{visibility:hidden}.sp-root.lit .sp-dark *{visibility:hidden!important}
+.sp-eyes{position:absolute;display:flex;gap:calc(var(--su)*.08);transform:translate(-50%,-50%);animation:spBlink 4.6s var(--d) infinite}.sp-eyes i{position:relative;width:calc(var(--su)*.46);height:calc(var(--su)*.56);border-radius:50% 48% 52% 50%;background:#fff}.sp-eyes i:only-child{width:calc(var(--su)*.74);height:calc(var(--su)*.8)}
+.sp-eyes b{position:absolute;left:26%;top:28%;width:48%;height:46%;border-radius:50%;background:#000;transform:translate(var(--lx,0),var(--ly,0))}
+@keyframes spBlink{0%,43%,49%,88%,94%,100%{transform:translate(-50%,-50%)}46%,91%{transform:translate(-50%,-50%) scaleY(.06)}}
+.sp-hint{position:absolute;z-index:4;width:calc(var(--su)*2.1);height:auto;margin:0 0 0 calc(var(--su)*-1.05);pointer-events:none;animation:spHint 1.3s infinite alternate ease-in-out}.sp-hint[hidden]{display:none}@keyframes spHint{from{transform:translate(-60%,-10%) rotate(-14deg)}to{transform:translate(60%,-30%) rotate(12deg)}}
+.sp-fly{z-index:8}.sp-patch{position:absolute;border-radius:50%;background:#fff}.sp-under [hidden],.sp-dark [hidden]{display:none!important}.pg-act>img.sp-zzz{inset:auto;left:62%;top:-22%;width:50%;height:auto}
+.sp-bar{position:absolute;height:calc(var(--su)*.24);border:calc(var(--su)*.1) solid #000;border-radius:calc(var(--su)*.1) calc(var(--su)*.14) calc(var(--su)*.08) calc(var(--su)*.12);background:#FF9130}
+.sp-rope{width:calc(var(--su)*.12);margin-left:calc(var(--su)*-.06);background:#000;transform-origin:50% 0}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}
