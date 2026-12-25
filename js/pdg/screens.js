@@ -336,7 +336,7 @@ const PDG = (() => {
           P && !(P.always && P.nums.length < 2) && h('div', null, h('h2', null, P.always ? 'How many teams?' : 'Who is playing?'),
             !P.always && h('div', { class: 'pdg-row' }, choice('Whole class', !P.is, 0, P.off, ' wide'), choice('Teams', P.is, 1, P.on)),
             (P.always || P.is) && P.nums.length > 1 && h('div', { class: 'pdg-row' }, P.nums.map((n, i) => choice(n, n === P.num, i, () => P.setNum(n))))),
-          T.map(t => h('div', null, h('h2', null, t.label), h('div', { class: 'pdg-row ' + (t.choices.length === 4 || t.choices.length === 5 && t.choices.every(x => String(x[1]).length < 3) ? 'four' : 'wrap') }, t.choices.map(([v, l], i) => choice(l, String(v) === String(t.value), i + 1, () => t.set(v)))))),
+          T.map(t => h('div', null, h('h2', null, t.label), h('div', { class: 'pdg-row ' + (t.choices.length === 4 || t.choices.length > 4 && t.choices.length < 8 && t.choices.every(x => String(x[1]).length < 3) ? 'four' : 'wrap') }, t.choices.map(([v, l], i) => choice(l, String(v) === String(t.value), i + 1, () => t.set(v)))))),
           g.note && set && !no && g.note(set) && h('p', { class: 'pdg-note' }, g.note(set)),
           h('div', { class: 'pdg-more' }, h('button', { type: 'button', class: 'pdg-under pdg-b', onclick: () => choices(g) }, 'More choices'),
             !g.noTimer && limit() !== 'none' && h('span', { class: 'pdg-lim' }, 'Time limit: ' + LIMITS.find(l => l[0] === limit())[1]),

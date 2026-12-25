@@ -99,6 +99,7 @@ const PDG_TEXT = {
   magic: "Flashcards, but magic cards jump out of Go’s hat! Camera: strike a pose! Bomb: get down!",
   speed: "A picture races past, very fast! Ask “Is it a … or a …?” Each replay is slower.",
   peek: "A picture hides behind the squares. Go hops over them. Shout “Stop!” and that square is gone! What is it?",
+  magiceyes: "Say all the cards. Touch one, and somebody takes it away! Can you still say them all? Then say them back, and the cards come home.",
   shadow: "A shadow comes, a bit at a time. What is it? Too thin, upside down, too big … More! Then the sheet goes, and there it is!",
   pyramid: "Say your answer, then bet: Maybe, Sure or Totally! Climb to the treasure door at the top.",
   lava: "Go is stuck in a volcano! Every right answer is a new block under his feet. Get to the top before the lava monster!",
@@ -132,7 +133,7 @@ const PDG_THEMES = {
   missing: { key: 'who', label: 'Who takes it?', short: { mix: 'Surprise', monkey: 'Monkey', wind: 'Wind', hungry: 'Hungry', juggler: 'Juggler', trap: 'Trapdoor', frog: 'Frog', ufo: 'UFO', ghost: 'Ghost' } }
 };
 /* Games where the start screen asks for more than one number: the keys of the game's options, in this order. (Any other game: its rounds or turns.) */
-const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'] };
+const PDG_ASK = { memory: ['count', 'rounds'], shadow: ['shadows', 'text'], magiceyes: ['cards', 'say', 'sound'] };
 /* Favourites until there is a history (then the most-played games win). */
 const PDG_FAV = ['treasure', 'hide', 'boss', 'imagequiz', 'croc', 'balloon'];
 /* The six on the home page. */

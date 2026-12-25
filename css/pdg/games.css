@@ -403,6 +403,20 @@
 .pg-root .shw-opts{position:absolute;z-index:4;display:grid;grid-auto-rows:1fr;gap:calc(var(--su)*.26)}.pg-root .shw-opts[hidden]{display:none}.shw-opts.wait{pointer-events:none}
 .pdg-new.g-shadow .pg-btn.n{font-size:calc(var(--su)*1.35)}.pdg-new.g-shadow .pg-btn.d{padding:0 calc(var(--su)*.12) 0 calc(var(--su)*1.6);justify-content:center;font-size:calc(var(--su)*.88)}.pdg-new.g-shadow .pg-btn.d img{left:calc(var(--su)*-.42);height:calc(var(--su)*1.95)}.pdg-new.g-shadow .pg-bub svg{left:66%}.pdg-new.g-shadow .pg-bub{transform-origin:70% 100%;font-size:calc(var(--su)*.85)}
 
+/* magic eyes (js/pdg/magic-eyes.js, js/pdg/eye-tricks.js): the cards, the empty places (--h = how high one is), the small buttons, the big sign at the end */
+.mx-root .mx-card{--k:calc(.75*var(--gk,1));--b:calc(var(--su)*.12);--r:calc(.9*var(--gk,1));position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--su)*.06);border:calc(var(--su)*.12) solid #000;border-radius:calc(var(--su)*.55) calc(var(--su)*.44) calc(var(--su)*.62) calc(var(--su)*.4);background:#fff;touch-action:manipulation;will-change:transform}
+.mx-card::after{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-radius:calc(var(--su)*.43) calc(var(--su)*.32) calc(var(--su)*.5) calc(var(--su)*.28)}
+.mx-card .pic{flex:1;min-height:0;width:100%;border-radius:calc(var(--su)*.36) calc(var(--su)*.26) 0 0;overflow:hidden}.mx-card.nw .pic{border-radius:calc(var(--su)*.36) calc(var(--su)*.26) calc(var(--su)*.43) calc(var(--su)*.22)}
+.mx-card b{flex:none;width:100%;box-sizing:border-box;padding:.04em .1em .18em;line-height:1.05;text-align:center}
+.mx-card.peek{z-index:3}
+.mx-root .mx-hole{position:absolute;z-index:1;display:grid;place-items:center;border:calc(var(--su)*.09) dashed #000;border-radius:calc(var(--su)*.55) calc(var(--su)*.44) calc(var(--su)*.62) calc(var(--su)*.4);background:#fff;touch-action:manipulation}.mx-root .mx-hole[hidden]{display:none}
+.mx-hole i{font:700 calc(min(var(--h)*.6,var(--su)*3))/1 var(--pdg-font);visibility:hidden}.mx-hole.ask{background:#FFF1A8}.mx-hole.ask i{visibility:visible;animation:pgFloat .7s infinite alternate ease-in-out}
+.mx-tools{position:absolute;z-index:4;display:flex;justify-content:flex-end;gap:calc(var(--su)*.2)}.mx-tools[hidden]{display:none}
+.mx-root .pg-btn.n{padding:0;justify-content:center}.mx-root .pg-bub{z-index:3;font-size:calc(var(--su)*.8)}.mx-root .pg-bub svg{left:58%}.mx-root .pg-btn.off:not([hidden]){opacity:.32}.mx-root .pg-btn{transition:opacity .15s}
+.mx-title{--k:calc(1.3*var(--gk,1));--b:calc(var(--su)*.14);--r:calc(1.5*var(--gk,1));position:absolute;z-index:11;display:flex;align-items:center;gap:.22em;padding:.1em .3em .16em;border:calc(var(--su)*.14) solid #000;border-radius:calc(var(--su)*.95) calc(var(--su)*.75) calc(var(--su)*1.05) calc(var(--su)*.7);background:#fff;font:700 40px/1.1 var(--pdg-font);white-space:nowrap;pointer-events:none}
+.mx-title i{display:block;width:1.15em}.mx-title svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 50%;animation:mxBlink 1.3s infinite}.mx-ball{animation:mxLook 1.3s infinite alternate ease-in-out}
+@keyframes mxBlink{0%,86%,100%{transform:none}93%{transform:scaleY(.08)}}@keyframes mxLook{0%,25%{transform:translateX(-24px)}75%,100%{transform:translateX(24px)}}
+
 /* ---------- the class photo (a screen of js/pdg/screens.js) ---------- */
 .pdg-photo{height:100%;display:flex;flex-direction:column;background:#FF74B4;padding:34px 44px 40px;gap:26px}
 .pdg-photo-h{flex:none;display:flex;align-items:center;gap:60px;height:120px}
